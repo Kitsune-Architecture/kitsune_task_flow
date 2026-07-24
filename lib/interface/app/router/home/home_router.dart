@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kitsune_task_flow/interface/layouts/layouts.dart';
+
+part 'home_router.g.dart';
+
+/// Rutas del layout `home`: el shell y sus páginas hijas.
+List<RouteBase> get homeRouter => $appRoutes;
+
+/// Shell del layout `home`: envuelve sus páginas con la navegación del layout.
+@TypedShellRoute<HomeShellRouteData>(
+  routes: <TypedGoRoute<GoRouteData>>[
+    TypedGoRoute<ProjectsRoute>(path: '/projects'),
+    TypedGoRoute<AboutRoute>(path: '/about'),
+  ],
+)
+class HomeShellRouteData extends ShellRouteData {
+  /// Constructor.
+  const HomeShellRouteData();
+
+  @override
+  Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
+      HomeLayout(child: navigator);
+}
+
+/// Pestaña de proyectos.
+class ProjectsRoute extends GoRouteData with $ProjectsRoute {
+  /// Constructor.
+  const ProjectsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ProjectsPage();
+}
+
+/// Pestaña "Acerca de".
+class AboutRoute extends GoRouteData with $AboutRoute {
+  /// Constructor.
+  const AboutRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const AboutPage();
+}
