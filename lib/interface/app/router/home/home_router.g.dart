@@ -13,11 +13,13 @@ RouteBase get $homeShellRouteData => ShellRouteData.$route(
   routes: [
     GoRouteData.$route(
       path: '/projects',
+      name: 'projects',
       hasOverriddenOnExit: false,
       factory: $ProjectsRoute._fromState,
     ),
     GoRouteData.$route(
       path: '/about',
+      name: 'about',
       hasOverriddenOnExit: false,
       factory: $AboutRoute._fromState,
     ),

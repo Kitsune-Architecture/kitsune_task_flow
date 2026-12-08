@@ -14,7 +14,8 @@ class ProjectsConsumerRule {
     : _service = service;
 
   /// Lista todos los proyectos.
-  Future<ResponseRule<List<ProjectsDataRule>>> fetchAll() => _service.fetchAll();
+  Future<ResponseRule<List<ProjectsDataRule>>> fetchAll() =>
+      _service.fetchAll();
 
   /// Obtiene un proyecto por id.
   Future<ResponseRule<ProjectsDataRule>> fetchById(int id) =>

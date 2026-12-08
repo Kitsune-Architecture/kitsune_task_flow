@@ -21,9 +21,6 @@ class ProjectsOriginUse {
   });
 
   /// Arma el origin a partir de la fila cruda de la base de datos.
-  factory ProjectsOriginUse.fromRow(Project row) => ProjectsOriginUse(
-    id: row.id,
-    name: row.name,
-    createdAt: row.createdAt,
-  );
+  factory ProjectsOriginUse.fromRow(Project row) =>
+      ProjectsOriginUse(id: row.id, name: row.name, createdAt: row.createdAt);
 }

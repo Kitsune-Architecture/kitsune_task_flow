@@ -1,11 +1,14 @@
 part of '../failures_responses_rules.dart';
 
-/// Fallo: los datos de entrada no son válidos. Puede transportar los campos
-/// concretos que fallaron.
+/// Fallo: los datos de entrada no cumplen una regla del dominio.
 final class ValidationFailuresResponseRule extends FailuresResponseRule {
-  /// Campos inválidos (campo -> motivo), opcional.
-  final Map<String, String> fields;
+  /// El fallo con solo su tipo, o con un [message] técnico para el registro.
+  const ValidationFailuresResponseRule([super.message]);
 
-  /// Constructor.
-  const ValidationFailuresResponseRule(super.message, {this.fields = const {}});
+  /// El fallo con **el código de su dominio** que dice por qué ([key]).
+  const ValidationFailuresResponseRule.keyed(super.key, [super.message])
+    : super.keyed();
+
+  /// Para un tipo que refina este (§4.3), con sus propios campos.
+  const ValidationFailuresResponseRule._refined(super.key) : super._refined();
 }

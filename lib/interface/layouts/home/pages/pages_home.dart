@@ -1,7 +1,6 @@
-/// Barrel del `pages/` interno del layout `home`.
-///
-/// Estas páginas pertenecen solo a este layout (no son independientes).
+/// Barrel del `pages/` del layout `home`: sus páginas, que solo existen dentro
+/// de él.
 library;
 
-export 'projects/projects_page.dart';
-export 'about/about_page.dart';
+export 'about/about_page_home.dart';
+export 'projects/projects_page_home.dart';

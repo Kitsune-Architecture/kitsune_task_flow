@@ -10,8 +10,14 @@ List<RouteBase> get homeRouter => $appRoutes;
 /// Shell del layout `home`: envuelve sus páginas con la navegación del layout.
 @TypedShellRoute<HomeShellRouteData>(
   routes: <TypedGoRoute<GoRouteData>>[
-    TypedGoRoute<ProjectsRoute>(path: '/projects'),
-    TypedGoRoute<AboutRoute>(path: '/about'),
+    TypedGoRoute<ProjectsRoute>(
+      path: ProjectsPageHome.path,
+      name: ProjectsPageHome.name,
+    ),
+    TypedGoRoute<AboutRoute>(
+      path: AboutPageHome.path,
+      name: AboutPageHome.name,
+    ),
   ],
 )
 class HomeShellRouteData extends ShellRouteData {
@@ -29,7 +35,8 @@ class ProjectsRoute extends GoRouteData with $ProjectsRoute {
   const ProjectsRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const ProjectsPage();
+  Widget build(BuildContext context, GoRouterState state) =>
+      const ProjectsPageHome();
 }
 
 /// Pestaña "Acerca de".
@@ -38,5 +45,6 @@ class AboutRoute extends GoRouteData with $AboutRoute {
   const AboutRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const AboutPage();
+  Widget build(BuildContext context, GoRouterState state) =>
+      const AboutPageHome();
 }

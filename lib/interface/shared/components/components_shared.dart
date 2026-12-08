@@ -1,4 +1,4 @@
 /// Barrel de la Estructura `components/`.
 library;
 
-export 'message/message_view_component_shared.dart';
+export 'message/message_component_shared.dart';

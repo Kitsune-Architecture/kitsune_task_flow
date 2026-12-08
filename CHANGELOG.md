@@ -7,11 +7,63 @@ y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-08
+
+El ejemplo pasa a **Kitsune Architecture 2.1** y a **Kitsune para Flutter**. La
+versión del ejemplo sigue a la de la especificación que implementa.
+
+### Added
+
+- **Policy rules** en `core/rules/policies/` (`ProjectsPolicyRule`,
+  `TasksPolicyRule`): normalizan y validan el nombre y el título. Solo las
+  llaman los service uses.
+- **Claves de los fallos**: un `enum` de códigos por dominio
+  (`KeyProjectsDataRule`, `KeyTasksDataRule`) y el constructor `.keyed` en los
+  cinco tipos de la taxonomía.
+- **Un tipo refinado**: `TooLongValidationFailuresResponseRule`, una validación
+  que lleva su límite.
+- **El registro de fallos** (`LogConsoleInfra`): la frontera de error de cada
+  service registra lo capturado en un solo sitio.
+- **`FailuresHelperShared`**: la única fuente de las frases de los fallos en la
+  interfaz, con `switch` exhaustivos.
+- **`TextDialogShared`**, el diálogo que comparten las dos pantallas, y
+  **`FailureExtensionShared`**, que avisa de un fallo.
+- **Pruebas de arquitectura** en `test/architecture/`: las reglas de la Base
+  (estructura, dependencias, coordinación, respuestas, data rules, nombres,
+  fallos y lógica de negocio en la interfaz) y las de Kitsune para Flutter.
+- **Dobles de los services** en `test/doubles/`, y pruebas de la policy, del
+  ayudante de los fallos y de las versiones.
+- **El script de capturas** (`flutter test screenshots`), que genera las
+  imágenes de la guía con su manifiesto.
+- **CI** con Flutter fijado: formato, código generado al día, análisis y
+  pruebas.
+
+### Changed
+
+- **Los fallos no llevan frases**: `message` pasa a ser opcional y técnico, y la
+  interfaz escribe lo que ve la persona. Lo capturado ya no viaja en el fallo
+  (`e.toString()`).
+- **La interfaz sigue Kitsune para Flutter**: el dueño en el nombre
+  (`ProjectsPageHome`, `AboutPageHome`, `ProjectsLogicHome`), cada vista en su
+  biblioteca (`ProjectListViewProjectsHome`, `HeaderViewProjectDetail`,
+  `TaskListViewProjectDetail`, `NavigationViewHome`), las lógicas en
+  `logic/<dominio>/` y la navegación por nombre.
+- **La lógica de tareas** pasa de `shared/logic/` a su pantalla
+  (`TasksLogicProjectDetail`): solo la usa el detalle.
+- **Los estados de las lógicas llevan el fallo, no una frase**.
+- `MessageViewComponentShared` pasa a `MessageComponentShared` y es
+  independiente; los injections pasan a `*_injection_shared.dart`.
+- Los data rules de cada dominio viven en `container/`, junto a sus códigos.
+
+### Removed
+
+- El estado `Initial` de la lista de proyectos: empieza en `Loading`.
+- El botón «Acerca de» de la barra de la lista, que repetía la pestaña.
+
 ## [1.0.0] - 2026-07-24
 
 Primera versión de Kitsune Task Flow, app de referencia que implementa
 Kitsune Architecture v2 en un proyecto Flutter completo.
-
 ### Added
 
 - **Gestión de proyectos**: listar, crear y consultar proyectos.
@@ -30,5 +82,6 @@ Kitsune Architecture v2 en un proyecto Flutter completo.
 - **`shared/logic/`** para lógica de tareas compartida entre páginas.
 - Documentación del repositorio: `README.md` y este `CHANGELOG.md`.
 
-[Unreleased]: https://github.com/Kitsune-Architecture/kitsune-examples/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Kitsune-Architecture/kitsune-examples/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/Kitsune-Architecture/kitsune-examples/compare/v1.0.0...v2.1.0
 [1.0.0]: https://github.com/Kitsune-Architecture/kitsune-examples/releases/tag/v1.0.0

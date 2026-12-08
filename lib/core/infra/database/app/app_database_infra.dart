@@ -35,8 +35,9 @@ class AppDatabaseInfra extends _$AppDatabaseInfra {
   // --- Projects ---
 
   /// Todos los proyectos, del más nuevo al más viejo.
-  Future<List<Project>> allProjects() =>
-      (select(projects)..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).get();
+  Future<List<Project>> allProjects() => (select(
+    projects,
+  )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).get();
 
   /// Devuelve el proyecto con ese id, o `null` si no existe.
   Future<Project?> projectById(int id) =>
@@ -44,15 +45,17 @@ class AppDatabaseInfra extends _$AppDatabaseInfra {
 
   /// Indica si ya existe un proyecto con ese nombre.
   Future<bool> existsByName(String name) async {
-    final rows = await (select(projects)..where((t) => t.name.equals(name))).get();
+    final rows = await (select(
+      projects,
+    )..where((t) => t.name.equals(name))).get();
     return rows.isNotEmpty;
   }
 
   /// Inserta un proyecto y devuelve la fila cruda insertada.
   Future<Project> insertProject({required String name}) async {
-    final id = await into(projects).insert(
-      ProjectsCompanion.insert(name: name, createdAt: DateTime.now()),
-    );
+    final id = await into(
+      projects,
+    ).insert(ProjectsCompanion.insert(name: name, createdAt: DateTime.now()));
     return (select(projects)..where((t) => t.id.equals(id))).getSingle();
   }
 
@@ -80,7 +83,10 @@ class AppDatabaseInfra extends _$AppDatabaseInfra {
           .watch();
 
   /// Inserta una tarea y devuelve la fila cruda insertada.
-  Future<Task> insertTask({required int projectId, required String title}) async {
+  Future<Task> insertTask({
+    required int projectId,
+    required String title,
+  }) async {
     final id = await into(tasks).insert(
       TasksCompanion.insert(
         projectId: projectId,
@@ -92,9 +98,9 @@ class AppDatabaseInfra extends _$AppDatabaseInfra {
   }
 
   /// Marca/desmarca una tarea como completada. Devuelve filas afectadas.
-  Future<int> setTaskDone(int id, {required bool done}) =>
-      (update(tasks)..where((t) => t.id.equals(id)))
-          .write(TasksCompanion(done: Value(done)));
+  Future<int> setTaskDone(int id, {required bool done}) => (update(
+    tasks,
+  )..where((t) => t.id.equals(id))).write(TasksCompanion(done: Value(done)));
 
   /// Elimina una tarea por id. Devuelve filas afectadas.
   Future<int> deleteTask(int id) =>

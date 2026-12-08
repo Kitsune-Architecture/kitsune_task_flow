@@ -1,0 +1,372 @@
+import 'scan_architecture.dart';
+
+/// **Las reglas de la interfaz de Flutter**, traducidas a lo que se lee en el
+/// texto (Kitsune para Flutter, *Las pruebas de arquitectura de la interfaz*).
+///
+/// Cada una devuelve sus faltas como `'<regla> · <archivo>[:<línea>] · <qué>'`.
+abstract final class FlutterArchitecture {
+  /// **El dueño va en el nombre, al final**: el de cada archivo y cada nombre
+  /// público de un layout, una página o `shared/` lleva la cadena de su ruta
+  /// hasta la sub-capa. El dueño no se nombra a sí mismo.
+  static Set<String> owner(List<FileArchitecture> files) {
+    final found = <String>{};
+
+    for (final file in files) {
+      final owners = chainOf(file.path);
+      if (owners == null || _isBarrel(file)) {
+        continue;
+      }
+
+      final head = owners.first;
+      final tail = owners.skip(1);
+      final types = _types.join('|');
+      final snakeTypes = _snakeTypes.join('|');
+
+      // `<Concepto><Tipo><Dueño>`: el nombre acaba en la cadena de dueños…
+      final suffix = RegExp(
+        '${_pascal(head)}(?:$types)?${tail.map(_pascal).join()}\$',
+      );
+      // …o es el del propio dueño, que no se nombra a sí mismo.
+      final own = RegExp(
+        '^${_pascal(head)}(?:$types)${tail.map(_pascal).join()}\$',
+      );
+
+      final base = file.path.split('/').last.replaceFirst('.dart', '');
+      final snakeSuffix = RegExp(
+        '_$head(?:_(?:$snakeTypes))?${tail.map((owner) => '_$owner').join()}\$',
+      );
+      final ownFile = RegExp(
+        '^${head}_(?:$snakeTypes)${tail.map((owner) => '_$owner').join()}\$',
+      );
+      if (!snakeSuffix.hasMatch(base) && !ownFile.hasMatch(base)) {
+        found.add('Dueño · ${file.path}');
+      }
+
+      for (final name in publicNames(file)) {
+        final pascal = name[0].toUpperCase() + name.substring(1);
+        if (!suffix.hasMatch(pascal) && !own.hasMatch(pascal)) {
+          found.add('Dueño · ${file.path} · $name');
+        }
+      }
+    }
+
+    return found;
+  }
+
+  /// **Una pieza de una pantalla solo la usa su pantalla**: nada de fuera de
+  /// un layout o de una página importa lo que hay dentro, salvo su puerta (el
+  /// archivo de la pantalla y, en un layout, sus páginas).
+  static Set<String> foreign(List<FileArchitecture> files) => {
+    for (final file in files)
+      for (final target in file.ownImports)
+        if (_rootOf(target) case final root?
+            when root != _rootOf(file.path) && !_opens(target, root))
+          'Ajena · ${file.path} · $target',
+  };
+
+  /// **Todo método o función privada de una vista o un diálogo que devuelve
+  /// un widget lleva el nombre de su nivel** (`SubView`, `PartView`).
+  static Set<String> level(List<FileArchitecture> files) => {
+    for (final file in _views(files))
+      for (final match in RegExp(
+        r'^\s*(?:Widget\??|PreferredSizeWidget\??|(?:List|Iterable)<Widget\??>\??)'
+        r'\s+(_\w+)\s*[(<]',
+        multiLine: true,
+      ).allMatches(file.code))
+        if (!_leveled.hasMatch(match.group(1)!))
+          'Nivel · ${file.path} · ${match.group(1)}',
+  };
+
+  /// **Toda clase privada de una vista que sea un widget dice su nivel**, por
+  /// su superclase y no por si su nombre dice «View».
+  static Set<String> piece(List<FileArchitecture> files) {
+    final found = <String>{};
+
+    for (final file in _views(files)) {
+      final widgets = _widgetClasses(file);
+      for (final name in file.declaredTypes) {
+        if (name.startsWith('_') &&
+            (widgets.contains(name) || name.contains('View')) &&
+            !_leveled.hasMatch(name)) {
+          found.add('Pieza · ${file.path} · $name');
+        }
+      }
+    }
+
+    return found;
+  }
+
+  /// **Ninguna parte lee la lógica**: si la necesita, es una sub-vista.
+  static Set<String> part(List<FileArchitecture> files) => {
+    for (final file in files)
+      for (final match in RegExp(
+        r'class\s+(_?\w*PartView\w*)\s+extends\s+(?:Hook)?Consumer',
+      ).allMatches(file.code))
+        'Parte · ${file.path} · ${match.group(1)}',
+  };
+
+  /// **Un componente es independiente**: no importa el núcleo, una lógica, un
+  /// injection, un ayudante, un diálogo, una vista, el barril entero de
+  /// `shared/`, el paquete del estado ni uno que actúe fuera; y no es un
+  /// `Consumer` ni recibe un `ref`.
+  static Set<String> independent(List<FileArchitecture> files) {
+    final found = <String>{};
+
+    for (final file in files.where(
+      (file) => file.layer == 'interface' && file.path.contains('/components/'),
+    )) {
+      for (final (line, raw) in file.importLines) {
+        if (_forbiddenImport(file, raw) case final what?) {
+          found.add('Independiente · ${file.path}:$line · $what');
+        }
+      }
+      for (final (pattern, what) in _forbiddenCode) {
+        for (final match in pattern.allMatches(file.code)) {
+          found.add(
+            'Independiente · ${file.path}:${ScanArchitecture.lineAt(file.code, match.start)} · $what',
+          );
+        }
+      }
+    }
+
+    return found;
+  }
+
+  /// **Un ayudante es puro: conoce tipos, no lee estado** (ni un `WidgetRef`
+  /// ni un provider).
+  static Set<String> helper(List<FileArchitecture> files) => {
+    for (final file in files)
+      if (file.layer == 'interface' && file.path.contains('/helpers/'))
+        for (final match in RegExp(
+          r'\bWidgetRef\b|\b[a-z]\w*Provider\b',
+        ).allMatches(file.code))
+          'Ayudante · ${file.path}:${ScanArchitecture.lineAt(file.code, match.start)} · ${match.group(0)}',
+  };
+
+  /// **Una lógica no conoce las piezas**: no importa vistas, componentes ni
+  /// diálogos, ni los nombra.
+  static Set<String> logic(List<FileArchitecture> files) {
+    final found = <String>{};
+    final pieces = RegExp(r'/(?:views|components|dialogs)/');
+    final names = {
+      for (final file in files)
+        if (file.layer == 'interface' && pieces.hasMatch(file.path))
+          ...publicNames(file),
+    };
+    final named = RegExp('\\b(${names.map(RegExp.escape).join('|')})\\b');
+
+    for (final file in files.where(
+      (file) => file.layer == 'interface' && file.path.contains('/logic/'),
+    )) {
+      for (final (line, raw) in file.importLines) {
+        final target = file.resolve(raw);
+        if (target != null && pieces.hasMatch(target)) {
+          found.add('Lógica · ${file.path}:$line · $target');
+        }
+      }
+      if (names.isEmpty) {
+        continue;
+      }
+      for (final match in named.allMatches(file.code)) {
+        found.add(
+          'Lógica · ${file.path}:${ScanArchitecture.lineAt(file.code, match.start)} · ${match.group(1)}',
+        );
+      }
+    }
+
+    return found;
+  }
+
+  /// **La cadena de dueños de un archivo**, del más cercano a la sub-capa:
+  /// `[task_list, project_detail]` para una vista de `project_detail`, o
+  /// `null` si el archivo no es de una pantalla ni de `shared/`.
+  static List<String>? chainOf(String path) {
+    final owners = ownersOf(path);
+    if (owners == null) {
+      return null;
+    }
+    final views = RegExp(r'/views/((?:[^/]+/)*)[^/]+\.dart$').firstMatch(path);
+    if (views == null) {
+      return owners;
+    }
+    return [
+      ...views
+          .group(1)!
+          .split('/')
+          .where((folder) => folder.isNotEmpty && folder != 'container')
+          .toList()
+          .reversed,
+      ...owners,
+    ];
+  }
+
+  /// **Los dueños de una pantalla**: la página y su layout, la pantalla sola,
+  /// o `shared`.
+  static List<String>? ownersOf(String path) {
+    if (path.startsWith('lib/interface/shared/')) {
+      return const ['shared'];
+    }
+    final page = RegExp(
+      r'^lib/interface/layouts/(\w+)/pages/(\w+)/',
+    ).firstMatch(path);
+    if (page != null) {
+      return [page.group(2)!, page.group(1)!];
+    }
+    final screen = RegExp(
+      r'^lib/interface/(?:pages|layouts)/(\w+)/',
+    ).firstMatch(path);
+    return screen == null ? null : [screen.group(1)!];
+  }
+
+  /// **Los nombres públicos de un archivo**: sus tipos y sus funciones.
+  static Set<String> publicNames(FileArchitecture file) => {
+    ...file.declaredTypes.where((name) => !name.startsWith('_')),
+    for (final match in RegExp(
+      r'^extension\s+(\w+)\s+on\b',
+      multiLine: true,
+    ).allMatches(file.code))
+      match.group(1)!,
+    for (final match in RegExp(
+      r'^(?:Future<[^>]*>|void|bool|String\??|int|Widget|[A-Z]\w*(?:<[^>]*>)?\??)\s+([a-z]\w*)\s*[(<]',
+      multiLine: true,
+    ).allMatches(file.code))
+      match.group(1)!,
+  };
+
+  static const List<String> _types = [
+    'Page',
+    'Layout',
+    'View',
+    'SubView',
+    'PartView',
+    'Dialog',
+    'Component',
+    'Logic',
+    'Helper',
+    'Extension',
+    'Injection',
+  ];
+
+  static const List<String> _snakeTypes = [
+    'page',
+    'layout',
+    'view',
+    'sub_view',
+    'part_view',
+    'dialog',
+    'component',
+    'logic',
+    'helper',
+    'extension',
+    'injection',
+  ];
+
+  static final RegExp _leveled = RegExp('SubView|PartView');
+
+  static const Set<String> _forbiddenPackages = {
+    'hooks_riverpod',
+    'flutter_riverpod',
+    'riverpod',
+    'riverpod_annotation',
+    'go_router',
+    'url_launcher',
+    'file_picker',
+  };
+
+  static final List<(RegExp, String)> _forbiddenCode = [
+    (
+      RegExp(
+        r'extends\s+(?:Hook)?Consumer(?:Stateful)?Widget\b|\bConsumerState<|\bConsumer\(',
+      ),
+      'Consumer',
+    ),
+    (RegExp(r'\bWidgetRef\b'), 'ref'),
+  ];
+
+  static String? _forbiddenImport(FileArchitecture file, String raw) {
+    if (raw.startsWith('package:') &&
+        !raw.startsWith(ScanArchitecture.package)) {
+      final package = raw.substring('package:'.length).split('/').first;
+      return _forbiddenPackages.contains(package) ? package : null;
+    }
+    final target = file.resolve(raw);
+    if (target == null) {
+      return null;
+    }
+    if (target.startsWith('lib/core/')) {
+      return 'core';
+    }
+    if (target == 'lib/interface/shared/shared_interface.dart') {
+      return 'shared_interface';
+    }
+    for (final folder in const [
+      'logic',
+      'injections',
+      'helpers',
+      'dialogs',
+      'views',
+    ]) {
+      if (target.contains('/$folder/')) {
+        return folder;
+      }
+    }
+    return null;
+  }
+
+  static Iterable<FileArchitecture> _views(List<FileArchitecture> files) =>
+      files.where(
+        (file) =>
+            ownersOf(file.path) != null &&
+            (file.path.contains('/views/') || file.path.contains('/dialogs/')),
+      );
+
+  static Set<String> _widgetClasses(FileArchitecture file) {
+    final parents = <String, String>{
+      for (final match in RegExp(
+        r'class\s+(\w+)(?:<[^{]*?>)?\s+extends\s+(\w+)',
+      ).allMatches(file.code))
+        match.group(1)!: match.group(2)!,
+    };
+
+    bool isWidget(String name, int depth) {
+      final parent = parents[name];
+      if (parent == null || depth > 8 || parent == 'InheritedWidget') {
+        return false;
+      }
+      return parent.endsWith('Widget') || isWidget(parent, depth + 1);
+    }
+
+    return {
+      for (final name in parents.keys)
+        if (isWidget(name, 0)) name,
+    };
+  }
+
+  static String? _rootOf(String path) => RegExp(
+    r'^lib/interface/(?:pages|layouts)/\w+/',
+  ).firstMatch(path)?.group(0);
+
+  /// La puerta de una pantalla: su archivo, y en un layout, sus páginas.
+  static bool _opens(String target, String root) {
+    final rest = target.substring(root.length);
+    return !rest.contains('/') ||
+        RegExp(r'^pages/[^/]+\.dart$').hasMatch(rest) ||
+        RegExp(r'^pages/\w+/[^/]+\.dart$').hasMatch(rest);
+  }
+
+  static bool _isBarrel(FileArchitecture file) => file.code
+      .split('\n')
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
+      .every(
+        (line) =>
+            line.startsWith('library') ||
+            line.startsWith('export ') ||
+            line.startsWith('import '),
+      );
+
+  static String _pascal(String snake) => snake
+      .split('_')
+      .map((part) => part[0].toUpperCase() + part.substring(1))
+      .join();
+}

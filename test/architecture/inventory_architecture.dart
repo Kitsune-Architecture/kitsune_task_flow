@@ -1,0 +1,34 @@
+/// **Lo que un data rule tiene con cuerpo y está bien que tenga**, escrito uno
+/// por uno con su categoría (R22).
+///
+/// Qué **decide** una función no se lee en el texto, así que la clasificación
+/// se hace a mano, y esta lista es esa clasificación, donde la prueba la lee.
+///
+/// **No es la lista de excepciones**: aquella dice lo que está mal y solo se
+/// vacía; esta dice lo que está bien, y crece cada vez que alguien añade una
+/// factory o un auxiliar. **Cada línea es la pregunta contestada**: *¿esto
+/// construye un dato, o decide?* Lo que decide sobre otros datos, sobre una
+/// colección o sobre el tiempo es una policy (R41).
+library;
+
+/// El inventario: `'<archivo> · <tipo>.<miembro>'` → su categoría.
+const Map<String, KindInventoryArchitecture> inventoryDataArchitecture = {
+  'lib/core/rules/data/projects/container/projects_data_rule.dart · ProjectsDataRule.fromParts':
+      KindInventoryArchitecture.factory,
+  'lib/core/rules/data/tasks/container/tasks_data_rule.dart · TasksDataRule.fromParts':
+      KindInventoryArchitecture.factory,
+};
+
+/// **Por qué está bien que un data rule tenga algo con cuerpo.**
+enum KindInventoryArchitecture {
+  /// **Construye su propio tipo** a partir de sus partes, sin decidir sobre
+  /// nada ajeno.
+  factory,
+
+  /// **Lee o escribe su propia forma guardada** (`fromJson`, `toJson`).
+  form,
+
+  /// **Un auxiliar privado** de una factory, un getter o `copyWith`, **sobre
+  /// sus propios campos**.
+  helper,
+}

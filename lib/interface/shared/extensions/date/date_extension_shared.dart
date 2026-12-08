@@ -1,5 +1,5 @@
-/// Extensiones de formato de fecha para la interfaz.
-extension DateLabelExtension on DateTime {
+/// Formato de fecha de la interfaz.
+extension DateExtensionShared on DateTime {
   /// Etiqueta corta legible: `AAAA-MM-DD HH:MM`.
   String get label {
     String two(int n) => n.toString().padLeft(2, '0');

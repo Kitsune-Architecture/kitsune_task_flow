@@ -1,0 +1,210 @@
+import 'dart:io';
+
+/// **Lo que leen las pruebas de arquitectura**: el código de producción como
+/// texto, con sus importaciones ya resueltas.
+///
+/// Estas pruebas vigilan **quién importa a quién y dónde vive cada archivo**, y
+/// eso se lee en el texto sin entender Dart: no hace falta el analizador.
+///
+/// **Los archivos generados no existen** para Kitsune: ni cuentan para crear un
+/// `container/`, ni piden barril, ni se revisan. Se descartan aquí, una vez.
+abstract final class ScanArchitecture {
+  /// La raíz del código de producción. Las pruebas miden `lib/`, no `test/`.
+  static const String root = 'lib';
+
+  /// El nombre del paquete, para resolver sus importaciones.
+  static const String package = 'package:kitsune_task_flow/';
+
+  /// **Todos los archivos reales de `lib/`**, en un orden estable: un fallo
+  /// tiene que decir siempre la misma lista.
+  static List<FileArchitecture> files() => [
+    for (final entity in Directory(root).listSync(recursive: true))
+      if (entity is File &&
+          entity.path.endsWith('.dart') &&
+          !isGenerated(entity.path))
+        FileArchitecture(
+          path: relative(entity.path),
+          source: entity.readAsStringSync(),
+        ),
+  ]..sort((a, b) => a.path.compareTo(b.path));
+
+  /// **Las carpetas de `lib/`**, en un orden estable.
+  static List<DirectoryArchitecture> directories() => [
+    for (final entity in Directory(root).listSync(recursive: true))
+      if (entity is Directory) DirectoryArchitecture(relative(entity.path)),
+  ]..sort((a, b) => a.path.compareTo(b.path));
+
+  /// **El dominio de cada policy y de cada data rule, por la carpeta donde se
+  /// declara**, y no por el sufijo del nombre: un `enum` de códigos o un tipo
+  /// del kernel no siempre lo dicen.
+  static Map<String, String> rulesByDomain(List<FileArchitecture> files) => {
+    for (final file in files)
+      for (final root in const [
+        'lib/core/rules/policies/',
+        'lib/core/rules/data/',
+      ])
+        if (file.path.startsWith(root) &&
+            file.path.substring(root.length).contains('/'))
+          for (final name in file.declaredTypes)
+            name: file.path.substring(root.length).split('/').first,
+  };
+
+  /// Si lo escribió una herramienta.
+  static bool isGenerated(String path) =>
+      path.endsWith('.g.dart') || path.endsWith('.freezed.dart');
+
+  /// La ruta con barras normales y desde la raíz del paquete.
+  static String relative(String raw) =>
+      raw.replaceAll(r'\', '/').replaceFirst(RegExp('^[./]*'), '');
+
+  /// La línea de [offset] en [text], contando desde 1.
+  static int lineAt(String text, int offset) =>
+      '\n'.allMatches(text.substring(0, offset)).length + 1;
+}
+
+/// Un archivo de producción, con lo poco que las reglas necesitan saber de él.
+class FileArchitecture {
+  /// Constructor.
+  FileArchitecture({required this.path, required this.source});
+
+  /// Ruta desde la raíz del paquete, con barras normales (`lib/core/...`).
+  final String path;
+
+  /// El texto entero.
+  final String source;
+
+  /// **El texto sin comentarios.** Las reglas que buscan código miran esto, y
+  /// no [source]: los comentarios nombran clases y reglas a propósito, para
+  /// explicar, y una regla que los leyera encontraría faltas donde solo hay una
+  /// explicación. Solo se quitan espacios antes del comentario, nunca un salto
+  /// de línea, para que la línea que dice una regla sea la del código.
+  late final String code = source
+      .replaceAll(RegExp(r'^[ \t]*///.*$', multiLine: true), '')
+      .replaceAll(RegExp(r'^[ \t]*//.*$', multiLine: true), '');
+
+  /// La capa: `core`, `interface` o `configs`.
+  String get layer => path.split('/')[1];
+
+  /// La carpeta que contiene el archivo, sin la barra final.
+  String get folder => path.substring(0, path.lastIndexOf('/'));
+
+  /// **Lo que importa del propio paquete**, resuelto a rutas de `lib/`.
+  ///
+  /// Una importación relativa y una de paquete apuntan al mismo sitio y tienen
+  /// que compararse iguales. **Los `export` no entran**: re-exportar es el
+  /// trabajo de un barril, y una regla de dominio que los contara diría que el
+  /// barril de `data/` depende de todos los dominios que expone.
+  late final List<String> ownImports = [
+    for (final raw in _raw(
+      RegExp('''^\\s*import\\s+['"]([^'"]+)['"]''', multiLine: true),
+    ))
+      ?resolve(raw),
+  ];
+
+  /// **Todo lo que alcanza del paquete**: lo que importa y lo que re-exporta.
+  /// Es lo que miran las reglas de capa: una capa no alcanza otra ni
+  /// importándola ni re-exportándola.
+  late final List<String> ownReferences = [
+    for (final raw in _raw(
+      RegExp(
+        '''^\\s*(?:import|export|part)\\s+['"]([^'"]+)['"]''',
+        multiLine: true,
+      ),
+    ))
+      ?resolve(raw),
+  ];
+
+  /// **Las importaciones de fuera del paquete**, tal como están.
+  late final List<String> foreignImports = [
+    for (final raw in _raw(
+      RegExp('''^\\s*(?:import|export)\\s+['"]([^'"]+)['"]''', multiLine: true),
+    ))
+      if (raw.startsWith('package:') &&
+          !raw.startsWith(ScanArchitecture.package))
+        raw,
+  ];
+
+  /// **Las importaciones, con su línea**, tal como están escritas.
+  late final List<(int, String)> importLines = [
+    for (final match in RegExp(
+      '''^\\s*import\\s+['"]([^'"]+)['"]''',
+      multiLine: true,
+    ).allMatches(source))
+      (ScanArchitecture.lineAt(source, match.start), match.group(1)!),
+  ];
+
+  /// **Las clases que declara.** Hace falta para no confundir declarar con
+  /// usar: el constructor de un service use vive en su propio archivo.
+  late final Set<String> declaredClasses = {
+    for (final match in RegExp(
+      r'^\s*(?:abstract\s+|final\s+|sealed\s+|base\s+|interface\s+|mixin\s+)*class\s+(\w+)',
+      multiLine: true,
+    ).allMatches(code))
+      match.group(1)!,
+  };
+
+  /// Las clases **y los enums, typedefs y extension types** que declara: un
+  /// data rule puede ser cualquiera de ellos.
+  late final Set<String> declaredTypes = {
+    ...declaredClasses,
+    for (final match in RegExp(
+      r'^\s*(?:enum|typedef|extension\s+type)\s+(\w+)',
+      multiLine: true,
+    ).allMatches(code))
+      match.group(1)!,
+  };
+
+  /// Lleva una importación del propio paquete a su ruta desde la raíz, o
+  /// `null` si es de otro paquete o de `dart:`.
+  String? resolve(String raw) {
+    if (raw.startsWith(ScanArchitecture.package)) {
+      return 'lib/${raw.substring(ScanArchitecture.package.length)}';
+    }
+    if (raw.contains(':')) {
+      return null;
+    }
+    final parts = folder.split('/');
+    for (final piece in raw.split('/')) {
+      if (piece == '..') {
+        parts.removeLast();
+      } else if (piece != '.') {
+        parts.add(piece);
+      }
+    }
+    return parts.join('/');
+  }
+
+  Iterable<String> _raw(RegExp pattern) =>
+      pattern.allMatches(source).map((match) => match.group(1)!);
+}
+
+/// Una carpeta de producción.
+class DirectoryArchitecture {
+  /// Constructor.
+  DirectoryArchitecture(this.path);
+
+  /// Ruta desde la raíz del paquete (`lib/core/rules/data/projects`).
+  final String path;
+
+  /// El nombre de la carpeta.
+  String get name => path.split('/').last;
+
+  /// Si es el contenedor Genérico de Kitsune.
+  bool get isGeneric => name == 'container';
+
+  /// **Los archivos reales que cuelgan de ella**, sin entrar en sus carpetas.
+  late final List<String> ownFiles = [
+    for (final entity in Directory(path).listSync())
+      if (entity is File &&
+          entity.path.endsWith('.dart') &&
+          !ScanArchitecture.isGenerated(entity.path))
+        ScanArchitecture.relative(entity.path).split('/').last,
+  ]..sort();
+
+  /// Las carpetas que cuelgan de ella.
+  late final List<String> ownDirectories = [
+    for (final entity in Directory(path).listSync())
+      if (entity is Directory)
+        ScanArchitecture.relative(entity.path).split('/').last,
+  ]..sort();
+}
