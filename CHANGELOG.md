@@ -82,6 +82,6 @@ Kitsune Architecture v2 en un proyecto Flutter completo.
 - **`shared/logic/`** para lógica de tareas compartida entre páginas.
 - Documentación del repositorio: `README.md` y este `CHANGELOG.md`.
 
-[Unreleased]: https://github.com/Kitsune-Architecture/kitsune-examples/compare/v2.1.0...HEAD
-[2.1.0]: https://github.com/Kitsune-Architecture/kitsune-examples/compare/v1.0.0...v2.1.0
-[1.0.0]: https://github.com/Kitsune-Architecture/kitsune-examples/releases/tag/v1.0.0
+[Unreleased]: https://github.com/Kitsune-Architecture/kitsune_task_flow/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/Kitsune-Architecture/kitsune_task_flow/compare/v1.0.0...v2.1.0
+[1.0.0]: https://github.com/Kitsune-Architecture/kitsune_task_flow/releases/tag/v1.0.0
