@@ -15,6 +15,7 @@ const Set<String> kernelArchitecture = {};
 /// contratos recibe. El ejemplo no tiene ninguno.
 const Map<String, Set<String>> coordinatorsArchitecture = {};
 
+// #region atomic
 /// **Los casos atómicos entre dominios** (§5.9): el archivo del service que
 /// posee la operación y los dominios en que escribe dentro de su transacción.
 const Map<String, Set<String>> atomicArchitecture = {
@@ -22,6 +23,7 @@ const Map<String, Set<String>> atomicArchitecture = {
   // borrara el proyecto y no sus tareas, quedarían tareas de nadie.
   'lib/core/uses/services/projects/projects_service_use.dart': {'tasks'},
 };
+// #endregion atomic
 
 /// **Los comprobantes** (R48): el tipo y el dominio que lo construye. El
 /// ejemplo no tiene ninguno.

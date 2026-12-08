@@ -66,6 +66,7 @@ class ProjectsServiceUse implements ProjectsServiceRule {
       });
   // #endregion create
 
+  // #region delete
   /// Elimina el proyecto **y sus tareas** en una sola transacción.
   ///
   /// Es el caso atómico entre dominios (§5.9): si se borrara el proyecto y no
@@ -84,6 +85,7 @@ class ProjectsServiceUse implements ProjectsServiceRule {
     }
     return const SuccessResponseRule(data: unit);
   });
+  // #endregion delete
 
   // #region boundary
   /// La frontera de error, en un solo sitio (§5.3): lo capturado se registra y

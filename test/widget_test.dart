@@ -7,6 +7,7 @@ import 'package:kitsune_task_flow/interface/shared/injections/injections_shared.
 
 import 'doubles/services_double.dart';
 
+// #region app
 /// La app entera, con los dobles de los services en lugar de los reales: la
 /// interfaz se prueba sin tocar la base de datos (§8.3).
 Widget _app(ProjectsServiceDouble projects) => ProviderScope(
@@ -20,6 +21,7 @@ Widget _app(ProjectsServiceDouble projects) => ProviderScope(
   ],
   child: const App(),
 );
+// #endregion app
 
 void main() {
   testWidgets('Muestra la lista de proyectos vacía', (tester) async {

@@ -9,6 +9,7 @@ import 'failures/failures_responses_rules.dart';
 
 export 'failures/failures_responses_rules.dart';
 
+// #region response
 /// Tipo algebraico de respuesta del sistema. Es el único tipo de retorno de
 /// todo `Service Use`: se resuelve siempre con `.resolve()`.
 abstract class ResponseRule<T> {
@@ -28,6 +29,7 @@ abstract class ResponseRule<T> {
     required R Function(FailuresResponseRule failure) onFailure,
   });
 }
+// #endregion response
 
 /// Operación exitosa: transporta el dato y un mensaje opcional.
 final class SuccessResponseRule<T> extends ResponseRule<T> {
@@ -68,6 +70,7 @@ final class FailureResponseRule<T> extends ResponseRule<T> {
   }) => onFailure(failure);
 }
 
+// #region unit
 /// Tipo centinela sin payload. Se usa como `ResponseRule<Unit>` en operaciones
 /// que no retornan datos (eliminar, actualizar sin retorno). Reemplaza a `void`.
 final class Unit {
@@ -76,3 +79,4 @@ final class Unit {
 
 /// Instancia única de [Unit].
 const unit = Unit._();
+// #endregion unit

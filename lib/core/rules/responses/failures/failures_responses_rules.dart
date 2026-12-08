@@ -26,6 +26,7 @@ part 'container/infrastructure_failures_response_rule.dart';
 /// sigue siendo global y no conoce a ninguno.
 abstract interface class KeyFailuresResponseRule {}
 
+// #region taxonomy
 /// Base de la taxonomía de fallos. Sellada para permitir resolución exhaustiva.
 ///
 /// **Un fallo no lleva frases para personas** (§5.3): `core/` decide **por qué**
@@ -62,3 +63,5 @@ sealed class FailuresResponseRule {
     if (message.isNotEmpty) message,
   ].join(' · ');
 }
+
+// #endregion taxonomy

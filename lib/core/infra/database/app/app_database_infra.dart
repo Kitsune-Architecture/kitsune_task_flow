@@ -59,12 +59,14 @@ class AppDatabaseInfra extends _$AppDatabaseInfra {
     return (select(projects)..where((t) => t.id.equals(id))).getSingle();
   }
 
+  // #region cascade
   /// Elimina un proyecto y sus tareas de forma atómica (transacción).
   /// Devuelve el número de proyectos eliminados (0 o 1).
   Future<int> deleteProjectCascade(int id) => transaction(() async {
     await (delete(tasks)..where((t) => t.projectId.equals(id))).go();
     return (delete(projects)..where((t) => t.id.equals(id))).go();
   });
+  // #endregion cascade
 
   // --- Tasks ---
 
