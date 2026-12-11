@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'exceptions_architecture.dart';
@@ -74,7 +72,8 @@ void main() {
     // Se entra por el barril del contenedor más alto que contiene lo que se
     // importa y no contiene a quien importa: algo de core/ desde interface/,
     // por core.dart; algo de rules/ desde uses/, por rules_core.dart. Lo de un
-    // container/ lo vigila la regla de arriba.
+    // container/ lo vigila la regla de arriba. Mide lib/, no test/: las
+    // pruebas viven fuera y Kitsune no las controla (§8.2).
     final found = <String>{};
 
     for (final file in files) {
@@ -87,41 +86,6 @@ void main() {
     }
 
     expectNoFaultsArchitecture('R8-BARRIL', found);
-  });
-
-  test('§8.2 · una prueba entra por el barril de cada capa', () {
-    // Desde test/ (y screenshots/), lo de fuera se alcanza por el barril de su capa. La
-    // excepción es la caja blanca: el contenedor que la prueba refleja en su
-    // ruta (test/a/b/x_test.dart prueba lib/a/b/).
-    final found = <String>{};
-
-    for (final entity in [
-      for (final folder in const ['test', 'screenshots'])
-        if (Directory(folder).existsSync())
-          ...Directory(folder).listSync(recursive: true),
-    ]) {
-      if (entity is! File || !entity.path.endsWith('.dart')) {
-        continue;
-      }
-      final path = ScanArchitecture.relative(entity.path);
-      final tested =
-          'lib/${path.substring('test/'.length, path.lastIndexOf('/') + 1)}';
-      final test = FileArchitecture(
-        path: path,
-        source: entity.readAsStringSync(),
-      );
-      for (final target in test.ownImports) {
-        if (!target.startsWith('lib/') || target.startsWith(tested)) {
-          continue;
-        }
-        final expected = barrelForArchitecture('lib', target);
-        if (expected != target) {
-          found.add('§8.2 · $path · $target · por $expected');
-        }
-      }
-    }
-
-    expectNoFaultsArchitecture('§8.2', found);
   });
 
   test('R8 · a un sub-Dominio de una vista se llega nivel a nivel', () {
@@ -216,8 +180,7 @@ String? outsideSubDomainArchitecture(String importer, String target) {
 /// **El barril por el que [importer] (una carpeta) tiene que entrar para
 /// llegar a [target]**: el del contenedor más alto que contiene a [target] y
 /// no contiene a [importer]. `null` si [target] está en la propia carpeta,
-/// en una que la contiene o dentro de un `container/`. Desde fuera de `lib/`
-/// (una prueba), [importer] es `lib`: se entra por el barril de cada capa.
+/// en una que la contiene o dentro de un `container/`.
 String? barrelForArchitecture(String importer, String target) {
   final from = importer.isEmpty ? <String>[] : importer.split('/');
   final to = target.split('/')..removeLast();
