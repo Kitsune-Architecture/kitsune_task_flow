@@ -5,7 +5,8 @@ import 'package:kitsune_task_flow/configs/configs.dart';
 
 /// **Una versión, dicha en varios sitios, tiene que decir lo mismo**: la del
 /// ejemplo en `pubspec.yaml` y en la constante que enseña la app, y la de
-/// Kitsune que implementa en `pubspec.yaml` y en los dos README.
+/// Kitsune que sigue (la de la Base y la de Kitsune para Flutter) en
+/// `pubspec.yaml` y en los dos README.
 void main() {
   final pubspec = File('pubspec.yaml').readAsStringSync();
 
@@ -19,14 +20,24 @@ void main() {
     );
   });
 
-  test('los README dicen la versión de Kitsune de pubspec.yaml', () {
+  test('los README dicen las versiones de Kitsune de pubspec.yaml', () {
     final spec = field(r'^\s+spec:\s*"?([\d.]+)"?');
+    final flutter = field(r'^\s+flutter:\s*"?([\d.]+)"?');
 
-    for (final readme in ['README.md', 'README.es.md']) {
+    for (final (readme, implementation) in [
+      ('README.md', 'Kitsune for Flutter'),
+      ('README.es.md', 'Kitsune para Flutter'),
+    ]) {
+      final text = File(readme).readAsStringSync();
       expect(
-        File(readme).readAsStringSync(),
+        text,
         contains('Kitsune Architecture $spec</b>'),
         reason: '$readme no dice la versión $spec',
+      );
+      expect(
+        text,
+        contains('$implementation $flutter</b>'),
+        reason: '$readme no dice $implementation $flutter',
       );
     }
   });

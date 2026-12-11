@@ -11,7 +11,7 @@
 <p align="center">
   The reference Flutter app of
   <a href="https://github.com/Kitsune-Architecture/kitsune-architecture"><b>Kitsune Architecture</b></a>.
-  It implements <b>Kitsune Architecture 2.1</b> and <b>Kitsune for Flutter</b>.
+  It implements <b>Kitsune Architecture 2.1</b> and <b>Kitsune for Flutter 1.0</b>.
 </p>
 
 ---
