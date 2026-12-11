@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kitsune_task_flow/core/core.dart';
 import 'package:kitsune_task_flow/interface/interface.dart';
-import 'package:kitsune_task_flow/interface/shared/injections/injections_shared.dart';
 
 import 'doubles/services_double.dart';
 

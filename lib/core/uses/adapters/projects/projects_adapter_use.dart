@@ -1,4 +1,4 @@
-import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
+import 'package:kitsune_task_flow/core/rules/rules_core.dart';
 import 'package:kitsune_task_flow/core/uses/origins/origins_uses.dart';
 
 /// Único punto de transformación entre el dato crudo (origin) y el modelo de

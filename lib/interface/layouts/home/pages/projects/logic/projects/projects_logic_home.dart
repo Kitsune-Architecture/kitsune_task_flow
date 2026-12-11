@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:kitsune_task_flow/core/core.dart';
-import 'package:kitsune_task_flow/interface/shared/injections/injections_shared.dart';
+import 'package:kitsune_task_flow/interface/shared/shared_interface.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'projects_logic_home.g.dart';

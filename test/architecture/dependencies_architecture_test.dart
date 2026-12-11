@@ -202,7 +202,10 @@ void main() {
           found.add('R43 · ${file.path} · $target');
           continue;
         }
-        if (target.startsWith(data)) {
+        // El barril de la Estructura (data_rules.dart) es su puerta: lo que
+        // usa de él lo vigila el bucle de abajo.
+        if (target.startsWith(data) &&
+            target.substring(data.length).contains('/')) {
           final other = target.substring(data.length).split('/').first;
           if (other != own && !kernelArchitecture.contains(other)) {
             found.add('R43 · ${file.path} · $target');

@@ -1,5 +1,5 @@
 import 'package:kitsune_task_flow/core/core.dart';
-import 'package:kitsune_task_flow/interface/shared/injections/injections_shared.dart';
+import 'package:kitsune_task_flow/interface/shared/shared_interface.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'tasks_logic_project_detail.g.dart';

@@ -1,4 +1,4 @@
-import 'package:kitsune_task_flow/core/rules/data/projects/projects_data_rules.dart';
+import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 
 /// Las reglas de negocio puras del dominio de proyectos (R41).
 ///

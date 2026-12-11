@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitsune_task_flow/core/core.dart';
-import 'package:kitsune_task_flow/interface/shared/helpers/helpers_shared.dart';
+import 'package:kitsune_task_flow/interface/shared/helpers/failures/failures_helper_shared.dart';
 
 void main() {
   group('FailuresHelperShared', () {

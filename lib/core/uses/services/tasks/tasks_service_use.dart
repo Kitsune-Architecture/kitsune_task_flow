@@ -1,8 +1,5 @@
 import 'package:kitsune_task_flow/core/infra/infra_core.dart';
-import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
-import 'package:kitsune_task_flow/core/rules/policies/policies_rules.dart';
-import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
-import 'package:kitsune_task_flow/core/rules/services/services_rules.dart';
+import 'package:kitsune_task_flow/core/rules/rules_core.dart';
 import 'package:kitsune_task_flow/core/uses/adapters/adapters_uses.dart';
 import 'package:kitsune_task_flow/core/uses/origins/origins_uses.dart';
 
