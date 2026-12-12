@@ -13,6 +13,10 @@ void main() {
     expectRuleArchitecture('Dueño', FlutterArchitecture.owner(files));
   });
 
+  test('Familia · una clase de una familia de Flutter acaba como ella', () {
+    expectNoFaultsArchitecture('Familia', FlutterArchitecture.family(files));
+  });
+
   test('Ajena · una pieza de una pantalla solo la usa su pantalla', () {
     expectRuleArchitecture('Ajena', FlutterArchitecture.foreign(files));
   });
@@ -98,6 +102,52 @@ void main() {
         file(
           'lib/interface/x.dart',
           'class _RowPartViewList extends ConsumerWidget {}',
+        ),
+      ]),
+      hasLength(1),
+    );
+    // Un archivo de un componente que no lleva el nombre de su carpeta.
+    expect(
+      FlutterArchitecture.owner([
+        file(
+          'lib/interface/pages/editor/components/notes/container/note_row_component_editor.dart',
+          'class RowNotesComponentEditor {}',
+        ),
+        file(
+          'lib/interface/pages/editor/components/notes/container/row_notes_component_editor.dart',
+          'class RowNotesComponentEditor {}',
+        ),
+      ]),
+      {
+        'Dueño · lib/interface/pages/editor/components/notes/container/note_row_component_editor.dart',
+      },
+    );
+    // En una familia de Flutter, el dueño va antes del sufijo.
+    final intents = [
+      file(
+        'lib/interface/pages/editor/editor_page.dart',
+        'class SaveSummaryEditorIntent extends Intent {}\n'
+            'class SaveSummaryIntentEditor extends Intent {}\n'
+            'class _RulerPainter extends CustomPainter {}',
+      ),
+    ];
+    expect(FlutterArchitecture.family(intents), {
+      'Familia · lib/interface/pages/editor/editor_page.dart · SaveSummaryIntentEditor · Intent',
+    });
+    expect(
+      FlutterArchitecture.owner(intents),
+      isNot(
+        contains(
+          'Dueño · lib/interface/pages/editor/editor_page.dart · SaveSummaryEditorIntent',
+        ),
+      ),
+    );
+    // Un componente que importa los textos del proyecto.
+    expect(
+      FlutterArchitecture.independent([
+        file(
+          'lib/interface/shared/components/x/x_component_shared.dart',
+          "import 'package:kitsune_task_flow/interface/shared/texts/texts_shared.dart';",
         ),
       ]),
       hasLength(1),

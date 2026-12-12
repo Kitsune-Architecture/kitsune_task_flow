@@ -7,7 +7,9 @@ import 'scan_architecture.dart';
 abstract final class FlutterArchitecture {
   /// **El dueño va en el nombre, al final**: el de cada archivo y cada nombre
   /// público de un layout, una página o `shared/` lleva la cadena de su ruta
-  /// hasta la sub-capa. El dueño no se nombra a sí mismo.
+  /// hasta la sub-capa, con la carpeta de su componente si la tiene. El dueño
+  /// no se nombra a sí mismo, y en una clase de una familia de Flutter va
+  /// antes de su sufijo (`SaveSummaryEditorIntent`).
   static Set<String> owner(List<FileArchitecture> files) {
     final found = <String>{};
 
@@ -43,7 +45,8 @@ abstract final class FlutterArchitecture {
       }
 
       for (final name in publicNames(file)) {
-        final pascal = name[0].toUpperCase() + name.substring(1);
+        final bare = _withoutFamily(file, name);
+        final pascal = bare[0].toUpperCase() + bare.substring(1);
         if (!suffix.hasMatch(pascal) && !own.hasMatch(pascal)) {
           found.add('Dueño · ${file.path} · $name');
         }
@@ -52,6 +55,15 @@ abstract final class FlutterArchitecture {
 
     return found;
   }
+
+  /// **Una clase de una familia que Flutter nombra siempre igual acaba como
+  /// ella** (§6.5): `_SaveSummaryIntent`, no `_IntentSaveSummary`.
+  static Set<String> family(List<FileArchitecture> files) => {
+    for (final file in files)
+      if (file.layer == 'interface')
+        for (final MapEntry(:key, :value) in _familyOf(file).entries)
+          if (!key.endsWith(value)) 'Familia · ${file.path} · $key · $value',
+  };
 
   /// **Una pieza de una pantalla solo la usa su pantalla**: nada de fuera de
   /// un layout o de una página importa lo que hay dentro, salvo su puerta (el
@@ -106,9 +118,9 @@ abstract final class FlutterArchitecture {
   };
 
   /// **Un componente es independiente**: no importa el núcleo, una lógica, un
-  /// injection, un ayudante, un diálogo, una vista, el barril entero de
-  /// `shared/`, el paquete del estado ni uno que actúe fuera; y no es un
-  /// `Consumer` ni recibe un `ref`.
+  /// injection, un ayudante, un diálogo, una vista, los textos del proyecto,
+  /// el barril entero de `shared/`, el paquete del estado ni uno que actúe
+  /// fuera; y no es un `Consumer` ni recibe un `ref`.
   static Set<String> independent(List<FileArchitecture> files) {
     final found = <String>{};
 
@@ -178,19 +190,22 @@ abstract final class FlutterArchitecture {
   }
 
   /// **La cadena de dueños de un archivo**, del más cercano a la sub-capa:
-  /// `[task_list, project_detail]` para una vista de `project_detail`, o
-  /// `null` si el archivo no es de una pantalla ni de `shared/`.
+  /// `[task_list, project_detail]` para una vista de `project_detail`,
+  /// `[message, shared]` para lo de un componente compartido, o `null` si el
+  /// archivo no es de una pantalla ni de `shared/`.
   static List<String>? chainOf(String path) {
     final owners = ownersOf(path);
     if (owners == null) {
       return null;
     }
-    final views = RegExp(r'/views/((?:[^/]+/)*)[^/]+\.dart$').firstMatch(path);
-    if (views == null) {
+    final folders = RegExp(
+      r'/(?:views|components)/((?:[^/]+/)*)[^/]+\.dart$',
+    ).firstMatch(path);
+    if (folders == null) {
       return owners;
     }
     return [
-      ...views
+      ...folders
           .group(1)!
           .split('/')
           .where((folder) => folder.isNotEmpty && folder != 'container')
@@ -264,6 +279,36 @@ abstract final class FlutterArchitecture {
     'injection',
   ];
 
+  /// Las familias de Flutter que se respetan y cómo acaban las suyas (Kitsune
+  /// para Flutter, *Los nombres que pone la tecnología*). Es una lista cerrada.
+  static final Map<RegExp, String> _families = {
+    RegExp(r'^Intent$'): 'Intent',
+    RegExp(r'^(?:Context)?Action$'): 'Action',
+    RegExp(r'^CustomPainter$'): 'Painter',
+    RegExp(r'^CustomClipper$'): 'Clipper',
+    RegExp(r'GestureRecognizer$'): 'Recognizer',
+    RegExp(r'ScrollPhysics$'): 'Physics',
+    RegExp(r'ScrollBehavior$'): 'Behavior',
+    RegExp(r'TextInputFormatter$'): 'Formatter',
+  };
+
+  /// Las clases de [file] que son de una familia, con su sufijo.
+  static Map<String, String> _familyOf(FileArchitecture file) => {
+    for (final match in RegExp(
+      r'class\s+(\w+)(?:<[^{]*?>)?\s+extends\s+(\w+)',
+    ).allMatches(file.code))
+      for (final MapEntry(:key, :value) in _families.entries)
+        if (key.hasMatch(match.group(2)!)) match.group(1)!: value,
+  };
+
+  /// [name] sin el sufijo de su familia: lo que nombra el proyecto.
+  static String _withoutFamily(FileArchitecture file, String name) {
+    final suffix = _familyOf(file)[name];
+    return suffix != null && name.endsWith(suffix) && name != suffix
+        ? name.substring(0, name.length - suffix.length)
+        : name;
+  }
+
   static final RegExp _leveled = RegExp('SubView|PartView');
 
   static const Set<String> _forbiddenPackages = {
@@ -308,6 +353,7 @@ abstract final class FlutterArchitecture {
       'helpers',
       'dialogs',
       'views',
+      'texts',
     ]) {
       if (target.contains('/$folder/')) {
         return folder;
