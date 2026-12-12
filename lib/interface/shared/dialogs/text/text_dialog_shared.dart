@@ -36,10 +36,10 @@ class TextDialogShared extends StatefulWidget {
   );
 
   @override
-  State<TextDialogShared> createState() => _StateTextDialogShared();
+  State<TextDialogShared> createState() => _TextDialogSharedState();
 }
 
-class _StateTextDialogShared extends State<TextDialogShared> {
+class _TextDialogSharedState extends State<TextDialogShared> {
   final TextEditingController _controller = TextEditingController();
 
   @override

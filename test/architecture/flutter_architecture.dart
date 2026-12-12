@@ -218,7 +218,9 @@ abstract final class FlutterArchitecture {
     return screen == null ? null : [screen.group(1)!];
   }
 
-  /// **Los nombres públicos de un archivo**: sus tipos y sus funciones.
+  /// **Los nombres públicos de un archivo**: sus tipos y las funciones que
+  /// devuelven una pieza. Las demás hacen algo o calculan un valor, y se
+  /// nombran como se dice en el idioma del código (§6.4).
   static Set<String> publicNames(FileArchitecture file) => {
     ...file.declaredTypes.where((name) => !name.startsWith('_')),
     for (final match in RegExp(
@@ -227,7 +229,8 @@ abstract final class FlutterArchitecture {
     ).allMatches(file.code))
       match.group(1)!,
     for (final match in RegExp(
-      r'^(?:Future<[^>]*>|void|bool|String\??|int|Widget|[A-Z]\w*(?:<[^>]*>)?\??)\s+([a-z]\w*)\s*[(<]',
+      r'^(?:Widget\??|PreferredSizeWidget\??|(?:List|Iterable)<Widget\??>\??)'
+      r'\s+([a-z]\w*)\s*[(<]',
       multiLine: true,
     ).allMatches(file.code))
       match.group(1)!,

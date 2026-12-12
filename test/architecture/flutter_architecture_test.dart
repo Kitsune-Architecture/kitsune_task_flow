@@ -60,6 +60,18 @@ void main() {
         'Dueño · lib/interface/pages/project_detail/views/task_list/task_list_view_project_detail.dart · TaskListView',
       ),
     );
+    // Una función pública solo lleva el orden si devuelve una pieza.
+    expect(
+      FlutterArchitecture.owner([
+        file(
+          'lib/interface/shared/helpers/x/x_helper_shared.dart',
+          'Widget badge(String text) => Text(text);\n'
+              'String shortDate(DateTime date) => '
+              ';',
+        ),
+      ]),
+      {'Dueño · lib/interface/shared/helpers/x/x_helper_shared.dart · badge'},
+    );
     // Una vista de otra pantalla.
     expect(
       FlutterArchitecture.foreign([
