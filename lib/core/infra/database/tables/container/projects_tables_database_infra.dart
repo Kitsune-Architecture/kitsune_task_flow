@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
-/// Tabla `Projects` (Drift). Dominio `tables/` de la Estructura `database/`.
-/// Única tabla por ahora, así que su archivo es el barrel compuesto del Dominio.
+/// Tabla `Projects` (Drift). Vive en el `container/` del Dominio `tables/`, junto a
+/// la de las tareas: por eso su archivo lleva el nombre del Dominio.
 class Projects extends Table {
   /// Identificador autoincremental.
   IntColumn get id => integer().autoIncrement()();

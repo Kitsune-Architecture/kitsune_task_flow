@@ -21,7 +21,7 @@ abstract final class FlutterArchitecture {
 
       final head = owners.first;
       final tail = owners.skip(1);
-      final types = _types.join('|');
+      final types = _kinds.join('|');
       final snakeTypes = _snakeTypes.join('|');
 
       // `<Concepto><Tipo><Dueño>`: el nombre acaba en la cadena de dueños…
@@ -118,17 +118,72 @@ abstract final class FlutterArchitecture {
   };
 
   /// **Toda clase privada de una vista que sea un widget dice su nivel**, por
-  /// su superclase y no por si su nombre dice «View».
+  /// su superclase y no por si su nombre dice «View». El nombre solo es la red
+  /// para un widget que hereda de otro archivo, donde la superclase no se ve.
+  /// **El estado de un widget no es una pieza**: `_<Widget>State` es la otra
+  /// mitad de su widget, y hereda de `State<…>`.
   static Set<String> piece(List<FileArchitecture> files) {
     final found = <String>{};
 
     for (final file in _views(files)) {
       final widgets = _widgetClasses(file);
+      final parents = _parentsOf(file);
       for (final name in file.declaredTypes) {
         if (name.startsWith('_') &&
+            !_states.contains(parents[name]) &&
             (widgets.contains(name) || name.contains('View')) &&
             !_leveled.hasMatch(name)) {
           found.add('Pieza · ${file.path} · $name');
+        }
+      }
+    }
+
+    return found;
+  }
+
+  /// **Las piezas de dentro de un componente no llevan nivel**: se nombran por
+  /// su papel, y ninguna clase ni función privada dice `View`, `SubView` ni
+  /// `PartView`.
+  static Set<String> componentLevel(List<FileArchitecture> files) => {
+    for (final file in files.where(
+      (file) => file.layer == 'interface' && file.path.contains('/components/'),
+    ))
+      for (final name in {
+        ..._types(file),
+        for (final match in RegExp(
+          r'^\s*(?:Widget\??|PreferredSizeWidget\??|(?:List|Iterable)<Widget\??>\??)'
+          r'\s+(_\w+)\s*[(<]',
+          multiLine: true,
+        ).allMatches(file.code))
+          match.group(1)!,
+      })
+        if (name.startsWith('_') && _anyLevel.hasMatch(name))
+          'Componente · ${file.path} · $name',
+  };
+
+  /// **Un nombre con el tipo de una pieza es el principal de su archivo**
+  /// (§6.3): en `interface/`, un tipo público que dice ser una lógica, un
+  /// componente, una vista… es el que se llama como el archivo, y solo hay
+  /// uno. El estado de `TasksLogicShared` es `StateTasksShared`.
+  static Set<String> principal(List<FileArchitecture> files) {
+    final found = <String>{};
+    final kinds = _kinds.join('|');
+
+    for (final file in files) {
+      final chain = chainOf(file.path);
+      if (chain == null || _isBarrel(file)) {
+        continue;
+      }
+      final tail = chain.skip(1).map(_pascal).join();
+      final claims = RegExp('(?:$kinds)$tail\$');
+      final main = _pascal(file.path.split('/').last.replaceFirst('.dart', ''));
+      for (final name in _types(file)) {
+        if (name.startsWith('_')) {
+          continue;
+        }
+        final bare = _withoutFamily(file, name);
+        if (bare != main && claims.hasMatch(bare)) {
+          found.add('Principal · ${file.path} · $name');
         }
       }
     }
@@ -281,27 +336,36 @@ abstract final class FlutterArchitecture {
 
   /// **La cadena de dueños de un archivo**, del más cercano a la sub-capa:
   /// `[task_list, project_detail]` para una vista de `project_detail`,
-  /// `[message, shared]` para lo de un componente compartido, o `null` si el
-  /// archivo no es de una pantalla ni de `shared/`.
+  /// `[message, shared]` para lo de un componente compartido, `[dates, home]`
+  /// para un ayudante de `helpers/dates/` del layout `home`, o `null` si el
+  /// archivo no es de una pantalla ni de `shared/`. **Las carpetas de dominio
+  /// cuentan en cualquier estructura** (R39), no solo en las vistas y los
+  /// componentes.
   static List<String>? chainOf(String path) {
     final owners = ownersOf(path);
-    if (owners == null) {
+    final root = _ownersRootOf(path);
+    if (owners == null || root == null) {
       return null;
     }
-    final folders = RegExp(
-      r'/(?:views|components)/((?:[^/]+/)*)[^/]+\.dart$',
-    ).firstMatch(path);
-    if (folders == null) {
+    // `<estructura>/<dominio>/…/<archivo>`: lo que hay entre la estructura y
+    // el archivo son sus dominios.
+    final rest = path.substring(root.length).split('/');
+    if (rest.length < 3) {
       return owners;
     }
-    return [
-      ...folders
-          .group(1)!
-          .split('/')
-          .where((folder) => folder.isNotEmpty && folder != 'container')
+    final chain = [
+      ...rest
+          .sublist(1, rest.length - 1)
+          .where((folder) => folder != 'container')
           .toList()
           .reversed,
       ...owners,
+    ];
+    // El dueño no se nombra a sí mismo: la lógica propia de una página vive
+    // en `logic/<página>/`, y su nombre no repite la página.
+    return [
+      for (var i = 0; i < chain.length; i++)
+        if (i == 0 || chain[i] != chain[i - 1]) chain[i],
     ];
   }
 
@@ -323,11 +387,18 @@ abstract final class FlutterArchitecture {
     return screen == null ? null : [screen.group(1)!];
   }
 
-  /// **Los nombres públicos de un archivo**: sus tipos y las funciones que
-  /// devuelven una pieza. Las demás hacen algo o calculan un valor, y se
-  /// nombran como se dice en el idioma del código (§6.4).
+  /// La carpeta de los dueños de [path]: la de su página, la de su pantalla o
+  /// `shared/`. Lo que cuelga de ella son sus estructuras.
+  static String? _ownersRootOf(String path) => RegExp(
+    r'^lib/interface/(?:shared/|layouts/\w+/pages/\w+/|(?:pages|layouts)/\w+/)',
+  ).firstMatch(path)?.group(0);
+
+  /// **Los nombres públicos de un archivo**: sus tipos, sus `mixin`, sus
+  /// extensiones y las funciones que devuelven una pieza. Las demás hacen
+  /// algo o calculan un valor, y se nombran como se dice en el idioma del
+  /// código (§6.4).
   static Set<String> publicNames(FileArchitecture file) => {
-    ...file.declaredTypes.where((name) => !name.startsWith('_')),
+    ..._types(file).where((name) => !name.startsWith('_')),
     for (final match in RegExp(
       r'^extension\s+(\w+)\s+on\b',
       multiLine: true,
@@ -341,7 +412,18 @@ abstract final class FlutterArchitecture {
       match.group(1)!,
   };
 
-  static const List<String> _types = [
+  /// Los tipos que declara [file], **con sus `mixin`**: un mixin también es un
+  /// nombre que se hereda, y lleva su orden como una clase.
+  static Set<String> _types(FileArchitecture file) => {
+    ...file.declaredTypes,
+    for (final match in RegExp(
+      r'^\s*(?:base\s+)?mixin\s+(?!class\b)(\w+)',
+      multiLine: true,
+    ).allMatches(file.code))
+      match.group(1)!,
+  };
+
+  static const List<String> _kinds = [
     'Page',
     'Layout',
     'View',
@@ -728,13 +810,23 @@ abstract final class FlutterArchitecture {
             (file.path.contains('/views/') || file.path.contains('/dialogs/')),
       );
 
+  /// La superclase de cada clase de [file], si la dice.
+  static Map<String, String> _parentsOf(FileArchitecture file) => {
+    for (final match in RegExp(
+      r'class\s+(\w+)(?:<[^{]*?>)?\s+extends\s+(\w+)',
+    ).allMatches(file.code))
+      match.group(1)!: match.group(2)!,
+  };
+
+  /// Las superclases del estado de un widget, de Flutter y de Riverpod.
+  static const Set<String> _states = {'State', 'ConsumerState'};
+
+  /// Un nombre de nivel como segmento, no dentro de otra palabra: `_ImageView`
+  /// sí, `_ViewportFrame` no.
+  static final RegExp _anyLevel = RegExp(r'View(?![a-z])');
+
   static Set<String> _widgetClasses(FileArchitecture file) {
-    final parents = <String, String>{
-      for (final match in RegExp(
-        r'class\s+(\w+)(?:<[^{]*?>)?\s+extends\s+(\w+)',
-      ).allMatches(file.code))
-        match.group(1)!: match.group(2)!,
-    };
+    final parents = _parentsOf(file);
 
     bool isWidget(String name, int depth) {
       final parent = parents[name];

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:kitsune_task_flow/core/infra/infra_core.dart';
 import 'package:kitsune_task_flow/core/rules/rules_core.dart';
 import 'package:kitsune_task_flow/core/uses/adapters/adapters_uses.dart';
@@ -20,22 +22,34 @@ class TasksServiceUse implements TasksServiceRule {
 
   // #region watch
   /// Operación continua (§5.6): cada emisión es un `ResponseRule<T>`, y un
-  /// error también llega como una emisión, nunca como una excepción.
+  /// error también llega como una emisión, nunca como una excepción: se
+  /// registra, se emite el fallo y el stream termina.
+  ///
+  /// **Transforma el stream de `infra/`, y no es un `async*`**: cancelar un
+  /// `async*` que espera dentro de un `await for` no termina hasta su siguiente
+  /// `yield`, y la consulta de la base seguiría abierta hasta el próximo
+  /// cambio (R36). Así, cancelar llega a `infra/` en el acto.
   @override
-  Stream<ResponseRule<List<TasksDataRule>>> watchByProject(
-    int projectId,
-  ) async* {
-    try {
-      await for (final rows in _database.watchTasksByProject(projectId)) {
-        yield SuccessResponseRule(data: rows.map(_toDataRule).toList());
-      }
-    } on Object catch (error, stack) {
-      _log.error('tasks', error, stack);
-      yield const FailureResponseRule(
-        failure: InfrastructureFailuresResponseRule(),
-      );
-    }
-  }
+  Stream<ResponseRule<List<TasksDataRule>>> watchByProject(int projectId) =>
+      _database
+          .watchTasksByProject(projectId)
+          .map<ResponseRule<List<TasksDataRule>>>(
+            (rows) => SuccessResponseRule(data: rows.map(_toDataRule).toList()),
+          )
+          .transform(
+            StreamTransformer.fromHandlers(
+              handleError: (error, stack, sink) {
+                _log.error('tasks', error, stack);
+                sink
+                  ..add(
+                    const FailureResponseRule(
+                      failure: InfrastructureFailuresResponseRule(),
+                    ),
+                  )
+                  ..close();
+              },
+            ),
+          );
   // #endregion watch
 
   @override

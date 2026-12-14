@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'home_router.dart';
+part of 'home_router_app.dart';
 
 // **************************************************************************
 // GoRouterGenerator

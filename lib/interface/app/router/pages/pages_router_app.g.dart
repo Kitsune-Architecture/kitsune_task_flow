@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'pages_router.dart';
+part of 'pages_router_app.dart';
 
 // **************************************************************************
 // GoRouterGenerator

@@ -33,6 +33,17 @@ void main() {
     expectRuleArchitecture('Pieza', FlutterArchitecture.piece(files));
   });
 
+  test('Componente · las piezas de un componente no llevan nivel', () {
+    expectRuleArchitecture(
+      'Componente',
+      FlutterArchitecture.componentLevel(files),
+    );
+  });
+
+  test('Principal · un nombre con el tipo de una pieza es el del archivo', () {
+    expectRuleArchitecture('Principal', FlutterArchitecture.principal(files));
+  });
+
   test('Parte · una parte no lee la lógica', () {
     expectRuleArchitecture('Parte', FlutterArchitecture.part(files));
   });
@@ -140,6 +151,74 @@ void main() {
         ),
       ]),
       hasLength(1),
+    );
+    // El estado de una vista no es una pieza; un widget privado sin nivel, sí.
+    expect(
+      FlutterArchitecture.piece([
+        file(
+          'lib/interface/pages/project_detail/views/task_list/task_list_view_project_detail.dart',
+          'class TaskListViewProjectDetail extends StatefulWidget {}\n'
+              'class _TaskListViewProjectDetailState\n'
+              '    extends State<TaskListViewProjectDetail> {}\n'
+              'class _HeaderView extends StatelessWidget {}',
+        ),
+      ]),
+      {
+        'Pieza · lib/interface/pages/project_detail/views/task_list/task_list_view_project_detail.dart · _HeaderView',
+      },
+    );
+    // Una pieza de un componente con nombre de nivel; `Viewport` no lo es.
+    expect(
+      FlutterArchitecture.componentLevel([
+        file(
+          'lib/interface/shared/components/cover/cover_component_shared.dart',
+          'class _LazyImageView extends StatelessWidget {}\n'
+              'class _ViewportFrame extends StatelessWidget {}\n'
+              '  Widget _captionSubView() => const SizedBox();',
+        ),
+      ]),
+      {
+        'Componente · lib/interface/shared/components/cover/cover_component_shared.dart · _LazyImageView',
+        'Componente · lib/interface/shared/components/cover/cover_component_shared.dart · _captionSubView',
+      },
+    );
+    // Un estado con el tipo de su lógica, y dos lógicas en un archivo.
+    expect(
+      FlutterArchitecture.principal([
+        file(
+          'lib/interface/shared/logic/files/files_logic_shared.dart',
+          'class FilesLogicShared {}\n'
+              'class StateFilesLogicShared {}\n'
+              'class StateFilesShared {}',
+        ),
+        file(
+          'lib/interface/pages/editor/logic/catalog/catalog_logic_editor.dart',
+          'class LabelsCatalogLogicEditor {}\n'
+              'class CategoriesCatalogLogicEditor {}',
+        ),
+      ]),
+      {
+        'Principal · lib/interface/shared/logic/files/files_logic_shared.dart · StateFilesLogicShared',
+        'Principal · lib/interface/pages/editor/logic/catalog/catalog_logic_editor.dart · LabelsCatalogLogicEditor',
+        'Principal · lib/interface/pages/editor/logic/catalog/catalog_logic_editor.dart · CategoriesCatalogLogicEditor',
+      },
+    );
+    // La carpeta de un ayudante, y un mixin sin su dueño.
+    expect(
+      FlutterArchitecture.owner([
+        file(
+          'lib/interface/pages/editor/helpers/link/container/address_reason_helper_editor.dart',
+          'String reasonOf(String address) => address;',
+        ),
+        file(
+          'lib/interface/pages/editor/logic/rail/container/jump_rail_logic_editor.dart',
+          'mixin JumpRailLogic {}',
+        ),
+      ]),
+      {
+        'Dueño · lib/interface/pages/editor/helpers/link/container/address_reason_helper_editor.dart',
+        'Dueño · lib/interface/pages/editor/logic/rail/container/jump_rail_logic_editor.dart · JumpRailLogic',
+      },
     );
     // Una parte que lee la lógica.
     expect(

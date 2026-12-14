@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kitsune_task_flow/interface/layouts/layouts.dart';
 
-part 'home_router.g.dart';
+part 'home_router_app.g.dart';
 
 /// Rutas del layout `home`: el shell y sus páginas hijas.
 List<RouteBase> get homeRouter => $appRoutes;

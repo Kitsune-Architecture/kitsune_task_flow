@@ -48,6 +48,18 @@ void main() {
       ]),
       isEmpty,
     );
+    // Un patrón se escribe como una construcción, y solo lee.
+    expect(
+      businessIn([
+        file(
+          'bool f(Object task) => switch (task) {\n'
+          '  TasksDataRule(:final done) => done,\n'
+          '  _ => false,\n'
+          '};',
+        ),
+      ]),
+      isEmpty,
+    );
   });
 }
 
@@ -82,8 +94,11 @@ Set<String> businessIn(List<FileArchitecture> files) {
     String at(int offset) =>
         '${file.path}:${ScanArchitecture.lineAt(file.code, offset)}';
 
+    // Construir es llamar a una factory con nombre: el constructor sin nombre
+    // de un data rule es privado (R22, que lo vigila otra prueba). Sin el
+    // nombre, `TasksDataRule(:final done)` es un patrón, y solo lee.
     for (final match in RegExp(
-      r'\b' + names + r'(?:\.\w+)?\(',
+      r'\b' + names + r'\.\w+\(',
     ).allMatches(file.code)) {
       found.add('Negocio · ${at(match.start)} · ${match.group(0)}');
     }
