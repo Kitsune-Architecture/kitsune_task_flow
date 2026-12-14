@@ -250,7 +250,7 @@ void main() {
           'lib/interface/shared/components/frame/frame_component_shared.dart',
           'class FrameComponentShared extends InheritedWidget {\n'
               '  static FrameComponentShared? of(BuildContext context) =>\n'
-              '      context.dependOnInheritedWidgetOfExactType();\n'
+              '      context.dependOnInheritedWidgetOfExactType<FrameComponentShared>();\n'
               '}',
         ),
         file(
@@ -296,6 +296,120 @@ void main() {
         'Independiente · lib/interface/shared/components/x/x_component_shared.dart:6 · core · showFailure',
       },
     );
+    // **Y se sigue la cadena hasta el final**: un `of` que llama a otro, o
+    // que está en otro archivo de su componente; uno que busca un widget, que
+    // da una función o que usa una extensión; una función suelta; y una
+    // extensión que llama a un `of`, que busca ella o que usa otra.
+    Set<String> used(String call) => {
+      for (final fault in FlutterArchitecture.independent([
+        file(
+          'lib/interface/shared/components/frame/frame_component_shared.dart',
+          '''
+class FrameComponentShared extends InheritedWidget {
+  static FrameComponentShared? _find(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FrameComponentShared>();
+
+  static FrameComponentShared of(BuildContext context) => _find(context)!;
+
+  static FrameComponentShared? above(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<FrameComponentShared>();
+
+  static void Function(bool wide)? runOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<FrameComponentShared>()?.run;
+
+  static bool tallOf(BuildContext context) => context.tallFrame;
+
+  static Color colorOf(BuildContext context) => Theme.of(context).primaryColor;
+}
+
+bool wideOfFrame(BuildContext context) => FrameComponentShared.of(context).wide;
+''',
+        ),
+        file(
+          'lib/interface/shared/components/frame/container/row_frame_component_shared.dart',
+          '''
+class RowFrameComponentShared {
+  static bool wideOf(BuildContext context) =>
+      FrameComponentShared.of(context).wide;
+}
+''',
+        ),
+        file(
+          'lib/interface/shared/extensions/wide/wide_extension_shared.dart',
+          '''
+extension WideExtensionShared on BuildContext {
+  bool get wideFrame => FrameComponentShared.of(this).wide;
+}
+''',
+        ),
+        file(
+          'lib/interface/shared/extensions/tall/tall_extension_shared.dart',
+          '''
+extension TallExtensionShared on BuildContext {
+  bool get tallFrame =>
+      dependOnInheritedWidgetOfExactType<FrameComponentShared>()!.tall;
+}
+''',
+        ),
+        file(
+          'lib/interface/shared/extensions/failure/failure_extension_shared.dart',
+          '''
+import 'package:kitsune_task_flow/core/core.dart';
+extension FailureExtensionShared on BuildContext {
+  void showFailure(FailureResponseRule? failure) {}
+}
+''',
+        ),
+        file(
+          'lib/interface/shared/extensions/clear/clear_extension_shared.dart',
+          '''
+extension ClearExtensionShared on BuildContext {
+  void clearFailure() => showFailure(null);
+}
+''',
+        ),
+        file(
+          'lib/interface/shared/components/x/x_component_shared.dart',
+          'Widget build(BuildContext context) => $call;',
+        ),
+      ]))
+        if (fault.contains('/components/x/'))
+          fault.split(' · ').skip(2).join(' · '),
+    };
+    for (final (call, what) in const [
+      ('FrameComponentShared.of(context)', 'FrameComponentShared.of'),
+      ('FrameComponentShared.above(context)', 'FrameComponentShared.above'),
+      ('FrameComponentShared.runOf(context)', 'FrameComponentShared.runOf'),
+      ('FrameComponentShared.tallOf(context)', 'FrameComponentShared.tallOf'),
+      (
+        'RowFrameComponentShared.wideOf(context)',
+        'RowFrameComponentShared.wideOf',
+      ),
+      ('wideOfFrame(context)', 'wideOfFrame'),
+      ('context.wideFrame', 'FrameComponentShared.of · wideFrame'),
+      ('context.tallFrame', 'FrameComponentShared · tallFrame'),
+      ('context.clearFailure()', 'core · clearFailure'),
+      // Tampoco si el `context` se llama de otra forma, ni si lo busca él.
+      (
+        'Builder(builder: (inner) => FrameComponentShared.of(inner))',
+        'FrameComponentShared.of',
+      ),
+      (
+        'context.dependOnInheritedWidgetOfExactType<FrameComponentShared>()',
+        'FrameComponentShared',
+      ),
+      // Sin el tipo no se sabe qué busca: hay que decirlo.
+      ('context.dependOnInheritedWidgetOfExactType()', 'búsqueda sin su tipo'),
+    ]) {
+      expect(used(call), {what}, reason: call);
+    }
+    // Un `of` que solo da el tema, y buscar un widget de Flutter, sí.
+    for (final call in const [
+      'FrameComponentShared.colorOf(context)',
+      'context.findAncestorWidgetOfExactType<EditableText>()',
+    ]) {
+      expect(used(call), isEmpty, reason: call);
+    }
     // Un componente que importa el núcleo y lee un provider.
     expect(
       FlutterArchitecture.independent([

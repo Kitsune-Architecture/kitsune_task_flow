@@ -149,7 +149,9 @@ abstract final class FlutterArchitecture {
   /// injection, un ayudante, un diálogo, una vista, los textos del proyecto,
   /// el paquete del estado ni uno que actúe fuera; y no es un `Consumer` ni
   /// recibe un `ref`. **Tampoco por otro**: no llama a un `of(context)` del
-  /// proyecto, ni a una extensión de `BuildContext` que use algo de eso.
+  /// proyecto, ni a una extensión de `BuildContext` que use algo de eso, ni
+  /// busca él mismo lo que da otra pieza: una búsqueda dice siempre su tipo.
+  /// El `of(context)` de su propio componente es suyo.
   ///
   /// **Se miran los nombres que usa, no el barril por el que entra**: un
   /// componente entra a `shared/` por `shared_interface.dart`, como todos
@@ -162,8 +164,14 @@ abstract final class FlutterArchitecture {
           if (_foreignToComponent(file.path) case final what?)
             for (final name in file.topLevelNames) name: what,
     };
-    final readers = _contextReaders(files);
-    final extensions = _dependentExtensions(files, foreign);
+    final (:readers, :members) = _byContext(files, foreign);
+    final declaredIn = {
+      for (final file in files)
+        if (file.layer == 'interface')
+          // Lo privado solo se busca desde su archivo.
+          for (final name in file.declaredTypes)
+            if (!name.startsWith('_')) name: file.path,
+    };
 
     for (final file in files.where(
       (file) => file.layer == 'interface' && file.path.contains('/components/'),
@@ -174,21 +182,34 @@ abstract final class FlutterArchitecture {
         }
       }
       final code = file.codeWithoutText;
-      for (final match in _contextCall.allMatches(code)) {
-        final call = match.group(1)!;
-        // El de su propio componente es suyo.
+      // Lo de su propio componente es suyo, y una función que declara, también.
+      final declared = {
+        for (final method in _contextMethods(file))
+          if (method.owner == null) method.name,
+      };
+      bool isOwn(String path) => _componentOf(path) == _componentOf(file.path);
+      for (final (call, at) in _calls(code)) {
         if (readers[call] case final path?
-            when _componentOf(path) != _componentOf(file.path)) {
+            when !isOwn(path) && !declared.contains(call)) {
           found.add(
-            'Independiente · ${file.path}:${ScanArchitecture.lineAt(code, match.start)} · $call',
+            'Independiente · ${file.path}:${ScanArchitecture.lineAt(code, at)} · $call',
           );
         }
       }
-      for (final match in _memberCall.allMatches(code)) {
-        final name = match.group(1)!;
-        if (extensions[name] case final what?) {
+      for (final (name, at) in _membersUsed(code)) {
+        if (members[name] case (:final what, :final path) when !isOwn(path)) {
           found.add(
-            'Independiente · ${file.path}:${ScanArchitecture.lineAt(code, match.start)} · $what · $name',
+            'Independiente · ${file.path}:${ScanArchitecture.lineAt(code, at)} · $what · $name',
+          );
+        }
+      }
+      for (final match in _lookup.allMatches(code)) {
+        final name = match.group(1);
+        final path = declaredIn[name];
+        // Sin el tipo no se sabe qué busca, así que tiene que decirlo.
+        if (name == null || path != null && !isOwn(path)) {
+          found.add(
+            'Independiente · ${file.path}:${ScanArchitecture.lineAt(code, match.start)} · ${name ?? 'búsqueda sin su tipo'}',
           );
         }
       }
@@ -401,92 +422,207 @@ abstract final class FlutterArchitecture {
 
   static final RegExp _word = RegExp(r'\b[A-Za-z]\w*\b');
 
-  /// Una llamada que pasa el `context`: `FrameComponentShared.of(context)`.
-  static final RegExp _contextCall = RegExp(r'\b([A-Z]\w*\.\w+)\(\s*context\b');
+  /// Una búsqueda hacia arriba de Flutter, con el tipo que busca, si lo dice.
+  static final RegExp _lookup = RegExp(
+    r'\b(?:(?:dependOn|get|getElementFor)InheritedWidgetOfExactType'
+    r'|find(?:Root)?Ancestor(?:State|Widget|RenderObject)Of(?:Exact)?Type)\b'
+    r'(?:\s*<\s*(?:\w+\.)?(\w+))?',
+  );
 
-  /// El uso de un miembro: `context.showFailure(…)`.
-  static final RegExp _memberCall = RegExp(r'\.(\w+)\b');
+  static final RegExp _contextExtension = RegExp(
+    r'^extension\s+(?:\w+\s+)?on\s+BuildContext\s*\{([\s\S]*?)^\}',
+    multiLine: true,
+  );
+
+  /// Lo que [code] llama: `Clase.método`, o una función suelta. **No importa
+  /// qué le pasa**: en un `builder`, el `context` se llama de otra forma.
+  static Iterable<(String, int)> _calls(String code) => [
+    for (final match in RegExp(
+      r'(?<![\w.])(?:_?[A-Z]\w*\.)?[a-z_]\w*\b',
+    ).allMatches(code))
+      (match.group(0)!, match.start),
+  ];
+
+  /// Los miembros que usa [code]: `context.showFailure(…)` y, dentro de una
+  /// extensión de `BuildContext`, también `showFailure(…)`.
+  static Iterable<(String, int)> _membersUsed(String code) => [
+    for (final match in RegExp(r'\.(\w+)\b').allMatches(code))
+      (match.group(1)!, match.start),
+    for (final body in _contextExtension.allMatches(code))
+      for (final match in RegExp(
+        r'(?<![\w.])[a-z]\w*\b',
+      ).allMatches(body.group(0)!))
+        (match.group(0)!, body.start + match.start),
+  ];
 
   /// La carpeta del componente de [path], o `null` si no es de ninguno.
   static String? _componentOf(String path) =>
       RegExp(r'^.*/components/[^/]+/').stringMatch(path);
 
-  /// **Los `of(context)` del proyecto**, como `Clase.método`, cada uno con su
-  /// archivo: los métodos estáticos que reciben un `BuildContext` y buscan en
-  /// él lo que da una pieza de encima.
-  static Map<String, String> _contextReaders(List<FileArchitecture> files) {
-    final found = <String, String>{};
-    final method = RegExp(r'static\s+[\w<>?, ]+\s+(\w+)\s*\(\s*BuildContext\b');
-    final lookup = RegExp(
-      'InheritedWidgetOfExactType|findAncestor(?:State|Widget)OfType',
-    );
+  /// **Lo que un componente no puede alcanzar por el `context`**:
+  ///
+  /// - `readers`: los `of(context)` del proyecto, como `Clase.método` o como una
+  ///   función suelta, cada uno con su archivo. Es lo que recibe un
+  ///   `BuildContext` y busca en él lo que da una pieza del proyecto.
+  /// - `members`: los miembros de las extensiones de `BuildContext` que dependen
+  ///   del núcleo, de un paquete que actúa fuera o de un nombre de [foreign]. Se
+  ///   mide el archivo entero de la extensión, así que una que puede y otra que
+  ///   no van en archivos distintos.
+  ///
+  /// **Los dos siguen la cadena hasta el final**: también lo es lo que usa otro
+  /// que ya lo es, sea un `of` o un miembro. Por eso se cuentan juntos, y se
+  /// repite hasta que no sale ninguno nuevo.
+  static ({
+    Map<String, String> readers,
+    Map<String, ({String what, String path})> members,
+  })
+  _byContext(List<FileArchitecture> files, Map<String, String> foreign) {
+    final readers = <String, String>{};
+    final members = <String, ({String what, String path})>{};
+    final declared = {
+      for (final file in files)
+        if (file.layer == 'interface') ...file.declaredTypes,
+    };
 
-    for (final file in files.where((file) => file.layer == 'interface')) {
-      final code = file.codeWithoutText;
-      final methods = method.allMatches(code).toList();
-      for (final (index, match) in methods.indexed) {
-        final end = index + 1 < methods.length
-            ? methods[index + 1].start
-            : code.length;
-        final owner = RegExp(
-          r'\bclass\s+(\w+)',
-        ).allMatches(code.substring(0, match.start)).lastOrNull?.group(1);
-        if (owner != null && lookup.hasMatch(code.substring(match.end, end))) {
-          found['$owner.${match.group(1)}'] = file.path;
+    // Lo que hace que [code], de la clase [owner], dependa: lo que busca, un
+    // `of` o un miembro que ya dependen.
+    String? reason(String code, String path, {String? owner}) {
+      for (final match in _lookup.allMatches(code)) {
+        // Lo que da un widget de Flutter no es del proyecto.
+        if (match.group(1) case final name
+            when name == null || declared.contains(name)) {
+          return name ?? 'context';
+        }
+      }
+      for (final (call, _) in _calls(code)) {
+        if (readers.containsKey(_private(call, path))) {
+          return call;
+        }
+        if (readers.containsKey('$owner.$call')) {
+          return '$owner.$call';
+        }
+      }
+      for (final (name, _) in _membersUsed(code)) {
+        if (members[name] case final member?) {
+          return member.what;
+        }
+      }
+      return null;
+    }
+
+    final interface = [
+      for (final file in files)
+        if (file.layer == 'interface') file,
+    ];
+    final methods = [for (final file in interface) ..._contextMethods(file)];
+    final extensions = [
+      for (final file in interface)
+        if (_contextMembers(file) case final names when names.isNotEmpty)
+          (file: file, names: names),
+    ];
+
+    for (var size = -1; size != readers.length + members.length;) {
+      size = readers.length + members.length;
+      for (final (:path, :owner, :name, :body) in methods) {
+        final call = owner == null ? _private(name, path) : '$owner.$name';
+        if (!readers.containsKey(call) &&
+            reason(body, path, owner: owner) != null) {
+          readers[call] = path;
+        }
+      }
+      for (final (:file, :names) in extensions) {
+        if (names.every(members.containsKey)) {
+          continue;
+        }
+        final what =
+            file.importLines
+                .map((line) => _forbiddenImport(file, line.$2))
+                .nonNulls
+                .firstOrNull ??
+            _word
+                .allMatches(file.codeWithoutText)
+                .map((match) => foreign[match.group(0)!])
+                .nonNulls
+                .firstOrNull ??
+            reason(file.codeWithoutText, file.path);
+        if (what != null) {
+          for (final name in names) {
+            members[name] = (what: what, path: file.path);
+          }
         }
       }
     }
 
-    return found;
+    return (readers: readers, members: members);
   }
 
-  /// **Los miembros de las extensiones de `BuildContext` que un componente no
-  /// puede usar**, cada uno con lo que los hace depender: el núcleo, un paquete
-  /// que actúa fuera o un nombre de [foreign]. Se mide el archivo entero de la
-  /// extensión, así que una que puede y otra que no van en archivos distintos.
-  static Map<String, String> _dependentExtensions(
-    List<FileArchitecture> files,
-    Map<String, String> foreign,
-  ) {
-    final found = <String, String>{};
-    final extension = RegExp(
-      r'^extension\s+(?:\w+\s+)?on\s+BuildContext\s*\{([\s\S]*?)^\}',
+  /// Una función privada solo existe en su archivo.
+  static String _private(String name, String path) =>
+      name.startsWith('_') ? '$path $name' : name;
+
+  /// Los métodos estáticos y las funciones sueltas de [file] que reciben un
+  /// `BuildContext`, cada uno con su clase y solo con su cuerpo.
+  static Iterable<({String path, String? owner, String name, String body})>
+  _contextMethods(FileArchitecture file) sync* {
+    final code = file.codeWithoutText;
+    const group = r'\((?:[^()]|\([^()]*\))*\)';
+    final method = RegExp(
+      '^(?: +(static)\\s|(?=[A-Za-z(]))(?:[^;={}()]|$group)*?'
+      r'\b(\w+)\s*(?:<[^()]*>)?'
+      '(?=\\([^()]*(?:\\([^()]*\\)[^()]*)*?\\bBuildContext\\b)($group)',
       multiLine: true,
     );
-    final member = RegExp(
-      r'^  (?![ /]|final\b|const\b|static\b)(?:[\w<>?, ]+\s+)?(?:get\s+)?(\w+)'
-      r'\s*(?:<[^(]*>)?(?:\(|=>|\{)',
+    final type = RegExp(
+      r'^(?:\w+\s+)*?(?:class|mixin|enum|extension)\s+(\w+)',
       multiLine: true,
     );
 
-    for (final file in files.where((file) => file.layer == 'interface')) {
-      final code = file.codeWithoutText;
-      final bodies = extension.allMatches(code).toList();
-      if (bodies.isEmpty) {
-        continue;
+    for (final match in method.allMatches(code)) {
+      yield (
+        path: file.path,
+        owner: match.group(1) == null
+            ? null
+            : type
+                  .allMatches(code.substring(0, match.start))
+                  .lastOrNull
+                  ?.group(1),
+        name: match.group(2)!,
+        body: _bodyAt(code, match.end),
+      );
+    }
+  }
+
+  /// El cuerpo que empieza en [start], justo después de los parámetros: hasta
+  /// su `;` o, si es un bloque, hasta la llave que lo cierra.
+  static String _bodyAt(String code, int start) {
+    final block =
+        RegExp(r'\s*(?:async\*?|sync\*)?\s*\{').matchAsPrefix(code, start) !=
+        null;
+    var depth = 0;
+    for (var at = start; at < code.length; at++) {
+      final char = code[at];
+      if ('([{'.contains(char)) {
+        depth++;
+      } else if (')]}'.contains(char)) {
+        depth--;
       }
-      final what =
-          file.importLines
-              .map((line) => _forbiddenImport(file, line.$2))
-              .nonNulls
-              .firstOrNull ??
-          _word
-              .allMatches(code)
-              .map((match) => foreign[match.group(0)!])
-              .nonNulls
-              .firstOrNull;
-      if (what == null) {
-        continue;
-      }
-      for (final body in bodies) {
-        for (final match in member.allMatches(body.group(1)!)) {
-          found[match.group(1)!] = what;
-        }
+      if (depth == 0 && (char == ';' || block && char == '}')) {
+        return code.substring(start, at + 1);
       }
     }
-
-    return found;
+    return code.substring(start);
   }
+
+  /// Los miembros de las extensiones de `BuildContext` de [file].
+  static List<String> _contextMembers(FileArchitecture file) => [
+    for (final body in _contextExtension.allMatches(file.codeWithoutText))
+      for (final match in RegExp(
+        r'^  (?![ /]|final\b|const\b|static\b)(?:[\w<>?, ]+\s+)?(?:get\s+)?(\w+)'
+        r'\s*(?:<[^(]*>)?(?:\(|=>|\{)',
+        multiLine: true,
+      ).allMatches(body.group(1)!))
+        match.group(1)!,
+  ];
 
   static String? _forbiddenImport(FileArchitecture file, String raw) {
     if (raw.startsWith('package:') &&
