@@ -136,6 +136,7 @@ void main() {
 
   test('R38 · un data rule no importa el de otro dominio', () {
     const data = 'lib/core/rules/data/';
+    final rules = ScanArchitecture.rulesByDomain(files);
     final found = <String>{};
 
     for (final file in files.where((file) => file.path.startsWith(data))) {
@@ -150,6 +151,19 @@ void main() {
         final other = target.substring(data.length).split('/').first;
         if (other != own && !kernelArchitecture.contains(other)) {
           found.add('R38 · ${file.path} · $other');
+        }
+      }
+
+      // Y lo que usa, no solo lo que importa: por un barril de más arriba,
+      // como `rules_core.dart`, se alcanzan los de todos los dominios.
+      for (final match in RegExp(
+        r'\b([A-Z]\w*DataRule)\b',
+      ).allMatches(file.code)) {
+        final other = rules[match.group(1)!];
+        if (other != null &&
+            other != own &&
+            !kernelArchitecture.contains(other)) {
+          found.add('R38 · ${file.path} · ${match.group(1)}');
         }
       }
     }
@@ -232,12 +246,15 @@ void main() {
 
   test('§8.4 · un dominio del kernel solo conoce el kernel', () {
     const rules = 'lib/core/rules/';
+    final domains = ScanArchitecture.rulesByDomain(files);
     final found = <String>{};
     final seen = <String>{};
 
     String? domainOf(String path) {
       for (final part in const ['data/', 'policies/']) {
-        if (path.startsWith('$rules$part')) {
+        // El barril de la Estructura no es un dominio: es la puerta de todos.
+        if (path.startsWith('$rules$part') &&
+            path.substring('$rules$part'.length).contains('/')) {
           return path.substring('$rules$part'.length).split('/').first;
         }
       }
@@ -257,6 +274,15 @@ void main() {
             target.startsWith('lib/interface/') ||
             (other != null && !kernelArchitecture.contains(other))) {
           found.add('§8.4 · ${file.path} · $target');
+        }
+      }
+      // Y lo que usa: por esa puerta se alcanzan los de todos los dominios.
+      for (final match in RegExp(
+        r'\b([A-Z]\w*(?:PolicyRule|DataRule))\b',
+      ).allMatches(file.code)) {
+        final other = domains[match.group(1)!];
+        if (other != null && !kernelArchitecture.contains(other)) {
+          found.add('§8.4 · ${file.path} · ${match.group(1)}');
         }
       }
     }

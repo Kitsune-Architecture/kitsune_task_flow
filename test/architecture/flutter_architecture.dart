@@ -76,6 +76,33 @@ abstract final class FlutterArchitecture {
           'Ajena · ${file.path} · $target',
   };
 
+  /// **La puerta de una pantalla solo deja salir sus páginas**: un layout
+  /// exporta sus páginas, porque el router tiene que nombrarlas, y una página
+  /// no exporta nada suyo. Lo que exportara se alcanzaría por su barril desde
+  /// cualquier sitio, y [foreign] no lo vería.
+  static Set<String> door(List<FileArchitecture> files) {
+    final found = <String>{};
+
+    for (final file in files) {
+      final root = _rootOf(file.path);
+      if (root == null || !_opens(file.path, root)) {
+        continue;
+      }
+      final page = RegExp(
+        r'^pages/\w+/[^/]+$',
+      ).hasMatch(file.path.substring(root.length));
+      for (final target in file.ownExports) {
+        if (page ||
+            !target.startsWith('${root}pages/') ||
+            !_opens(target, root)) {
+          found.add('Puerta · ${file.path} · $target');
+        }
+      }
+    }
+
+    return found;
+  }
+
   /// **Todo método o función privada de una vista o un diálogo que devuelve
   /// un widget lleva el nombre de su nivel** (`SubView`, `PartView`).
   static Set<String> level(List<FileArchitecture> files) => {
@@ -117,12 +144,23 @@ abstract final class FlutterArchitecture {
         'Parte · ${file.path} · ${match.group(1)}',
   };
 
-  /// **Un componente es independiente**: no importa el núcleo, una lógica, un
+  /// **Un componente es independiente**: no usa el núcleo, una lógica, un
   /// injection, un ayudante, un diálogo, una vista, los textos del proyecto,
-  /// el barril entero de `shared/`, el paquete del estado ni uno que actúe
-  /// fuera; y no es un `Consumer` ni recibe un `ref`.
+  /// el paquete del estado ni uno que actúe fuera; y no es un `Consumer` ni
+  /// recibe un `ref`.
+  ///
+  /// **Se miran los nombres que usa, no el barril por el que entra**: un
+  /// componente entra a `shared/` por `shared_interface.dart`, como todos
+  /// (§3.3), y ese barril trae también lo que no puede usar.
   static Set<String> independent(List<FileArchitecture> files) {
     final found = <String>{};
+    final foreign = {
+      for (final file in files)
+        if (file.layer == 'interface')
+          if (_foreignToComponent(file.path) case final what?)
+            for (final name in file.topLevelNames) name: what,
+    };
+    final word = RegExp(r'\b[A-Za-z]\w*\b');
 
     for (final file in files.where(
       (file) => file.layer == 'interface' && file.path.contains('/components/'),
@@ -130,6 +168,15 @@ abstract final class FlutterArchitecture {
       for (final (line, raw) in file.importLines) {
         if (_forbiddenImport(file, raw) case final what?) {
           found.add('Independiente · ${file.path}:$line · $what');
+        }
+      }
+      final code = file.codeWithoutText;
+      for (final match in word.allMatches(code)) {
+        final name = match.group(0)!;
+        if (foreign[name] case final what? when !_declares(code, name)) {
+          found.add(
+            'Independiente · ${file.path}:${ScanArchitecture.lineAt(code, match.start)} · $what · $name',
+          );
         }
       }
       for (final (pattern, what) in _forbiddenCode) {
@@ -344,8 +391,14 @@ abstract final class FlutterArchitecture {
     if (target.startsWith('lib/core/')) {
       return 'core';
     }
-    if (target == 'lib/interface/shared/shared_interface.dart') {
-      return 'shared_interface';
+    return _foreignToComponent(target);
+  }
+
+  /// **La carpeta de [path], si un componente no puede usar lo que guarda**, o
+  /// `null`. Lo de otro componente sí, se llame como se llame su carpeta.
+  static String? _foreignToComponent(String path) {
+    if (path.contains('/components/')) {
+      return null;
     }
     for (final folder in const [
       'logic',
@@ -355,12 +408,19 @@ abstract final class FlutterArchitecture {
       'views',
       'texts',
     ]) {
-      if (target.contains('/$folder/')) {
+      if (path.contains('/$folder/')) {
         return folder;
       }
     }
     return null;
   }
+
+  /// Si [code] declara [name] como un campo, un parámetro o una variable suya:
+  /// entonces el nombre es suyo, y no el de fuera.
+  static bool _declares(String code, String name) => RegExp(
+    '\\bthis\\.$name\\b'
+    '|\\b(?:final|const|late|var)\\s+(?:[\\w<>?, ]+\\s+)?$name\\s*[;=]',
+  ).hasMatch(code);
 
   static Iterable<FileArchitecture> _views(List<FileArchitecture> files) =>
       files.where(

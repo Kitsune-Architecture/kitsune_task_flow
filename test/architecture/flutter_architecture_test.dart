@@ -21,6 +21,10 @@ void main() {
     expectRuleArchitecture('Ajena', FlutterArchitecture.foreign(files));
   });
 
+  test('Puerta · un layout solo exporta sus páginas, y una página, nada', () {
+    expectRuleArchitecture('Puerta', FlutterArchitecture.door(files));
+  });
+
   test('Nivel · lo que devuelve un widget en una vista lleva su nivel', () {
     expectRuleArchitecture('Nivel', FlutterArchitecture.level(files));
   });
@@ -85,6 +89,34 @@ void main() {
         ),
       ]),
       hasLength(1),
+    );
+    // Una página que exporta sus vistas, y un layout que exporta las suyas: de
+    // un layout solo salen sus páginas.
+    expect(
+      FlutterArchitecture.door([
+        file(
+          'lib/interface/pages/project_detail/project_detail_page.dart',
+          "export 'views/views_project_detail.dart';",
+        ),
+        file(
+          'lib/interface/layouts/home/home_layout.dart',
+          "export 'pages/pages_home.dart';\n"
+              "export 'views/views_home.dart';",
+        ),
+        file(
+          'lib/interface/layouts/home/pages/pages_home.dart',
+          "export 'projects/projects_page_home.dart';",
+        ),
+        file(
+          'lib/interface/layouts/home/pages/projects/projects_page_home.dart',
+          "export 'views/views_projects_home.dart';",
+        ),
+      ]),
+      {
+        'Puerta · lib/interface/pages/project_detail/project_detail_page.dart · lib/interface/pages/project_detail/views/views_project_detail.dart',
+        'Puerta · lib/interface/layouts/home/home_layout.dart · lib/interface/layouts/home/views/views_home.dart',
+        'Puerta · lib/interface/layouts/home/pages/projects/projects_page_home.dart · lib/interface/layouts/home/pages/projects/views/views_projects_home.dart',
+      },
     );
     // Un método de una vista sin nivel.
     expect(
@@ -151,6 +183,49 @@ void main() {
         ),
       ]),
       hasLength(1),
+    );
+    // Un componente que entra por el barril de `shared/`: usa otro componente,
+    // y eso puede; un ayudante, un injection y un texto, no. Un campo suyo que
+    // se llama como un texto es suyo, y una palabra en una cadena no es un
+    // nombre.
+    expect(
+      FlutterArchitecture.independent([
+        file(
+          'lib/interface/shared/components/texts/texts_component_shared.dart',
+          'class TextsComponentShared {}',
+        ),
+        file(
+          'lib/interface/shared/helpers/x/x_helper_shared.dart',
+          "String shortDate(DateTime date) => '';",
+        ),
+        file(
+          'lib/interface/shared/injections/x/x_injection_shared.dart',
+          'final xInjectionProvider = Provider((ref) => 1);',
+        ),
+        file(
+          'lib/interface/shared/texts/x/x_text_shared.dart',
+          "const texts = {'a': 'b'};\nconst titleTextShared = 'a';",
+        ),
+        file(
+          'lib/interface/pages/editor/components/x/x_component_editor.dart',
+          "import 'package:kitsune_task_flow/interface/shared/shared_interface.dart';\n"
+              'class XComponentEditor {\n'
+              '  const XComponentEditor(this.texts);\n'
+              '  final TextsComponentShared texts;\n'
+              "  final hint = 'shortDate';\n"
+              '  void build() {\n'
+              "    print('\${shortDate(now)}');\n"
+              '    print(xInjectionProvider);\n'
+              '    print(titleTextShared);\n'
+              '  }\n'
+              '}',
+        ),
+      ]),
+      {
+        'Independiente · lib/interface/pages/editor/components/x/x_component_editor.dart:7 · helpers · shortDate',
+        'Independiente · lib/interface/pages/editor/components/x/x_component_editor.dart:8 · injections · xInjectionProvider',
+        'Independiente · lib/interface/pages/editor/components/x/x_component_editor.dart:9 · texts · titleTextShared',
+      },
     );
     // Un componente que importa el núcleo y lee un provider.
     expect(

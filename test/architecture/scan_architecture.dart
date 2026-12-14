@@ -114,6 +114,15 @@ class FileArchitecture {
       ?resolve(raw),
   ];
 
+  /// **Lo que re-exporta del propio paquete**: lo que deja salir de su
+  /// contenedor.
+  late final List<String> ownExports = [
+    for (final raw in _raw(
+      RegExp('''^\\s*export\\s+['"]([^'"]+)['"]''', multiLine: true),
+    ))
+      ?resolve(raw),
+  ];
+
   /// **Las importaciones de fuera del paquete**, tal como están.
   late final List<String> foreignImports = [
     for (final raw in _raw(
@@ -153,6 +162,32 @@ class FileArchitecture {
     ).allMatches(code))
       match.group(1)!,
   };
+
+  /// **Los nombres públicos de primer nivel**: los tipos, las extensiones, las
+  /// funciones y las variables. Un barril da todos los de su contenedor, así
+  /// que lo que un archivo alcanza se mira por los nombres que usa.
+  late final Set<String> topLevelNames = {
+    for (final name in declaredTypes)
+      if (!name.startsWith('_')) name,
+    for (final match in RegExp(
+      r'^(?:(?:base\s+)?(?:extension|mixin)\s+(?!type\b|class\b|on\b)([A-Za-z]\w*)'
+      r'|(?:final|const|late|var)\s+(?:[\w<>?, ]+\s+)?([A-Za-z]\w*)\s*='
+      r'|(?!import|export|part|library|class|enum|typedef|extension|mixin)'
+      r'[A-Za-z_][\w<>?, ]*\s+(?:get\s+)?([A-Za-z]\w*)\s*(?:<[^(]*>)?(?:\(|=>))',
+      multiLine: true,
+    ).allMatches(code))
+      (match.group(1) ?? match.group(2) ?? match.group(3))!,
+  };
+
+  /// **El código sin lo que dicen sus cadenas**, salvo lo que interpolan: una
+  /// palabra en un texto no es un nombre. Cada línea sigue en su sitio.
+  late final String codeWithoutText = code.replaceAllMapped(
+    RegExp(r"'(?:[^'\\\n]|\\.)*'"),
+    (text) => RegExp(r'\$\{([^}]*)\}|\$(\w+)')
+        .allMatches(text.group(0)!)
+        .map((match) => match.group(1) ?? match.group(2))
+        .join(' '),
+  );
 
   /// Lleva una importación del propio paquete a su ruta desde la raíz, o
   /// `null` si es de otro paquete o de `dart:`.
