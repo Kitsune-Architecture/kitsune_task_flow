@@ -90,6 +90,19 @@ void main() {
       ]),
       hasLength(1),
     );
+    // El barril de encima, que las deja salir a todos.
+    expect(
+      FlutterArchitecture.foreign([
+        file(
+          'lib/interface/pages/pages.dart',
+          "export 'project_detail/project_detail_page.dart';\n"
+              "export 'project_detail/views/views_project_detail.dart';",
+        ),
+      ]),
+      {
+        'Ajena · lib/interface/pages/pages.dart · lib/interface/pages/project_detail/views/views_project_detail.dart',
+      },
+    );
     // Una página que exporta sus vistas, y un layout que exporta las suyas: de
     // un layout solo salen sus páginas.
     expect(
@@ -227,6 +240,62 @@ void main() {
         'Independiente · lib/interface/pages/editor/components/x/x_component_editor.dart:9 · texts · titleTextShared',
       },
     );
+    // Lo que no hace tampoco lo hace por otro: ni un `of(context)` del
+    // proyecto, ni una extensión que navega o que usa el núcleo. El tema de
+    // Flutter, una extensión que no usa nada de eso y lo que da su propio
+    // componente, sí.
+    expect(
+      FlutterArchitecture.independent([
+        file(
+          'lib/interface/shared/components/frame/frame_component_shared.dart',
+          'class FrameComponentShared extends InheritedWidget {\n'
+              '  static FrameComponentShared? of(BuildContext context) =>\n'
+              '      context.dependOnInheritedWidgetOfExactType();\n'
+              '}',
+        ),
+        file(
+          'lib/interface/shared/components/frame/container/row_frame_component_shared.dart',
+          'void build(BuildContext context) => FrameComponentShared.of(context);',
+        ),
+        file(
+          'lib/interface/shared/extensions/go/go_extension_shared.dart',
+          "import 'package:go_router/go_router.dart';\n"
+              'extension GoExtensionShared on BuildContext {\n'
+              '  void openAbout() {\n'
+              "    goNamed('about');\n"
+              '  }\n'
+              '}',
+        ),
+        file(
+          'lib/interface/shared/extensions/failure/failure_extension_shared.dart',
+          "import 'package:kitsune_task_flow/core/core.dart';\n"
+              'extension FailureExtensionShared on BuildContext {\n'
+              '  void showFailure(FailureResponseRule failure) {}\n'
+              '}',
+        ),
+        file(
+          'lib/interface/shared/extensions/tokens/tokens_extension_shared.dart',
+          'extension TokensExtensionShared on BuildContext {\n'
+              '  ThemeData get tokens => Theme.of(this);\n'
+              '}',
+        ),
+        file(
+          'lib/interface/shared/components/x/x_component_shared.dart',
+          'void build(BuildContext context) {\n'
+              '  Theme.of(context).goNamed;\n'
+              '  context.tokens;\n'
+              '  FrameComponentShared.of(context);\n'
+              '  context.openAbout();\n'
+              '  context.showFailure(failure);\n'
+              '}',
+        ),
+      ]),
+      {
+        'Independiente · lib/interface/shared/components/x/x_component_shared.dart:4 · FrameComponentShared.of',
+        'Independiente · lib/interface/shared/components/x/x_component_shared.dart:5 · go_router · openAbout',
+        'Independiente · lib/interface/shared/components/x/x_component_shared.dart:6 · core · showFailure',
+      },
+    );
     // Un componente que importa el núcleo y lee un provider.
     expect(
       FlutterArchitecture.independent([
@@ -237,6 +306,23 @@ void main() {
         ),
       ]),
       hasLength(2),
+    );
+    // De una cadena se ve lo que interpola, aunque lleve otra dentro, y nada
+    // más: ni su texto, ni un comentario, ni una cadena `r'…'`.
+    expect(
+      RegExp(r'\w+')
+          .allMatches(
+            file('lib/x.dart', r"""
+'a ${one.read(map['b'])} c'; // d
+"e $two ${{'f': '} ${three}'}} g"; /* h */
+'http://i/${four}'; r'${j}'; '\${k}';
+'''
+l ${five}
+''';
+""").codeWithoutText,
+          )
+          .map((match) => match.group(0)),
+      ['one', 'read', 'map', 'two', 'three', 'four', 'five'],
     );
     // Un ayudante que lee estado.
     expect(

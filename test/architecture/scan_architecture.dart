@@ -181,13 +181,7 @@ class FileArchitecture {
 
   /// **El código sin lo que dicen sus cadenas**, salvo lo que interpolan: una
   /// palabra en un texto no es un nombre. Cada línea sigue en su sitio.
-  late final String codeWithoutText = code.replaceAllMapped(
-    RegExp(r"'(?:[^'\\\n]|\\.)*'"),
-    (text) => RegExp(r'\$\{([^}]*)\}|\$(\w+)')
-        .allMatches(text.group(0)!)
-        .map((match) => match.group(1) ?? match.group(2))
-        .join(' '),
-  );
+  late final String codeWithoutText = _CodeReader(source).read();
 
   /// Lleva una importación del propio paquete a su ruta desde la raíz, o
   /// `null` si es de otro paquete o de `dart:`.
@@ -211,6 +205,102 @@ class FileArchitecture {
 
   Iterable<String> _raw(RegExp pattern) =>
       pattern.allMatches(source).map((match) => match.group(1)!);
+}
+
+/// **Lee un archivo y quita lo que no es código**: los comentarios y lo que
+/// dicen las cadenas. **Lo que una cadena interpola sí es código**, y puede
+/// llevar otra cadena dentro (`'${a(map['x'])}'`): por eso se recorre contando
+/// las llaves, y no con una expresión regular. Cada línea sigue en su sitio.
+class _CodeReader {
+  _CodeReader(this._source);
+
+  final String _source;
+  final StringBuffer _out = StringBuffer();
+  int _at = 0;
+
+  /// Una cadena que no interpola nada: `r'…'`.
+  static final RegExp _raw = RegExp('r[\'"]');
+  static final RegExp _word = RegExp(r'\w');
+  static final RegExp _name = RegExp(r'[A-Za-z_]\w*');
+
+  /// El código, sin comentarios ni textos.
+  String read() {
+    _code(interpolated: false);
+    return _out.toString();
+  }
+
+  bool get _open => _at < _source.length;
+
+  bool _sees(String text) => _source.startsWith(text, _at);
+
+  /// El código, hasta el final o, dentro de una cadena, hasta la llave que
+  /// cierra la interpolación.
+  void _code({required bool interpolated}) {
+    var depth = 0;
+    while (_open) {
+      final char = _source[_at];
+      if (interpolated && depth == 0 && char == '}') {
+        return;
+      }
+      if (_sees('//')) {
+        while (_open && _source[_at] != '\n') {
+          _at++;
+        }
+      } else if (_sees('/*')) {
+        final end = _source.indexOf('*/', _at + 2);
+        _skip(end < 0 ? _source.length : end + 2);
+      } else if (char == "'" || char == '"') {
+        _text(raw: false);
+      } else if (_raw.matchAsPrefix(_source, _at) != null && !_inName) {
+        _at++;
+        _text(raw: true);
+      } else {
+        if (char == '{') {
+          depth++;
+        } else if (char == '}') {
+          depth--;
+        }
+        _out.write(char);
+        _at++;
+      }
+    }
+  }
+
+  /// Si lo de antes es de un nombre: en `for'…'`, la `r` no es de la cadena.
+  bool get _inName => _at > 0 && _word.hasMatch(_source[_at - 1]);
+
+  /// La cadena que empieza aquí: de ella solo queda lo que interpola.
+  void _text({required bool raw}) {
+    final quote = _sees(_source[_at] * 3) ? _source[_at] * 3 : _source[_at];
+    _at += quote.length;
+    while (_open && !_sees(quote)) {
+      if (!raw && _sees(r'\')) {
+        _skip(_at + 2);
+      } else if (!raw && _sees(r'${')) {
+        _at += 2;
+        _out.write(' ');
+        _code(interpolated: true);
+        _out.write(' ');
+        _at++;
+      } else if (!raw && _sees(r'$')) {
+        final name = _name.matchAsPrefix(_source, _at + 1);
+        _out.write(' ${name?.group(0) ?? ''} ');
+        _at = name?.end ?? _at + 1;
+      } else {
+        _skip(_at + 1);
+      }
+    }
+    _at += quote.length;
+  }
+
+  /// Salta hasta [end], y deja los saltos de línea que haya en medio.
+  void _skip(int end) {
+    for (; _open && _at < end; _at++) {
+      if (_source[_at] == '\n') {
+        _out.write('\n');
+      }
+    }
+  }
 }
 
 /// Una carpeta de producción.

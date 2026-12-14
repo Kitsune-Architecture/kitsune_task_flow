@@ -155,10 +155,12 @@ void main() {
       }
 
       // Y lo que usa, no solo lo que importa: por un barril de más arriba,
-      // como `rules_core.dart`, se alcanzan los de todos los dominios.
+      // como `rules_core.dart`, se alcanzan los de todos los dominios. Se
+      // pregunta por cualquier nombre: un miembro, como un enum, no lleva el
+      // sufijo del elemento (§6.3).
       for (final match in RegExp(
-        r'\b([A-Z]\w*DataRule)\b',
-      ).allMatches(file.code)) {
+        r'\b([A-Z]\w*)\b',
+      ).allMatches(file.codeWithoutText)) {
         final other = rules[match.group(1)!];
         if (other != null &&
             other != own &&
@@ -228,10 +230,11 @@ void main() {
       }
 
       // Y lo que usa, no solo lo que importa: por el barril de la Estructura
-      // se alcanzan los de todos los dominios.
+      // se alcanzan los de todos los dominios, también sus miembros, que no
+      // llevan el sufijo del elemento (§6.3).
       for (final match in RegExp(
-        r'\b([A-Z]\w*(?:PolicyRule|DataRule))\b',
-      ).allMatches(file.code)) {
+        r'\b([A-Z]\w*)\b',
+      ).allMatches(file.codeWithoutText)) {
         final other = rules[match.group(1)!];
         if (other != null &&
             other != own &&
@@ -276,10 +279,11 @@ void main() {
           found.add('§8.4 · ${file.path} · $target');
         }
       }
-      // Y lo que usa: por esa puerta se alcanzan los de todos los dominios.
+      // Y lo que usa, lleve o no el sufijo del elemento: por esa puerta se
+      // alcanzan los de todos los dominios.
       for (final match in RegExp(
-        r'\b([A-Z]\w*(?:PolicyRule|DataRule))\b',
-      ).allMatches(file.code)) {
+        r'\b([A-Z]\w*)\b',
+      ).allMatches(file.codeWithoutText)) {
         final other = domains[match.group(1)!];
         if (other != null && !kernelArchitecture.contains(other)) {
           found.add('§8.4 · ${file.path} · ${match.group(1)}');

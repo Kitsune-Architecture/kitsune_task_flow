@@ -65,9 +65,10 @@ void main() {
           found.add('§5.9 · ${file.path} · $other');
         }
       }
+      // Cualquier nombre: un miembro de un data rule no lleva su sufijo (§6.3).
       for (final match in RegExp(
-        r'\b([A-Z]\w*(?:PolicyRule|DataRule))\b',
-      ).allMatches(file.code)) {
+        r'\b([A-Z]\w*)\b',
+      ).allMatches(file.codeWithoutText)) {
         final name = match.group(1)!;
         final other = rules[name];
         if (other != null &&
