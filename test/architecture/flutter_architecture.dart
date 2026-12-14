@@ -165,15 +165,22 @@ abstract final class FlutterArchitecture {
   /// (§6.3): en `interface/`, un tipo público que dice ser una lógica, un
   /// componente, una vista… es el que se llama como el archivo, y solo hay
   /// uno. El estado de `TasksLogicShared` es `StateTasksShared`.
+  ///
+  /// **Si el concepto del archivo se llama como un tipo, esa palabra es el
+  /// concepto**: `EdgeLayoutEditor`, de `layout_logic_editor.dart`, no dice
+  /// ser un layout.
   static Set<String> principal(List<FileArchitecture> files) {
     final found = <String>{};
-    final kinds = _kinds.join('|');
 
     for (final file in files) {
       final chain = chainOf(file.path);
       if (chain == null || _isBarrel(file)) {
         continue;
       }
+      final concept = _conceptOf(file.path, chain);
+      final kinds = _kinds
+          .where((kind) => !concept.contains(kind.toLowerCase()))
+          .join('|');
       final tail = chain.skip(1).map(_pascal).join();
       final claims = RegExp('(?:$kinds)$tail\$');
       final main = _pascal(file.path.split('/').last.replaceFirst('.dart', ''));
@@ -189,6 +196,27 @@ abstract final class FlutterArchitecture {
     }
 
     return found;
+  }
+
+  /// **Las palabras del concepto de un archivo**: su nombre sin el tipo y la
+  /// cadena del final. El elemento de un dominio no la repite entera
+  /// (`layout_logic_editor.dart`), ni el archivo propio de una pantalla
+  /// (`editor_page.dart`): tras el tipo puede faltar el primero.
+  static Set<String> _conceptOf(String path, List<String> chain) {
+    final owners = chain.map((owner) => '_$owner');
+    return path
+        .split('/')
+        .last
+        .replaceFirst('.dart', '')
+        .replaceFirst(
+          RegExp(
+            '_(?:${_snakeTypes.join('|')})'
+            '(?:${owners.join()}|${owners.skip(1).join()})\$',
+          ),
+          '',
+        )
+        .split('_')
+        .toSet();
   }
 
   /// **Ninguna parte lee la lógica**: si la necesita, es una sub-vista.

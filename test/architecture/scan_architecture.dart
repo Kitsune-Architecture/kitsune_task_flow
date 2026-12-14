@@ -88,6 +88,18 @@ class FileArchitecture {
   /// La carpeta que contiene el archivo, sin la barra final.
   String get folder => path.substring(0, path.lastIndexOf('/'));
 
+  /// **Si es una parte de un service** (§5.2): su nombre lleva `part` delante
+  /// de la cadena de su dominio (`trash_part_projects_service_use.dart`).
+  bool get isServicePart {
+    const services = 'lib/core/uses/services/';
+    if (!path.startsWith(services)) {
+      return false;
+    }
+    final domains = path.substring(services.length).split('/')..removeLast();
+    final chain = domains.reversed.where((folder) => folder != 'container');
+    return path.endsWith('_part_${chain.join('_')}_service_use.dart');
+  }
+
   /// **Lo que importa del propio paquete**, resuelto a rutas de `lib/`.
   ///
   /// Una importación relativa y una de paquete apuntan al mismo sitio y tienen

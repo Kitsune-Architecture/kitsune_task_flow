@@ -45,6 +45,12 @@ void main() {
 
   test('R14 y R34 · solo los injections crean un service use', () {
     final found = <String>{};
+    // Una parte de un service la crea su service (§5.2): viven juntos.
+    final parts = {
+      for (final file in files)
+        if (file.isServicePart)
+          for (final name in file.declaredClasses) name: file.folder,
+    };
 
     for (final file in files) {
       if (file.path.startsWith('lib/interface/shared/injections/')) {
@@ -55,7 +61,8 @@ void main() {
       ).allMatches(file.code)) {
         final name = match.group(1)!;
         // Declarar no es crear: el constructor vive en su propio archivo.
-        if (!file.declaredClasses.contains(name)) {
+        if (!file.declaredClasses.contains(name) &&
+            parts[name] != file.folder) {
           found.add('R14 · ${file.path} · $name');
         }
       }

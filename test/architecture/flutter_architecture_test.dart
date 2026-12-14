@@ -203,6 +203,44 @@ void main() {
         'Principal · lib/interface/pages/editor/logic/catalog/catalog_logic_editor.dart · CategoriesCatalogLogicEditor',
       },
     );
+    // Un dominio que se llama como un tipo: la palabra es el concepto…
+    expect(
+      FlutterArchitecture.principal([
+        file(
+          'lib/interface/pages/editor/logic/layout/layout_logic_editor.dart',
+          'class LayoutLogicEditor {}\nenum EdgeLayoutEditor { start, end }',
+        ),
+        file(
+          'lib/interface/shared/components/page/container/sheet_fields_page_component_shared.dart',
+          'class SheetFieldsPageComponentShared {}\n'
+              'enum SideSheetFieldsPageShared { left, right }',
+        ),
+      ]),
+      isEmpty,
+    );
+    // …pero el archivo propio de una pantalla, que no repite a su dueño, sigue
+    // teniendo un solo principal.
+    expect(
+      FlutterArchitecture.principal([
+        file(
+          'lib/interface/pages/editor/editor_page.dart',
+          'class EditorPage {}\nclass OtherPage {}',
+        ),
+        file(
+          'lib/interface/pages/editor/logic/editor/editor_logic.dart',
+          'class EditorLogic {}\nclass StateEditorLogic {}',
+        ),
+        file(
+          'lib/interface/layouts/home/pages/detail/detail_page_home.dart',
+          'class DetailPageHome {}\nclass OtherDetailPageHome {}',
+        ),
+      ]),
+      {
+        'Principal · lib/interface/pages/editor/editor_page.dart · OtherPage',
+        'Principal · lib/interface/pages/editor/logic/editor/editor_logic.dart · StateEditorLogic',
+        'Principal · lib/interface/layouts/home/pages/detail/detail_page_home.dart · OtherDetailPageHome',
+      },
+    );
     // La carpeta de un ayudante, y un mixin sin su dueño.
     expect(
       FlutterArchitecture.owner([

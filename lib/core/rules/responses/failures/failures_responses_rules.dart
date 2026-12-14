@@ -17,14 +17,7 @@ part 'container/too_long_validation_failures_response_rule.dart';
 part 'container/conflict_failures_response_rule.dart';
 part 'container/unauthorized_failures_response_rule.dart';
 part 'container/infrastructure_failures_response_rule.dart';
-
-/// Lo que implementa el código de un dominio para ser la clave de un fallo.
-///
-/// Cada dominio declara sus códigos como un `enum` en su `rules/data/`
-/// (`KeyProjectsDataRule`, `KeyTasksDataRule`), porque **por qué falló algo en
-/// un dominio lo sabe ese dominio**. La taxonomía solo declara la forma, así que
-/// sigue siendo global y no conoce a ninguno.
-abstract interface class KeyFailuresResponseRule {}
+part 'container/key_failures_response_rule.dart';
 
 // #region taxonomy
 /// Base de la taxonomía de fallos. Sellada para permitir resolución exhaustiva.
