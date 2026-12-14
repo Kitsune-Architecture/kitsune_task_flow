@@ -298,9 +298,11 @@ void main() {
     );
     // **Y se sigue la cadena hasta el final**: un `of` que llama a otro, o
     // que está en otro archivo de su componente; uno que busca un widget, que
-    // da una función o que usa una extensión; una función suelta; y una
-    // extensión que llama a un `of`, que busca ella o que usa otra.
-    Set<String> used(String call) => {
+    // da una función o que usa una extensión; una función suelta; un
+    // constructor que recibe el `context`, o una clase que lo guarda; lo que se
+    // hereda; y una extensión, de cualquier tipo que un componente pueda tener,
+    // que llama a un `of`, que busca ella o que usa otra.
+    Set<String> used(String code) => {
       for (final fault in FlutterArchitecture.independent([
         file(
           'lib/interface/shared/components/frame/frame_component_shared.dart',
@@ -320,6 +322,14 @@ class FrameComponentShared extends InheritedWidget {
   static bool tallOf(BuildContext context) => context.tallFrame;
 
   static Color colorOf(BuildContext context) => Theme.of(context).primaryColor;
+
+  static bool byModel(BuildContext context) =>
+      InheritedModel.inheritFrom<FrameComponentShared>(context)!.wide;
+
+  factory FrameComponentShared.around(BuildContext context) =>
+      FrameComponentShared(wide: of(context).wide);
+
+  FrameComponentShared.like(BuildContext context) : wide = of(context).wide;
 }
 
 bool wideOfFrame(BuildContext context) => FrameComponentShared.of(context).wide;
@@ -328,9 +338,73 @@ bool wideOfFrame(BuildContext context) => FrameComponentShared.of(context).wide;
         file(
           'lib/interface/shared/components/frame/container/row_frame_component_shared.dart',
           '''
-class RowFrameComponentShared {
+class RowFrameComponentShared extends StatelessWidget {
   static bool wideOf(BuildContext context) =>
       FrameComponentShared.of(context).wide;
+
+  Widget build(BuildContext context) =>
+      Text(FrameComponentShared.of(context).title);
+}
+''',
+        ),
+        file(
+          'lib/interface/shared/components/frame/container/read_frame_component_shared.dart',
+          '''
+class ReadFrameComponentShared {
+  const ReadFrameComponentShared(this.context);
+
+  final BuildContext context;
+
+  bool get wide => FrameComponentShared.of(context).wide;
+}
+''',
+        ),
+        file(
+          'lib/interface/shared/components/frame/container/wide_frame_component_shared.dart',
+          '''
+mixin WideFrameComponentShared<T extends StatefulWidget> on State<T> {
+  bool get wide => FrameComponentShared.of(context).wide;
+}
+''',
+        ),
+        file(
+          'lib/interface/shared/components/frame/container/state_frame_component_shared.dart',
+          '''
+class _Base<T extends StatefulWidget> extends State<T> {
+  bool get wide => FrameComponentShared.of(context).wide;
+}
+
+abstract class StateFrameComponentShared<T extends StatefulWidget>
+    extends _Base<T> {}
+''',
+        ),
+        file(
+          'lib/interface/shared/extensions/link/link_extension_shared.dart',
+          '''
+import 'package:url_launcher/url_launcher_string.dart';
+extension LinkExtensionShared on String {
+  void openLink() => launchUrlString(this);
+}
+''',
+        ),
+        file(
+          'lib/interface/shared/extensions/say/say_extension_shared.dart',
+          '''
+extension SayExtensionShared on String {
+  void sayIn(BuildContext context) => context.showFailure(null);
+}
+''',
+        ),
+        file(
+          'lib/core/rules/data/books/books_data_rule.dart',
+          'class BooksDataRule {}',
+        ),
+        file(
+          'lib/interface/shared/extensions/book/book_extension_shared.dart',
+          '''
+import 'package:kitsune_task_flow/core/core.dart';
+extension BookExtensionShared on BooksDataRule {
+  String get label => '';
 }
 ''',
         ),
@@ -368,10 +442,7 @@ extension ClearExtensionShared on BuildContext {
 }
 ''',
         ),
-        file(
-          'lib/interface/shared/components/x/x_component_shared.dart',
-          'Widget build(BuildContext context) => $call;',
-        ),
+        file('lib/interface/shared/components/x/x_component_shared.dart', code),
       ]))
         if (fault.contains('/components/x/'))
           fault.split(' · ').skip(2).join(' · '),
@@ -400,15 +471,42 @@ extension ClearExtensionShared on BuildContext {
       ),
       // Sin el tipo no se sabe qué busca: hay que decirlo.
       ('context.dependOnInheritedWidgetOfExactType()', 'búsqueda sin su tipo'),
+      (
+        'InheritedModel.inheritFrom<FrameComponentShared>(context)',
+        'FrameComponentShared',
+      ),
+      ('FrameComponentShared.byModel(context)', 'FrameComponentShared.byModel'),
+      ('FrameComponentShared.around(context)', 'FrameComponentShared.around'),
+      ('FrameComponentShared.like(context)', 'FrameComponentShared.like'),
+      ('ReadFrameComponentShared(context).wide', 'ReadFrameComponentShared'),
+      ("'https://x'.openLink()", 'url_launcher · openLink'),
+      ("'x'.sayIn(context)", 'core · sayIn'),
     ]) {
-      expect(used(call), {what}, reason: call);
+      expect(used('Widget build(BuildContext context) => $call;'), {
+        what,
+      }, reason: call);
     }
-    // Un `of` que solo da el tema, y buscar un widget de Flutter, sí.
+    expect(
+      used('class _X extends State<X> with WideFrameComponentShared<X> {}'),
+      {'WideFrameComponentShared'},
+    );
+    expect(used('class _X extends StateFrameComponentShared<X> {}'), {
+      'extends StateFrameComponentShared',
+    });
+    // Un `of` que solo da el tema, buscar un widget de Flutter, usar un
+    // componente que lee lo suyo y un nombre que también tiene una extensión de
+    // un tipo del núcleo, sí.
     for (final call in const [
       'FrameComponentShared.colorOf(context)',
       'context.findAncestorWidgetOfExactType<EditableText>()',
+      'FrameComponentShared(child: RowFrameComponentShared())',
+      'Text(widget.label)',
     ]) {
-      expect(used(call), isEmpty, reason: call);
+      expect(
+        used('Widget build(BuildContext context) => $call;'),
+        isEmpty,
+        reason: call,
+      );
     }
     // Un componente que importa el núcleo y lee un provider.
     expect(
