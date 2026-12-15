@@ -63,7 +63,7 @@ void main() {
     expectNoFaultsArchitecture('Lógica', FlutterArchitecture.logic(files));
   });
 
-  test('Lado · una sub-vista no pone otra: solo compone su vista', () {
+  test('Lado · ni una sub-vista pone otra, ni la vista una parte', () {
     expectNoFaultsArchitecture('Lado', FlutterArchitecture.sideways(files));
   });
 
@@ -71,12 +71,15 @@ void main() {
     expectNoFaultsArchitecture('Privada', FlutterArchitecture.hidden(files));
   });
 
-  test('Estático · lo estático de una pieza no sale de su archivo', () {
-    expectNoFaultsArchitecture(
-      'Estático',
-      FlutterArchitecture.staticMember(files),
-    );
-  });
+  test(
+    'Estático · una pieza no tiene estáticos públicos, salvo su entrada',
+    () {
+      expectNoFaultsArchitecture(
+        'Estático',
+        FlutterArchitecture.staticMember(files),
+      );
+    },
+  );
 
   test('Las reglas ven lo que tienen que ver', () {
     FileArchitecture file(String path, String source) =>
@@ -679,27 +682,39 @@ l ${five}
       hasLength(2),
     );
 
-    // Nada va de lado: el ámbito de la forma pone el texto y sus marcas, y lee
-    // una constante de ellas. El archivo de la vista sí pone sus ámbitos, y
-    // cada ámbito, lo suyo.
+    // Nada va de lado: el ámbito de la forma pone el texto y sus marcas; en el
+    // archivo de la vista, una sub-vista pone un ámbito, y la vista, una parte.
+    // La vista sí pone sus ámbitos, y cada ámbito, lo suyo. De lo estático,
+    // solo cuenta lo público de una pieza que no la construye.
     const format = 'lib/interface/pages/editor/views/format';
+    const view = '$format/format_view_editor.dart';
+    const text = '$format/text/text_sub_view_format_editor.dart';
     final views = [
       file(
-        '$format/format_view_editor.dart',
+        view,
         'class FormatViewEditor extends StatelessWidget {}\n'
-            'Widget _a() => TextSubViewFormatEditor();\n'
-            'Widget _b() => ShapeSubViewFormatEditor();',
+        'Widget _a() => TextSubViewFormatEditor();\n'
+        'Widget _b() => ShapeSubViewFormatEditor();\n'
+        'Widget _r() => rowPartViewTextFormatEditor();\n'
+        'Widget _bodySubViewFormatEditor() => ShapeSubViewFormatEditor();',
       ),
       file(
-        '$format/text/text_sub_view_format_editor.dart',
+        text,
         'class TextSubViewFormatEditor extends StatelessWidget {}\n'
-            'class MarksSubViewTextFormatEditor extends StatelessWidget {\n'
-            '  static const List<(int, String)> gap = [];\n'
-            '  static Future<void> open(BuildContext context) =>\n'
-            '      showDialog(builder: (_) => MarksSubViewTextFormatEditor());\n'
-            '}\n'
-            'class RulerSubViewTextFormatEditor extends StatelessWidget {}\n'
-            'Widget _c() => MarksSubViewTextFormatEditor();',
+        'class MarksSubViewTextFormatEditor extends StatelessWidget {\n'
+        '  static const List<(int, String)> gap = [];\n'
+        '  static const double inner = 1;\n'
+        '  static Future<void>\n'
+        '      later() async {}\n'
+        '  static Future<void> open(BuildContext context) =>\n'
+        '      showDialog(builder: (_) => MarksSubViewTextFormatEditor._());\n'
+        '}\n'
+        'class _Gap {\n'
+        '  static const double size = 1;\n'
+        '}\n'
+        'class RulerSubViewTextFormatEditor extends StatelessWidget {}\n'
+        'Widget _c() => MarksSubViewTextFormatEditor();\n'
+        'Widget rowPartViewTextFormatEditor() => SizedBox(width: _Gap.size);',
       ),
       file(
         '$format/shape/shape_sub_view_format_editor.dart',
@@ -717,12 +732,16 @@ l ${five}
     expect(FlutterArchitecture.sideways(views), {
       'Lado · $shape · TextSubViewFormatEditor',
       'Lado · $shape · MarksSubViewTextFormatEditor',
+      'Lado · $view · _r · rowPartViewTextFormatEditor',
+      'Lado · $view · _bodySubViewFormatEditor · ShapeSubViewFormatEditor',
     });
     expect(FlutterArchitecture.hidden(views), {
-      'Privada · $format/text/text_sub_view_format_editor.dart · RulerSubViewTextFormatEditor',
+      'Privada · $text · RulerSubViewTextFormatEditor',
     });
     expect(FlutterArchitecture.staticMember(views), {
-      'Estático · $shape · MarksSubViewTextFormatEditor.gap',
+      'Estático · $text · MarksSubViewTextFormatEditor.gap',
+      'Estático · $text · MarksSubViewTextFormatEditor.inner',
+      'Estático · $text · MarksSubViewTextFormatEditor.later',
     });
   });
 }

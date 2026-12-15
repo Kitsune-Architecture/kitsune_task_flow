@@ -362,11 +362,13 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Nada va de lado** (caso F13): una pieza pública de un ámbito de una
+  /// **Nada va de lado** (caso F14): una pieza pública de un ámbito de una
   /// vista —la carpeta de una sub-vista, o su archivo en el `container/` de
   /// la vista— solo la usan ese ámbito y el archivo de su vista. Una sub-vista
   /// no pone otra, ni siquiera su principal: lo que pintan dos es un
-  /// componente, y lo que comparten, de la lógica.
+  /// componente, y lo que comparten, de la lógica. **En el archivo de la vista,
+  /// compone la vista**: no una de sus sub-vistas, que también viven ahí. **Y
+  /// la vista pone sub-vistas, no partes**: una parte es de su sub-vista.
   static Set<String> sideways(List<FileArchitecture> files) {
     final found = <String>{};
     final views = {
@@ -382,14 +384,21 @@ abstract final class FlutterArchitecture {
       }
       final names = _shown(file);
       for (final other in files) {
-        if (other.path == views[place.view] ||
-            _placeOf(other.path, views.keys.toSet())?.scope == place.scope ||
+        if (_placeOf(other.path, views.keys.toSet())?.scope == place.scope ||
             _isBarrel(other)) {
           continue;
         }
+        final view = other.path == views[place.view];
         for (final name in names) {
-          if (RegExp('\\b$name\\b').hasMatch(other.code)) {
-            found.add('Lado · ${other.path} · $name');
+          for (final use in RegExp('\\b$name\\b').allMatches(other.code)) {
+            if (!view) {
+              found.add('Lado · ${other.path} · $name');
+              break;
+            }
+            final owner = _ownerAt(other.code, use.start);
+            if (name.contains('PartView') || _leveled.hasMatch(owner)) {
+              found.add('Lado · ${other.path} · $owner · $name');
+            }
           }
         }
       }
@@ -398,7 +407,21 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Una pieza pública de una vista la usa otro archivo** (caso F14): la que
+  /// **Quién contiene la posición [at] de [code]**: la última clase o función
+  /// que devuelve un widget declarada antes, al principio de una línea. El
+  /// estado de un widget cuenta como su widget: `_FooState` es `_Foo`.
+  static String _ownerAt(String code, int at) {
+    final declared = RegExp(
+      r'^(?:(?:abstract|final|base|sealed)\s+)*class\s+(\w+)'
+      r'|^(?:Widget\??|PreferredSizeWidget\??|(?:List|Iterable)<Widget\??>\??)'
+      r'\s+(\w+)\s*[(<]',
+      multiLine: true,
+    ).allMatches(code.substring(0, at)).lastOrNull;
+    final name = declared?.group(1) ?? declared?.group(2) ?? '';
+    return name.replaceFirst(RegExp(r'State$'), '');
+  }
+
+  /// **Una pieza pública de una vista la usa otro archivo** (caso F15): la que
   /// solo usa el suyo es privada, con `_`. Que la nombre una prueba no la
   /// hace pública: si una prueba necesita ver una pieza sola, esa pieza es un
   /// ámbito, con su archivo.
@@ -428,49 +451,42 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Un miembro estático de una pieza de una vista no se usa fuera de su
-  /// archivo** (caso F14): lo que se comparte sin ser una pieza —un nombre,
-  /// una lista, una constante— es un ayudante de su pantalla (caso F1). **Lo
-  /// que construye la propia pieza**, también por un constructor con nombre,
-  /// como el `open` de un diálogo que lo enseña, es su entrada, y no cuenta.
+  /// **Una pieza de una vista no tiene miembros estáticos públicos, salvo su
+  /// entrada** (caso F15). Lo que otros usan sin ser una pieza —un nombre, una
+  /// lista, una constante— es un ayudante de su pantalla (caso F1), o de la
+  /// lógica si es una acción; lo que solo usa ella, privado; y que lo use una
+  /// prueba no lo hace público. **Su entrada** es lo que construye la propia
+  /// pieza, también por un constructor con nombre, como el `open` de un
+  /// diálogo que lo enseña.
   static Set<String> staticMember(List<FileArchitecture> files) {
     final found = <String>{};
 
     for (final file in _views(files)) {
-      final pieces = _widgetClasses(
-        file,
-      ).where((name) => !name.startsWith('_')).toList();
-      final statics = <String>{};
-      for (final match in RegExp(
-        r'^\s*static\s+(?:(?:const|final|late)\s+)*(?:[\w<>?,.() ]+?\s+)?'
-        r'(\w+)\s*(?:=|;|\(|<|=>)',
+      final pieces = _widgetClasses(file);
+      for (final type in RegExp(
+        r'^(?:(?:abstract|final|base|sealed)\s+)*class\s+([A-Z]\w*)',
         multiLine: true,
       ).allMatches(file.code)) {
-        final head = file.code.substring(match.end);
-        final arrow = head.indexOf('=>');
-        final brace = head.indexOf('{');
-        final body = _bodyAt(
-          file.code,
-          match.start,
-          block: brace >= 0 && (arrow < 0 || brace < arrow),
-        );
-        if (!pieces.any(
-          (piece) => RegExp('\\b$piece(?:\\.\\w+)?\\s*[(<]').hasMatch(body),
-        )) {
-          statics.add(match.group(1)!);
+        final piece = type.group(1)!;
+        if (!pieces.contains(piece)) {
+          continue;
         }
-      }
-      if (statics.isEmpty) {
-        continue;
-      }
-      for (final other in files.where((other) => other != file)) {
-        for (final piece in pieces) {
-          for (final match in RegExp(
-            '\\b$piece\\.(\\w+)',
-          ).allMatches(other.code)) {
-            if (statics.contains(match.group(1))) {
-              found.add('Estático · ${other.path} · $piece.${match.group(1)}');
-            }
+        final body = _bodyAt(file.code, type.start, block: true);
+        for (final match in RegExp(
+          r'^\s*static\s+(?:(?:const|final|late)\s+)*(?:[\w<>?,.() ]+?\s+)?'
+          r'([a-z]\w*)\s*(?:=|;|\(|<|=>)',
+          multiLine: true,
+        ).allMatches(body)) {
+          final head = body.substring(match.end);
+          final arrow = head.indexOf('=>');
+          final brace = head.indexOf('{');
+          final member = _bodyAt(
+            body,
+            match.start,
+            block: brace >= 0 && (arrow < 0 || brace < arrow),
+          );
+          if (!RegExp('\\b$piece(?:\\.\\w+)?\\s*[(<]').hasMatch(member)) {
+            found.add('Estático · ${file.path} · $piece.${match.group(1)}');
           }
         }
       }
