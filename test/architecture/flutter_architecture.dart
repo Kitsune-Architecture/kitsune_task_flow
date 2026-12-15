@@ -395,9 +395,13 @@ abstract final class FlutterArchitecture {
               found.add('Lado · ${other.path} · $name');
               break;
             }
-            final owner = _ownerAt(other.code, use.start);
+            final owner = _ownerAt(other, use.start);
             if (name.contains('PartView') || _leveled.hasMatch(owner)) {
-              found.add('Lado · ${other.path} · $owner · $name');
+              found.add(
+                owner.isEmpty
+                    ? 'Lado · ${other.path} · $name'
+                    : 'Lado · ${other.path} · $owner · $name',
+              );
             }
           }
         }
@@ -407,19 +411,131 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Quién contiene la posición [at] de [code]**: la última clase o función
-  /// que devuelve un widget declarada antes, al principio de una línea. El
-  /// estado de un widget cuenta como su widget: `_FooState` es `_Foo`.
-  static String _ownerAt(String code, int at) {
-    final declared = RegExp(
-      r'^(?:(?:abstract|final|base|sealed)\s+)*class\s+(\w+)'
-      r'|^(?:Widget\??|PreferredSizeWidget\??|(?:List|Iterable)<Widget\??>\??)'
-      r'\s+(\w+)\s*[(<]',
+  /// **Quién contiene la posición [at] de [file]**: la última pieza declarada
+  /// antes. Una función que devuelve un widget, al principio de una línea, es
+  /// ella. En una clase que es un widget, el método que devuelve uno y lleva
+  /// nivel, si es el último miembro antes; si no —`build`, un campo, otro
+  /// método—, la clase. El estado de un widget cuenta como su widget:
+  /// `_FooState` es `_Foo`. **Lo que se declara sin ser una pieza** —una clase
+  /// de datos, un `typedef`, un registro— es de la vista: `''`.
+  static String _ownerAt(FileArchitecture file, int at) {
+    final before = file.code.substring(0, at);
+    final top = RegExp(
+      r'^(?!(?:import|export|part|library)\b)[A-Za-z_].*$',
       multiLine: true,
-    ).allMatches(code.substring(0, at)).lastOrNull;
-    final name = declared?.group(1) ?? declared?.group(2) ?? '';
+    ).allMatches(before).lastOrNull;
+    if (top == null) {
+      return '';
+    }
+    final head = top.group(0)!;
+    final function = RegExp(
+      '^$_widgetReturn\\s+(\\w+)\\s*[(<]',
+    ).firstMatch(head);
+    if (function != null) {
+      return function.group(1)!;
+    }
+    final type = RegExp(
+      r'^(?:(?:abstract|final|base|sealed)\s+)*class\s+(\w+)',
+    ).firstMatch(head);
+    if (type == null) {
+      return '';
+    }
+    final name = type.group(1)!;
+    if (!_widgetClasses(file).contains(name) &&
+        !_states.contains(_parentsOf(file)[name])) {
+      return '';
+    }
+    final member = RegExp(
+      r'^  (?![}\])/@])\S.*$',
+      multiLine: true,
+    ).allMatches(before.substring(top.end)).lastOrNull;
+    final method = member == null
+        ? null
+        : RegExp(
+            '^  (?:static\\s+)?$_widgetReturn\\s+(?:get\\s+)?(\\w+)\\s*[(<=]',
+          ).firstMatch(member.group(0)!);
+    if (method != null && _leveled.hasMatch(method.group(1)!)) {
+      return method.group(1)!;
+    }
     return name.replaceFirst(RegExp(r'State$'), '');
   }
+
+  /// Lo que devuelve una pieza: un `Widget`, también si puede ser nulo, una
+  /// lista de ellos o un `PreferredSizeWidget`.
+  static const String _widgetReturn =
+      r'(?:Widget\??|PreferredSizeWidget\??|(?:List|Iterable)<Widget\??>\??)';
+
+  /// **Una vista que construye una sola vista es un ámbito suyo o un destino
+  /// de la página** (caso F8). Se cuenta quién la construye en todo `lib/`,
+  /// páginas y layouts incluidos, por su nombre o por un constructor con
+  /// nombre que declara; un miembro estático, un tipo o un `with` no la
+  /// construyen. Si es un solo archivo, y es de otra vista, falla: la vista de
+  /// la pantalla (caso F2) la ponen dos o más.
+  static Set<String> builtByOne(List<FileArchitecture> files) {
+    final found = <String>{};
+
+    for (final file in _views(files)) {
+      if (!file.path.contains('/views/') ||
+          !_viewFile.hasMatch(file.path.split('/').last) ||
+          _isBarrel(file)) {
+        continue;
+      }
+      for (final name in _widgetClasses(file)) {
+        if (name.startsWith('_') ||
+            _leveled.hasMatch(name) ||
+            !_anyLevel.hasMatch(name)) {
+          continue;
+        }
+        final named = {
+          for (final match in RegExp(
+            '^\\s*(?:const\\s+|factory\\s+)?$name\\.(\\w+)\\s*\\(',
+            multiLine: true,
+          ).allMatches(file.code))
+            match.group(1)!,
+        };
+        final built = RegExp(
+          '\\b$name'
+          '${named.isEmpty ? '' : '(?:\\.(?:${named.join('|')}))?'}'
+          '\\s*\\(',
+        );
+        final builders = [
+          for (final other in files)
+            if (other.path != file.path &&
+                !_isBarrel(other) &&
+                built.hasMatch(other.code))
+              other,
+        ];
+        if (builders.length != 1) {
+          continue;
+        }
+        final builder = builders.single.path;
+        final inViews =
+            builder.contains('/views/') || builder.contains('/dialogs/');
+        final ownScope =
+            !_viewFile.hasMatch(builder.split('/').last) &&
+            builder.startsWith('${file.folder}/');
+        if (inViews && !ownScope) {
+          found.add(
+            'Vista · $builder · $name · sub-vista suya, o la pone la página',
+          );
+        }
+      }
+    }
+
+    return found;
+  }
+
+  /// **Nada se mezcla** (caso F16): en `views/` y `dialogs/` no se declara
+  /// ningún `mixin`. Lo que repiten los estados de dos vistas va a la lógica,
+  /// a un componente o a cada una.
+  static Set<String> mixin(List<FileArchitecture> files) => {
+    for (final file in _views(files))
+      for (final match in RegExp(
+        r'^(?:base\s+)?mixin\s+(\w+)',
+        multiLine: true,
+      ).allMatches(file.code))
+        'Mixin · ${file.path} · ${match.group(1)}',
+  };
 
   /// **Una pieza pública de una vista la usa otro archivo** (caso F15): la que
   /// solo usa el suyo es privada, con `_`. Que la nombre una prueba no la

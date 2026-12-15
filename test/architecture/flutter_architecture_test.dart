@@ -81,6 +81,14 @@ void main() {
     },
   );
 
+  test('Vista · la que construye una sola vista es suya o de la página', () {
+    expectNoFaultsArchitecture('Vista', FlutterArchitecture.builtByOne(files));
+  });
+
+  test('Mixin · nada se mezcla en las vistas', () {
+    expectNoFaultsArchitecture('Mixin', FlutterArchitecture.mixin(files));
+  });
+
   test('Las reglas ven lo que tienen que ver', () {
     FileArchitecture file(String path, String source) =>
         FileArchitecture(path: path, source: source);
@@ -692,11 +700,22 @@ l ${five}
     final views = [
       file(
         view,
-        'class FormatViewEditor extends StatelessWidget {}\n'
+        'class FormatViewEditor extends StatelessWidget {\n'
+        '  @override\n'
+        '  Widget build(BuildContext context) => TextSubViewFormatEditor();\n'
+        '  Widget _barPartViewFormatEditor(\n'
+        '    BuildContext context,\n'
+        '  ) => ShapeSubViewFormatEditor();\n'
+        '  void _tap() => ShapeSubViewFormatEditor();\n'
+        '}\n'
         'Widget _a() => TextSubViewFormatEditor();\n'
         'Widget _b() => ShapeSubViewFormatEditor();\n'
         'Widget _r() => rowPartViewTextFormatEditor();\n'
-        'Widget _bodySubViewFormatEditor() => ShapeSubViewFormatEditor();',
+        'Widget _bodySubViewFormatEditor() => ShapeSubViewFormatEditor();\n'
+        'class ArgsFormatEditor {\n'
+        '  Widget get _x => TextSubViewFormatEditor();\n'
+        '}\n'
+        'final _panels = {0: () => ShapeSubViewFormatEditor()};',
       ),
       file(
         text,
@@ -734,6 +753,10 @@ l ${five}
       'Lado · $shape · MarksSubViewTextFormatEditor',
       'Lado · $view · _r · rowPartViewTextFormatEditor',
       'Lado · $view · _bodySubViewFormatEditor · ShapeSubViewFormatEditor',
+      // Un método de la vista con nivel es una pieza suya, aunque esté dentro
+      // de la clase; `build` y otro método sin nivel son de la vista, y una
+      // clase de datos o un registro, también.
+      'Lado · $view · _barPartViewFormatEditor · ShapeSubViewFormatEditor',
     });
     expect(FlutterArchitecture.hidden(views), {
       'Privada · $text · RulerSubViewTextFormatEditor',
@@ -742,6 +765,55 @@ l ${five}
       'Estático · $text · MarksSubViewTextFormatEditor.gap',
       'Estático · $text · MarksSubViewTextFormatEditor.inner',
       'Estático · $text · MarksSubViewTextFormatEditor.later',
+    });
+
+    // Una vista que construye una sola vista: la cabecera solo la pone el
+    // explorador. El navegador lo pone la página, y el explorador solo usa un
+    // estático suyo; la tarjeta la ponen la página y el explorador, este por un
+    // constructor con nombre. Y el menú, un `mixin` del estado, no es un sitio.
+    const editor = 'lib/interface/pages/editor';
+    const explorer = '$editor/views/explorer/explorer_view_editor.dart';
+    final built = [
+      file(
+        '$editor/views/header/header_view_editor.dart',
+        'class HeaderViewEditor extends StatelessWidget {}',
+      ),
+      file(
+        '$editor/views/browser/browser_view_editor.dart',
+        'class BrowserViewEditor extends StatelessWidget {\n'
+            '  static void openPage() {}\n'
+            '}',
+      ),
+      file(
+        '$editor/views/card/card_view_editor.dart',
+        'class CardViewEditor extends StatelessWidget {\n'
+            '  const CardViewEditor.small();\n'
+            '}',
+      ),
+      file(
+        explorer,
+        'class ExplorerViewEditor extends StatelessWidget {}\n'
+        'Widget _a() => HeaderViewEditor();\n'
+        'void _b() => BrowserViewEditor.openPage();\n'
+        'Widget _c() => CardViewEditor.small();\n'
+        'class _D extends State<X> with NodeMenuViewEditor<X> {}',
+      ),
+      file(
+        '$editor/views/node_menu/node_menu_view_editor.dart',
+        'mixin NodeMenuViewEditor<T extends StatefulWidget> on State<T> {}',
+      ),
+      file(
+        '$editor/editor_page.dart',
+        'Widget _e() => BrowserViewEditor();\n'
+            'Widget _f() => CardViewEditor();\n'
+            'Widget _g() => ExplorerViewEditor();',
+      ),
+    ];
+    expect(FlutterArchitecture.builtByOne(built), {
+      'Vista · $explorer · HeaderViewEditor · sub-vista suya, o la pone la página',
+    });
+    expect(FlutterArchitecture.mixin(built), {
+      'Mixin · $editor/views/node_menu/node_menu_view_editor.dart · NodeMenuViewEditor',
     });
   });
 }
