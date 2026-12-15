@@ -362,6 +362,168 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
+  /// **Nada va de lado** (caso F13): una pieza pública de un ámbito de una
+  /// vista —la carpeta de una sub-vista, o su archivo en el `container/` de
+  /// la vista— solo la usan ese ámbito y el archivo de su vista. Una sub-vista
+  /// no pone otra, ni siquiera su principal: lo que pintan dos es un
+  /// componente, y lo que comparten, de la lógica.
+  static Set<String> sideways(List<FileArchitecture> files) {
+    final found = <String>{};
+    final views = {
+      for (final file in _views(files))
+        if (_viewFile.hasMatch(file.path.split('/').last))
+          file.folder: file.path,
+    };
+
+    for (final file in _views(files)) {
+      final place = _placeOf(file.path, views.keys.toSet());
+      if (place == null || _isBarrel(file)) {
+        continue;
+      }
+      final names = _shown(file);
+      for (final other in files) {
+        if (other.path == views[place.view] ||
+            _placeOf(other.path, views.keys.toSet())?.scope == place.scope ||
+            _isBarrel(other)) {
+          continue;
+        }
+        for (final name in names) {
+          if (RegExp('\\b$name\\b').hasMatch(other.code)) {
+            found.add('Lado · ${other.path} · $name');
+          }
+        }
+      }
+    }
+
+    return found;
+  }
+
+  /// **Una pieza pública de una vista la usa otro archivo** (caso F14): la que
+  /// solo usa el suyo es privada, con `_`. Que la nombre una prueba no la
+  /// hace pública: si una prueba necesita ver una pieza sola, esa pieza es un
+  /// ámbito, con su archivo.
+  static Set<String> hidden(List<FileArchitecture> files) {
+    final found = <String>{};
+
+    for (final file in _views(files)) {
+      if (_isBarrel(file)) {
+        continue;
+      }
+      final widgets = _widgetClasses(file);
+      for (final name in _shown(file)) {
+        final piece =
+            widgets.contains(name) ||
+            _anyLevel.hasMatch(name) ||
+            !file.declaredTypes.contains(name);
+        if (piece &&
+            !files.any(
+              (other) =>
+                  other != file && RegExp('\\b$name\\b').hasMatch(other.code),
+            )) {
+          found.add('Privada · ${file.path} · $name');
+        }
+      }
+    }
+
+    return found;
+  }
+
+  /// **Un miembro estático de una pieza de una vista no se usa fuera de su
+  /// archivo** (caso F14): lo que se comparte sin ser una pieza —un nombre,
+  /// una lista, una constante— es un ayudante de su pantalla (caso F1). **Lo
+  /// que construye la propia pieza**, también por un constructor con nombre,
+  /// como el `open` de un diálogo que lo enseña, es su entrada, y no cuenta.
+  static Set<String> staticMember(List<FileArchitecture> files) {
+    final found = <String>{};
+
+    for (final file in _views(files)) {
+      final pieces = _widgetClasses(
+        file,
+      ).where((name) => !name.startsWith('_')).toList();
+      final statics = <String>{};
+      for (final match in RegExp(
+        r'^\s*static\s+(?:(?:const|final|late)\s+)*(?:[\w<>?,.() ]+?\s+)?'
+        r'(\w+)\s*(?:=|;|\(|<|=>)',
+        multiLine: true,
+      ).allMatches(file.code)) {
+        final head = file.code.substring(match.end);
+        final arrow = head.indexOf('=>');
+        final brace = head.indexOf('{');
+        final body = _bodyAt(
+          file.code,
+          match.start,
+          block: brace >= 0 && (arrow < 0 || brace < arrow),
+        );
+        if (!pieces.any(
+          (piece) => RegExp('\\b$piece(?:\\.\\w+)?\\s*[(<]').hasMatch(body),
+        )) {
+          statics.add(match.group(1)!);
+        }
+      }
+      if (statics.isEmpty) {
+        continue;
+      }
+      for (final other in files.where((other) => other != file)) {
+        for (final piece in pieces) {
+          for (final match in RegExp(
+            '\\b$piece\\.(\\w+)',
+          ).allMatches(other.code)) {
+            if (statics.contains(match.group(1))) {
+              found.add('Estático · ${other.path} · $piece.${match.group(1)}');
+            }
+          }
+        }
+      }
+    }
+
+    return found;
+  }
+
+  /// **El archivo de una vista o de un diálogo**, por su nivel:
+  /// `task_list_view_project_detail.dart`, `text_dialog_shared.dart`. Uno de
+  /// una sub-vista o de una parte, no.
+  static final RegExp _viewFile = RegExp(
+    r'^(?!.*_(?:sub|part)_view_)\w+_(?:view|dialog)_\w+\.dart$',
+  );
+
+  /// **La vista y el ámbito de un archivo de una sub-vista**: la vista es la
+  /// carpeta más cercana que tiene el archivo de una vista; el ámbito, la
+  /// carpeta que cuelga de ella o, en su `container/`, el archivo mismo.
+  /// `null` si es el archivo de una vista, o si no es de una.
+  static ({String view, String scope})? _placeOf(
+    String path,
+    Set<String> views,
+  ) {
+    if (_viewFile.hasMatch(path.split('/').last)) {
+      return null;
+    }
+    var folder = path.substring(0, path.lastIndexOf('/'));
+    while (folder.contains('/views/') || folder.contains('/dialogs/')) {
+      if (views.contains(folder)) {
+        final rest = path.substring(folder.length + 1).split('/');
+        return (
+          view: folder,
+          scope: rest.length == 1 || rest.first == 'container'
+              ? path
+              : '$folder/${rest.first}',
+        );
+      }
+      folder = folder.substring(0, folder.lastIndexOf('/'));
+    }
+    return null;
+  }
+
+  /// Los nombres públicos de [file] que pinta o que son una pieza: los de
+  /// [publicNames], sin sus extensiones, que no se usan por su nombre.
+  static Set<String> _shown(FileArchitecture file) =>
+      publicNames(file).difference({
+        for (final match in RegExp(
+          r'^extension\s+(\w+)\s+on\b',
+          multiLine: true,
+        ).allMatches(file.code))
+          match.group(1)!,
+      });
+
   /// **La cadena de dueños de un archivo**, del más cercano a la sub-capa:
   /// `[task_list, project_detail]` para una vista de `project_detail`,
   /// `[message, shared]` para lo de un componente compartido, `[dates, home]`
