@@ -81,9 +81,15 @@ void main() {
     },
   );
 
-  test('Vista · la que construye una sola vista es suya o de la página', () {
-    expectNoFaultsArchitecture('Vista', FlutterArchitecture.builtByOne(files));
-  });
+  test(
+    'Vista · una vista a la que solo construye otra es su ámbito, o la pone la página',
+    () {
+      expectNoFaultsArchitecture(
+        'Vista',
+        FlutterArchitecture.builtByOne(files),
+      );
+    },
+  );
 
   test('Mixin · nada se mezcla en las vistas', () {
     expectNoFaultsArchitecture('Mixin', FlutterArchitecture.mixin(files));
@@ -767,7 +773,7 @@ l ${five}
       'Estático · $text · MarksSubViewTextFormatEditor.later',
     });
 
-    // Una vista que construye una sola vista: la cabecera solo la pone el
+    // Una vista a la que solo construye otra vista: la cabecera solo la pone el
     // explorador. El navegador lo pone la página, y el explorador solo usa un
     // estático suyo; la tarjeta la ponen la página y el explorador, este por un
     // constructor con nombre. Y el menú, un `mixin` del estado, no es un sitio.
@@ -810,7 +816,7 @@ l ${five}
       ),
     ];
     expect(FlutterArchitecture.builtByOne(built), {
-      'Vista · $explorer · HeaderViewEditor · sub-vista suya, o la pone la página',
+      'Vista · $explorer · HeaderViewEditor · sub-vista de quien la pone, o la pone la página',
     });
     expect(FlutterArchitecture.mixin(built), {
       'Mixin · $editor/views/node_menu/node_menu_view_editor.dart · NodeMenuViewEditor',

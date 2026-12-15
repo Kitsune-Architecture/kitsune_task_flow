@@ -465,12 +465,12 @@ abstract final class FlutterArchitecture {
   static const String _widgetReturn =
       r'(?:Widget\??|PreferredSizeWidget\??|(?:List|Iterable)<Widget\??>\??)';
 
-  /// **Una vista que construye una sola vista es un ámbito suyo o un destino
-  /// de la página** (caso F8). Se cuenta quién la construye en todo `lib/`,
-  /// páginas y layouts incluidos, por su nombre o por un constructor con
-  /// nombre que declara; un miembro estático, un tipo o un `with` no la
-  /// construyen. Si es un solo archivo, y es de otra vista, falla: la vista de
-  /// la pantalla (caso F2) la ponen dos o más.
+  /// **Una vista a la que solo construye otra vista es un ámbito de esa otra,
+  /// o un destino que pone la página** (caso F8). Se cuenta quién la construye
+  /// en todo `lib/`, páginas y layouts incluidos, por su nombre o por un
+  /// constructor con nombre que declara; un miembro estático, un tipo o un
+  /// `with` no la construyen. Si es un solo archivo, y es de otra vista, falla:
+  /// la vista de la pantalla (caso F2) la ponen dos o más.
   static Set<String> builtByOne(List<FileArchitecture> files) {
     final found = <String>{};
 
@@ -516,7 +516,7 @@ abstract final class FlutterArchitecture {
             builder.startsWith('${file.folder}/');
         if (inViews && !ownScope) {
           found.add(
-            'Vista · $builder · $name · sub-vista suya, o la pone la página',
+            'Vista · $builder · $name · sub-vista de quien la pone, o la pone la página',
           );
         }
       }
