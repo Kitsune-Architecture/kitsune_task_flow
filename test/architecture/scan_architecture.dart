@@ -12,8 +12,11 @@ abstract final class ScanArchitecture {
   /// La raíz del código de producción. Las pruebas miden `lib/`, no `test/`.
   static const String root = 'lib';
 
-  /// El nombre del paquete, para resolver sus importaciones.
-  static const String package = 'package:kitsune_task_flow/';
+  /// El nombre del paquete, para resolver sus importaciones. **Se lee de su
+  /// `pubspec.yaml`**, no se escribe aquí: así estas pruebas sirven tal cual en
+  /// cualquier proyecto.
+  static final String package =
+      'package:${RegExp(r'^name:\s*(\S+)', multiLine: true).firstMatch(File('pubspec.yaml').readAsStringSync())!.group(1)}/';
 
   /// **Todos los archivos reales de `lib/`**, en un orden estable: un fallo
   /// tiene que decir siempre la misma lista.
