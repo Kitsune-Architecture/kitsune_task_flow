@@ -22,6 +22,32 @@ void main() {
     expectRuleArchitecture('§6.3', found);
   });
 
+  test('§6.3 · un elemento de core/ solo se declara en core/', () {
+    expectNoFaultsArchitecture('Núcleo', coreOutside(files));
+  });
+
+  test('§6.3 · un elemento de core/ fuera de core/: la regla lo ve', () {
+    FileArchitecture file(String path, String source) =>
+        FileArchitecture(path: path, source: source);
+
+    expect(
+      coreOutside([
+        // La interfaz no inventa un dato que el núcleo no tiene.
+        file(
+          'lib/interface/pages/users/logic/users_logic_users.dart',
+          'class AdminDataRule {}\nclass UsersLogicUsers {}',
+        ),
+        file(
+          'lib/core/rules/data/users/users_data_rule.dart',
+          'class UsersDataRule {}',
+        ),
+      ]),
+      {
+        'Núcleo · lib/interface/pages/users/logic/users_logic_users.dart · AdminDataRule',
+      },
+    );
+  });
+
   test('§6.3 · un nombre con el sufijo de un elemento es el del archivo', () {
     expectRuleArchitecture('Elemento', elementArchitecture(files));
   });
@@ -240,3 +266,20 @@ String _pascal(String snake) => snake
     .split('_')
     .map((part) => part[0].toUpperCase() + part.substring(1))
     .join();
+
+/// **Un elemento de `core/` solo se declara en `core/`** (§6.3 de la Base; caso
+/// F18 de Kitsune para Flutter): un tipo con su sufijo **es** ese elemento, así
+/// que fuera de `core/` y de `configs/` ningún tipo lo lleva. La interfaz no
+/// inventa un dato que el núcleo no tiene: si existe `UsersDataRule`, no se
+/// declara un `AdminDataRule`.
+Set<String> coreOutside(List<FileArchitecture> files) {
+  final suffix = RegExp(
+    r'(?:ServiceUse|ServiceRule|DataRule|PolicyRule|ConsumerRule|AdapterUse|OriginUse|ResponseRule|Infra)$',
+  );
+  return {
+    for (final file in files)
+      if (file.layer != 'core' && file.layer != 'configs')
+        for (final name in file.declaredTypes)
+          if (suffix.hasMatch(name)) 'Núcleo · ${file.path} · $name',
+  };
+}

@@ -31,4 +31,11 @@ enum KindInventoryArchitecture {
   /// **Un auxiliar privado** de una factory, un getter o `copyWith`, **sobre
   /// sus propios campos**.
   helper,
+
+  /// **Una factory para pedirle algo al núcleo** (caso F18 de Kitsune para
+  /// Flutter): construye su tipo con lo que la interfaz leyó o midió —la
+  /// posición que tocó la persona, lo que seleccionó, unas medidas—, y la
+  /// interfaz la puede llamar. **No cambia el contenido**: lo que lo cambia lo
+  /// construye el núcleo.
+  request,
 }

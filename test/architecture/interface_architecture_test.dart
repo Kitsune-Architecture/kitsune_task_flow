@@ -1,13 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'exceptions_architecture.dart';
+import 'inventory_architecture.dart';
 import 'scan_architecture.dart';
 
 /// **La lógica de negocio en la interfaz** (§4.4), con la forma que tiene en
 /// Flutter: **un archivo de la interfaz que construye un data rule del
 /// dominio, o lo transforma** con un método que devuelve otro (`copyWith`,
 /// `with…`), **está editando el dato**, y eso es del núcleo. Leerlo,
-/// compararlo o pintarlo, no.
+/// compararlo o pintarlo, no. **Tampoco construirlo para pedirle algo al
+/// núcleo** (caso F18), por una factory que el inventario clasifica como
+/// petición.
 void main() {
   final files = ScanArchitecture.files();
 
@@ -60,11 +63,31 @@ void main() {
       ]),
       isEmpty,
     );
+    // Una petición al núcleo se puede construir; la otra factory del mismo
+    // data rule, no.
+    expect(
+      businessIn(
+        [
+          file(
+            'final at = TasksDataRule.touched(index: 2);\n'
+            'final task = TasksDataRule.fromParts(id: 1);',
+          ),
+        ],
+        requests: {'TasksDataRule.touched'},
+      ),
+      hasLength(1),
+    );
   });
 }
 
-/// Dónde construyen o transforman [files] un data rule declarado.
-Set<String> businessIn(List<FileArchitecture> files) {
+/// Dónde construyen o transforman [files] un data rule declarado. Las
+/// factories de [requests] (`Tipo.factory`) no cuentan: son peticiones al
+/// núcleo, y por defecto son las que el inventario clasifica así.
+Set<String> businessIn(List<FileArchitecture> files, {Set<String>? requests}) {
+  requests ??= {
+    for (final MapEntry(:key, :value) in inventoryDataArchitecture.entries)
+      if (value == KindInventoryArchitecture.request) key.split(' · ').last,
+  };
   final names = '(?:${_declaredDataRules.join('|')})';
   final single = names + r'\??\s+(\w+)';
   final list = r'(?:List|Iterable)<' + names + r'>\??\s+(\w+)';
@@ -100,7 +123,10 @@ Set<String> businessIn(List<FileArchitecture> files) {
     for (final match in RegExp(
       r'\b' + names + r'\.\w+\(',
     ).allMatches(file.code)) {
-      found.add('Negocio · ${at(match.start)} · ${match.group(0)}');
+      final factory = match.group(0)!.substring(0, match.group(0)!.length - 1);
+      if (!requests.contains(factory)) {
+        found.add('Negocio · ${at(match.start)} · ${match.group(0)}');
+      }
     }
 
     // Quién guarda un data rule en este archivo: lo declarado con su tipo, lo
