@@ -52,6 +52,10 @@ every run.
 - **The inventory of data rules** (R22) is in
   `test/architecture/inventory_architecture.dart`: a new factory or helper in a
   data rule is classified there.
+- **The outside packages** (§4.5) are in
+  `test/architecture/packages_architecture.dart`, each one with its layer
+  (core, interface or pure) and its reason. A new dependency the code imports
+  is declared there; one nobody imports any more is deleted.
 
 ## The guide takes code from here
 

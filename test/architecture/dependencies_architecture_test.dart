@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'exceptions_architecture.dart';
+import 'packages_architecture.dart';
 import 'pairs_architecture.dart';
 import 'scan_architecture.dart';
 
@@ -118,23 +119,31 @@ void main() {
     expectRuleArchitecture('R16', found);
   });
 
-  test('R31 · rules/ no conoce el framework', () {
-    const forbidden = [
-      'package:flutter/',
-      'package:drift/',
-      'package:riverpod',
-      'package:hooks_riverpod/',
-      'package:flutter_riverpod/',
-      'package:go_router/',
-    ];
+  test('R31 · rules/ solo importa paquetes puros y no convierte JSON', () {
+    // `dart:convert` es puro para el texto (`utf8`, `base64`), pero el JSON
+    // es la forma en que una fuente guarda su dato: convertirlo es del
+    // adapter (R24). Un paquete sin declarar lo dice §4.5.
+    final json = RegExp(
+      r'\b(jsonDecode|jsonEncode|JsonDecoder|JsonEncoder|JsonCodec|'
+      r'json\.(decode|encode|decoder|encoder))\b',
+    );
+    final found = <String>{};
 
-    final found = <String>{
-      for (final file in files)
-        if (file.path.startsWith('lib/core/rules/'))
-          for (final target in file.foreignImports)
-            for (final banned in forbidden)
-              if (target.startsWith(banned)) 'R31 · ${file.path} · $target',
-    };
+    for (final file in files) {
+      if (!file.path.startsWith('lib/core/rules/')) {
+        continue;
+      }
+      for (final (_, uri) in file.importLines) {
+        final layer = layerOfArchitecture(uri);
+        if (layer != null && layer != LayerPackageArchitecture.pure) {
+          found.add('R31 · ${file.path} · $uri (${layer.name})');
+        }
+      }
+      for (final match in json.allMatches(file.codeWithoutText)) {
+        final line = ScanArchitecture.lineAt(file.codeWithoutText, match.start);
+        found.add('R31 · ${file.path} · $line · ${match[0]} (JSON)');
+      }
+    }
 
     expectRuleArchitecture('R31', found);
   });
