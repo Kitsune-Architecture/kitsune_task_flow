@@ -135,7 +135,7 @@ void main() {
       FlutterArchitecture.foreign([
         file(
           'lib/interface/layouts/home/pages/projects/projects_page_home.dart',
-          "import 'package:kitsune_task_flow/interface/pages/project_detail/views/views_project_detail.dart';",
+          "import '${ScanArchitecture.package}interface/pages/project_detail/views/views_project_detail.dart';",
         ),
       ]),
       hasLength(1),
@@ -348,7 +348,7 @@ void main() {
       FlutterArchitecture.independent([
         file(
           'lib/interface/shared/components/x/x_component_shared.dart',
-          "import 'package:kitsune_task_flow/interface/shared/texts/texts_shared.dart';",
+          "import '${ScanArchitecture.package}interface/shared/texts/texts_shared.dart';",
         ),
       ]),
       hasLength(1),
@@ -377,7 +377,7 @@ void main() {
         ),
         file(
           'lib/interface/pages/editor/components/x/x_component_editor.dart',
-          "import 'package:kitsune_task_flow/interface/shared/shared_interface.dart';\n"
+          "import '${ScanArchitecture.package}interface/shared/shared_interface.dart';\n"
               'class XComponentEditor {\n'
               '  const XComponentEditor(this.texts);\n'
               '  final TextsComponentShared texts;\n'
@@ -424,7 +424,7 @@ void main() {
         ),
         file(
           'lib/interface/shared/extensions/failure/failure_extension_shared.dart',
-          "import 'package:kitsune_task_flow/core/core.dart';\n"
+          "import '${ScanArchitecture.package}core/core.dart';\n"
               'extension FailureExtensionShared on BuildContext {\n'
               '  void showFailure(FailureResponseRule failure) {}\n'
               '}',
@@ -558,7 +558,7 @@ extension SayExtensionShared on String {
         file(
           'lib/interface/shared/extensions/book/book_extension_shared.dart',
           '''
-import 'package:kitsune_task_flow/core/core.dart';
+import '${ScanArchitecture.package}core/core.dart';
 extension BookExtensionShared on BooksDataRule {
   String get label => '';
 }
@@ -584,7 +584,7 @@ extension TallExtensionShared on BuildContext {
         file(
           'lib/interface/shared/extensions/failure/failure_extension_shared.dart',
           '''
-import 'package:kitsune_task_flow/core/core.dart';
+import '${ScanArchitecture.package}core/core.dart';
 extension FailureExtensionShared on BuildContext {
   void showFailure(FailureResponseRule? failure) {}
 }
@@ -669,7 +669,7 @@ extension ClearExtensionShared on BuildContext {
       FlutterArchitecture.independent([
         file(
           'lib/interface/shared/components/x/x_component_shared.dart',
-          "import 'package:kitsune_task_flow/core/core.dart';\n"
+          "import '${ScanArchitecture.package}core/core.dart';\n"
               'class XComponentShared extends ConsumerWidget {}',
         ),
       ]),
