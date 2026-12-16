@@ -317,13 +317,15 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Un ayudante es puro: conoce tipos, no lee estado** (ni un `WidgetRef`
-  /// ni un provider).
+  /// **Un ayudante es puro: conoce tipos, no lee estado** (ni un `WidgetRef`,
+  /// ni un provider, ni un consumer). Si necesita una decisión del núcleo a
+  /// mitad de su trabajo, recibe una función que la da, y el consumer lo lee
+  /// la lógica que lo llama (caso F19).
   static Set<String> helper(List<FileArchitecture> files) => {
     for (final file in files)
       if (file.layer == 'interface' && file.path.contains('/helpers/'))
         for (final match in RegExp(
-          r'\bWidgetRef\b|\b[a-z]\w*Provider\b',
+          r'\bWidgetRef\b|\b[a-z]\w*Provider\b|\b\w+ConsumerRule\b',
         ).allMatches(file.code))
           'Ayudante · ${file.path}:${ScanArchitecture.lineAt(file.code, match.start)} · ${match.group(0)}',
   };

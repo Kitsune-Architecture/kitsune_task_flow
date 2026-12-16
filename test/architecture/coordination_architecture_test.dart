@@ -85,14 +85,10 @@ void main() {
   });
 
   test('§5.9 · cada caso atómico declarado existe', () {
-    expect(
-      [
-        for (final path in atomicArchitecture.keys)
-          if (!File(path).existsSync()) path,
-      ],
-      isEmpty,
-      reason: 'Casos atómicos declarados cuyo service ya no existe.',
-    );
+    expectNoneArchitecture([
+      for (final path in atomicArchitecture.keys)
+        if (!File(path).existsSync()) path,
+    ], 'Casos atómicos declarados cuyo service ya no existe.');
   });
 
   test(
@@ -150,10 +146,9 @@ void main() {
         }
       }
 
-      expect(
+      expectNoneArchitecture(
         coordinatorsArchitecture.keys.toSet().difference(seen).toList()..sort(),
-        isEmpty,
-        reason: 'Coordinadores declarados que no existen en consumers/.',
+        'Coordinadores declarados que no existen en consumers/.',
       );
       expectRuleArchitecture('R49', found);
     },

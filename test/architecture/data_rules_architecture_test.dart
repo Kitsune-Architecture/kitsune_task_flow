@@ -39,10 +39,9 @@ void main() {
           for (final member in type.members) '${file.path} · $member',
     };
 
-    expect(
+    expectNoneArchitecture(
       inventoryDataArchitecture.keys.toSet().difference(found).toList()..sort(),
-      isEmpty,
-      reason: 'Entradas del inventario que ya no existen: bórralas.',
+      'Entradas del inventario que ya no existen: bórralas.',
     );
     expectRuleArchitecture('R22', {
       for (final key in found)

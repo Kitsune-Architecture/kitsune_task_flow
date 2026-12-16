@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'exceptions_architecture.dart';
 import 'scan_architecture.dart';
 
 /// **El fallo no lleva frases para personas** (§5.3 y §8.4): las tres reglas
@@ -8,42 +9,36 @@ void main() {
   final files = ScanArchitecture.files();
 
   test('Fallos · la interfaz no lee el mensaje de un fallo', () {
-    expect(
+    expectNoneArchitecture(
       [
         for (final file in files)
           if (file.layer == 'interface')
             ...messageReadsIn(file.path, file.code),
       ],
-      isEmpty,
-      reason:
-          'La frase de un fallo la escribe FailuresHelperShared.sentence a '
-          'partir de su tipo y su clave; el mensaje es técnico, para el registro.',
+      'La frase de un fallo la escribe FailuresHelperShared.sentence a '
+      'partir de su tipo y su clave; el mensaje es técnico, para el registro.',
     );
   });
 
   test('Fallos · un fallo de core/ no lleva texto escrito', () {
-    expect(
+    expectNoneArchitecture(
       [
         for (final file in files)
           if (file.layer == 'core') ...writtenFailuresIn(file.path, file.code),
       ],
-      isEmpty,
-      reason:
-          'Un fallo dice por qué con su tipo o con su clave; sus datos van en '
-          'los campos de un tipo refinado, y la excepción, al registro.',
+      'Un fallo dice por qué con su tipo o con su clave; sus datos van en '
+      'los campos de un tipo refinado, y la excepción, al registro.',
     );
   });
 
   test('Fallos · core/ no tiene literales en el idioma de la persona', () {
-    expect(
+    expectNoneArchitecture(
       [
         for (final file in files)
           if (file.layer == 'core') ...personLiteralsIn(file.path, file.code),
       ],
-      isEmpty,
-      reason:
-          'Lo que lee la persona lo escribe la interfaz. Si es contenido del '
-          'proyecto, se declara en _declaredLiterals con su porqué.',
+      'Lo que lee la persona lo escribe la interfaz. Si es contenido del '
+      'proyecto, se declara en _declaredLiterals con su porqué.',
     );
   });
 
@@ -54,10 +49,9 @@ void main() {
         )
         .code;
 
-    expect(
+    expectNoneArchitecture(
       keysWithoutWay(files.map((file) => file.code), helper),
-      isEmpty,
-      reason: 'Añade el enum a FailuresHelperShared.ofKey, con sus frases.',
+      'Añade el enum a FailuresHelperShared.ofKey, con sus frases.',
     );
   });
 

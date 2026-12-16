@@ -18,26 +18,44 @@ void expectRuleArchitecture(String rule, Set<String> found) {
       if (entry.startsWith('$rule · ')) entry,
   };
 
+  final fresh = found.difference(declared).toList()..sort();
   expect(
-    found.difference(declared).toList()..sort(),
+    fresh,
     isEmpty,
-    reason:
-        'Faltas NUEVAS de $rule: se corrigen en este trabajo, o, si no cabe en '
-        'él, se declaran en exceptionsArchitecture con el trabajo que las '
-        'resolverá.',
+    reason: listedArchitecture(
+      fresh,
+      'Faltas NUEVAS de $rule: se corrigen en este trabajo, o, si no cabe en '
+      'él, se declaran en exceptionsArchitecture con el trabajo que las '
+      'resolverá.',
+    ),
   );
+  final gone = declared.difference(found).toList()..sort();
   expect(
-    declared.difference(found).toList()..sort(),
+    gone,
     isEmpty,
-    reason:
-        'Excepciones de $rule que ya no se dan: están corregidas. Bórralas de '
-        'exceptionsArchitecture: la lista solo puede vaciarse.',
+    reason: listedArchitecture(
+      gone,
+      'Excepciones de $rule que ya no se dan: están corregidas. Bórralas de '
+      'exceptionsArchitecture: la lista solo puede vaciarse.',
+    ),
   );
 }
 
 /// Para las reglas que **nacen sin lista**: cualquier falta es un incumplimiento.
-void expectNoFaultsArchitecture(String rule, Set<String> found) => expect(
-  found.toList()..sort(),
-  isEmpty,
-  reason: 'Faltas de $rule: esta regla no admite excepciones.',
-);
+void expectNoFaultsArchitecture(String rule, Set<String> found) =>
+    expectNoneArchitecture(
+      found,
+      'Faltas de $rule: esta regla no admite excepciones.',
+    );
+
+/// **Que [found] esté vacío**, y si no, el [message] con la lista entera.
+void expectNoneArchitecture(Iterable<String> found, String message) {
+  final list = found.toList()..sort();
+  expect(list, isEmpty, reason: listedArchitecture(list, message));
+}
+
+/// **El mensaje, con la lista entera**: al enseñar lo que encontró, la prueba
+/// solo escribe los 24 primeros de una lista larga, y el resto se ve como
+/// `...`. En el mensaje van todos, con cuántos son.
+String listedArchitecture(List<String> found, String message) =>
+    '$message\n${found.length} en total:\n${found.join('\n')}';

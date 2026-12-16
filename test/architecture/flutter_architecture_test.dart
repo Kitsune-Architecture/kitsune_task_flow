@@ -702,6 +702,20 @@ l ${five}
       ]),
       hasLength(2),
     );
+    // Un ayudante no recibe un consumer: recibe una función que da la
+    // decisión, y el consumer lo lee la lógica que lo llama (caso F19).
+    expect(
+      FlutterArchitecture.helper([
+        file(
+          'lib/interface/shared/helpers/x/x_helper_shared.dart',
+          'List<int> fit(TasksConsumerRule tasks) => [];\n'
+              'List<int> fill(KeepsTasksDataRule Function(int) keepsOf) => [];',
+        ),
+      ]),
+      {
+        'Ayudante · lib/interface/shared/helpers/x/x_helper_shared.dart:1 · TasksConsumerRule',
+      },
+    );
 
     // Nada va de lado: el ámbito de la forma pone el texto y sus marcas; en el
     // archivo de la vista, una sub-vista pone un ámbito, y la vista, una parte.

@@ -71,40 +71,38 @@ void main() {
     expectRuleArchitecture('R14', found);
   });
 
-  test('Injections · fuera de una lógica, como mucho un injection', () {
-    const injections = 'lib/interface/shared/injections/';
+  test('Injections · solo una lógica lee un injection', () {
+    expectRuleArchitecture('Injections', injectionsOutside(files));
+  });
 
-    final declared = {
-      for (final file in files)
-        if (file.path.startsWith(injections))
-          for (final match in RegExp(
-            r'^final\s+(\w+)\s*=\s*Provider\b',
-            multiLine: true,
-          ).allMatches(file.code))
-            match.group(1)!,
-    };
+  test('Injections · la regla ve lo que tiene que ver', () {
+    FileArchitecture file(String path, String source) =>
+        FileArchitecture(path: path, source: source);
+    const injection = 'lib/interface/shared/injections/tasks';
 
-    final found = <String>{};
-
-    for (final file in files) {
-      if (file.layer != 'interface' ||
-          file.path.startsWith(injections) ||
-          file.path.contains('/logic/')) {
-        continue;
-      }
-      final read = {
-        for (final name in declared)
-          if (RegExp('\\b$name\\b').hasMatch(file.code)) name,
-      };
-      // Dos ya es coordinar, y coordinar es el trabajo de una lógica.
-      if (read.length > 1) {
-        found.add(
-          'Injections · ${file.path} · ${(read.toList()..sort()).join(', ')}',
-        );
-      }
-    }
-
-    expectRuleArchitecture('Injections', found);
+    expect(
+      injectionsOutside([
+        file(
+          '$injection/tasks_injection_shared.dart',
+          'final tasksInjectionProvider = Provider((ref) => 1);',
+        ),
+        // Una lógica, viva lo que viva, lo lee.
+        file(
+          'lib/interface/pages/detail/logic/tasks/tasks_logic_detail.dart',
+          'final x = ref.read(tasksInjectionProvider);',
+        ),
+        // El estado de un widget no es una lógica, aunque sea «local».
+        file(
+          'lib/interface/pages/detail/views/tasks/tasks_view_detail.dart',
+          'class _TasksViewDetailState extends ConsumerState<TasksViewDetail> {\n'
+              '  late final x = ref.read(tasksInjectionProvider);\n'
+              '}',
+        ),
+      ]),
+      {
+        'Injections · lib/interface/pages/detail/views/tasks/tasks_view_detail.dart · tasksInjectionProvider',
+      },
+    );
   });
 
   test('R16 · infra/ no conoce a ningún otro elemento de core/', () {
@@ -298,11 +296,40 @@ void main() {
       }
     }
 
-    expect(
+    expectNoneArchitecture(
       kernelArchitecture.difference(seen).toList()..sort(),
-      isEmpty,
-      reason: 'Dominios declarados como kernel que no existen en rules/.',
+      'Dominios declarados como kernel que no existen en rules/.',
     );
     expectNoFaultsArchitecture('§8.4', found);
   });
+}
+
+/// **Solo una lógica lee un injection** (caso F11 de Kitsune para Flutter):
+/// un elemento de `logic/`, viva lo que viva —global, de una pantalla o local a
+/// un widget, con `autoDispose` o `family`—. Una vista, una página, un layout,
+/// un componente o un ayudante no lo leen, **tampoco el estado de un widget ni
+/// sus hooks**: lo que necesitan del núcleo lo leen de una lógica. Así hay una
+/// sola puerta a `core/` en la interfaz.
+Set<String> injectionsOutside(List<FileArchitecture> files) {
+  const injections = 'lib/interface/shared/injections/';
+
+  final declared = {
+    for (final file in files)
+      if (file.path.startsWith(injections))
+        for (final match in RegExp(
+          r'^final\s+(\w+)\s*=\s*Provider\b',
+          multiLine: true,
+        ).allMatches(file.code))
+          match.group(1)!,
+  };
+
+  return {
+    for (final file in files)
+      if (file.layer == 'interface' &&
+          !file.path.startsWith(injections) &&
+          !file.path.contains('/logic/'))
+        for (final name in declared)
+          if (RegExp('\\b$name\\b').hasMatch(file.code))
+            'Injections · ${file.path} · $name',
+  };
 }
