@@ -25,8 +25,19 @@ enum KindInventoryArchitecture {
   /// nada ajeno.
   factory,
 
-  /// **Lee o escribe su propia forma guardada** (`fromJson`, `toJson`).
+  /// **Lee o escribe su propia forma guardada** (`fromJson`, `toJson`). La
+  /// interfaz no la llama: lo guardado lo convierte el adapter (R24), y la
+  /// interfaz lee un getter.
   form,
+
+  /// **Una consulta** (R22): deriva un valor de sus propios campos, o, en un
+  /// dato que apunta a otro —una posición a un bloque, una selección a dos
+  /// posiciones—, lo resuelve contra él. **No es leer la forma guardada**, que
+  /// es [form], **ni una función sobre datos de fuera**, que no lee los campos
+  /// del dato. **Solo lee, y no cambia con el producto**: si el
+  /// producto cambiara de opinión sobre cómo se comporta, la respuesta sería
+  /// la misma. La interfaz la puede llamar. Si cambiaría, es una policy (R41).
+  query,
 
   /// **Un auxiliar privado** de una factory, un getter o `copyWith`, **sobre
   /// sus propios campos**.

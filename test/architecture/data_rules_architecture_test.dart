@@ -49,6 +49,38 @@ void main() {
         if (!inventoryDataArchitecture.containsKey(key)) 'R22 · $key',
     });
   });
+
+  test('R22 · lo que se clasifica: la regla ve lo que tiene que ver', () {
+    final [type] = TypeDataArchitecture.allIn(
+      FileArchitecture(
+        path: '${data}notes/notes_data_rule.dart',
+        source:
+            'class NotesDataRule {\n'
+            '  const NotesDataRule._({required this.text});\n'
+            '  factory NotesDataRule.fromParts({required String text}) {\n'
+            '    return NotesDataRule._(text: text);\n'
+            '  }\n'
+            '  static int lengthOf(String text) => text.length;\n'
+            '  final String text;\n'
+            '  bool get isEmpty => text.isEmpty;\n'
+            '  NotesDataRule copyWith({String? text}) => this;\n'
+            '  int charAfter(int offset) => offset + 1;\n'
+            '  @override\n'
+            '  String toString() => text;\n'
+            '  @override\n'
+            '  bool operator ==(Object other) => false;\n'
+            '}',
+      ),
+    );
+
+    // Un método con parámetros puede decidir como un `static`; un getter,
+    // `copyWith` y lo que sobrescribe, no se clasifican.
+    expect(type.members.toSet(), {
+      'NotesDataRule.lengthOf',
+      'NotesDataRule.fromParts',
+      'NotesDataRule.charAfter',
+    });
+  });
 }
 
 /// Un tipo declarado en un archivo de `data/`, con su cuerpo.
@@ -85,9 +117,18 @@ class TypeDataArchitecture {
       ),
   ];
 
-  /// Sus `static` con cuerpo y sus factories que no redirigen, como
-  /// `Tipo.miembro`.
+  /// Sus `static` con cuerpo, sus factories que no redirigen y sus métodos con
+  /// parámetros salvo `copyWith`, como `Tipo.miembro`. **Un método con
+  /// parámetros puede decidir igual que un `static`**, así que también se
+  /// clasifica; `copyWith` no, porque R22 lo nombra.
   late final List<String> members = [
+    for (final match in RegExp(
+      r'^  (?=\w)(?!static\b|factory\b|const\b|final\b|late\b|external\b)'
+      r'[\w<>?, ]+?\s+(\w+)\s*(?:<[^>]*>)?\(\s*[^)\s]',
+      multiLine: true,
+    ).allMatches(body))
+      if (match.group(1) != 'copyWith' && match.group(1) != 'operator')
+        '$name.${match.group(1)}',
     for (final match in RegExp(
       r'^  static\s+(?!const\b|final\b)[\w<>?, ]*?\b(\w+)\s*[(=]',
       multiLine: true,
