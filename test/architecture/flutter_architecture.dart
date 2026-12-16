@@ -611,6 +611,66 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
+  /// **Lo que se declara suelto en una vista y es público es una pieza o una
+  /// entrada** (caso F17): una función que devuelve un widget, la que lleva su
+  /// nivel en el nombre aunque devuelva otra cosa, o **la entrada de un
+  /// diálogo**: la función que lo abre construyendo una pieza de su archivo.
+  /// Una función de una vista que construye sus piezas para meterlas en la
+  /// lista de otro no es una entrada: ahí compone quien compone. **Lo demás
+  /// tiene su sitio fuera**: un cálculo, en un ayudante; lo que lee la lógica,
+  /// en ella; lo que pone piezas en la lista de otro, en quien compone; y lo
+  /// que solo usa su archivo —también lo que pinta en un `Canvas`—, privado. Se
+  /// mira lo que declara, no quién lo usa, como en [staticMember].
+  static Set<String> loose(List<FileArchitecture> files) {
+    final found = <String>{};
+
+    for (final file in _views(files)) {
+      if (_isBarrel(file)) {
+        continue;
+      }
+      final pieces = _widgetClasses(file);
+      final painted = publicNames(file);
+      for (final (name, start) in _looseNames(file)) {
+        if (painted.contains(name) || _leveled.hasMatch(name)) {
+          continue;
+        }
+        final member = _bodyAt(file.code, start, block: true);
+        final entry =
+            file.path.contains('/dialogs/') &&
+            pieces.any(
+              (piece) =>
+                  RegExp('\\b$piece(?:\\.\\w+)?\\s*[(<]').hasMatch(member),
+            );
+        if (!entry) {
+          found.add('Suelto · ${file.path} · $name');
+        }
+      }
+    }
+
+    return found;
+  }
+
+  /// **Lo público que [file] declara suelto**, fuera de un tipo: sus
+  /// funciones, sus getters y sus variables, con dónde empieza su nombre. Se
+  /// lee cada línea que empieza en la primera columna y no abre un tipo, una
+  /// directiva ni un comentario: el nombre es el último antes del primer `(`,
+  /// `=` o `;`, sin sus genéricos. Así un tipo de vuelta que ocupa varias
+  /// líneas, como un registro, deja el nombre al principio de la suya.
+  static List<(String, int)> _looseNames(FileArchitecture file) => [
+    for (final line in RegExp(
+      r'^(?![\s/@})\]]|(?:import|export|part|library|class|mixin|extension|'
+      r'enum|typedef|abstract|sealed|base|interface)\b|final\s+class\b).+$',
+      multiLine: true,
+    ).allMatches(file.code))
+      if (RegExp(
+            r'([A-Za-z_$][\w$]*)\s*(?:<[^()=;]*>)?\s*$',
+          ).firstMatch(line.group(0)!.split(RegExp(r'[(=;]')).first)
+          case final name?
+          when RegExp(r'^[a-z]').hasMatch(name.group(1)!) &&
+              line.group(0)!.contains(RegExp(r'[(=;]')))
+        (name.group(1)!, line.start + name.start),
+  ];
+
   /// **El archivo de una vista o de un diálogo**, por su nivel:
   /// `task_list_view_project_detail.dart`, `text_dialog_shared.dart`. Uno de
   /// una sub-vista o de una parte, no.
@@ -646,15 +706,20 @@ abstract final class FlutterArchitecture {
   }
 
   /// Los nombres públicos de [file] que pinta o que son una pieza: los de
-  /// [publicNames], sin sus extensiones, que no se usan por su nombre.
-  static Set<String> _shown(FileArchitecture file) =>
-      publicNames(file).difference({
-        for (final match in RegExp(
-          r'^extension\s+(\w+)\s+on\b',
-          multiLine: true,
-        ).allMatches(file.code))
-          match.group(1)!,
-      });
+  /// [publicNames], sin sus extensiones, que no se usan por su nombre, **y las
+  /// funciones sueltas que llevan su nivel**, aunque devuelvan otra cosa, como
+  /// un registro con los widgets de una capa (caso F17).
+  static Set<String> _shown(FileArchitecture file) => {
+    ...publicNames(file).difference({
+      for (final match in RegExp(
+        r'^extension\s+(\w+)\s+on\b',
+        multiLine: true,
+      ).allMatches(file.code))
+        match.group(1)!,
+    }),
+    for (final (name, _) in _looseNames(file))
+      if (_leveled.hasMatch(name)) name,
+  };
 
   /// **La cadena de dueños de un archivo**, del más cercano a la sub-capa:
   /// `[task_list, project_detail]` para una vista de `project_detail`,

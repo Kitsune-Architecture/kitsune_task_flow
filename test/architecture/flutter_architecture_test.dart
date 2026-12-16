@@ -82,6 +82,13 @@ void main() {
   );
 
   test(
+    'Suelto · lo público suelto de una vista es una pieza o una entrada',
+    () {
+      expectNoFaultsArchitecture('Suelto', FlutterArchitecture.loose(files));
+    },
+  );
+
+  test(
     'Vista · una vista a la que solo construye otra es su ámbito, o la pone la página',
     () {
       expectNoFaultsArchitecture(
@@ -772,6 +779,73 @@ l ${five}
       'Estático · $text · MarksSubViewTextFormatEditor.inner',
       'Estático · $text · MarksSubViewTextFormatEditor.later',
     });
+
+    // Lo suelto de una vista: la tabla calcula dónde cae el cursor, mete sus
+    // piezas en la lista de otro, pinta en un `Canvas` y guarda una constante;
+    // nada de eso es una pieza. La capa lleva su nivel aunque devuelva un
+    // registro, y la vista la pone; el diálogo abre su pieza; lo que pinta y
+    // lo privado no cuentan.
+    const manuscript = 'lib/interface/pages/editor/views/manuscript';
+    const table = '$manuscript/table/table_sub_view_manuscript_editor.dart';
+    const layer = '$manuscript/layer/layer_sub_view_manuscript_editor.dart';
+    const ask = 'lib/interface/shared/dialogs/ask/ask_dialog_shared.dart';
+    final loose = [
+      file(
+        '$manuscript/manuscript_view_editor.dart',
+        'class ManuscriptViewEditor extends StatelessWidget {}\n'
+            'Widget _a() => layerSubViewManuscriptEditor(1).front;',
+      ),
+      file(
+        table,
+        'class TableSubViewManuscriptEditor extends StatelessWidget {}\n'
+        'Widget rowTableManuscriptEditor() => const SizedBox();\n'
+        'PositionCaret? spotTableManuscriptEditor(Offset at) => null;\n'
+        'void freeTableManuscriptEditor(\n'
+        '  List<Widget> into, {\n'
+        '  required double width,\n'
+        '}) {\n'
+        '  into.add(TableSubViewManuscriptEditor());\n'
+        '}\n'
+        'void paintTableManuscriptEditor(Canvas canvas) {}\n'
+        'const double gapTableManuscriptEditor = 4;\n'
+        'double _width(double cm) => cm * 2;\n'
+        'List<Rect> _letters() => [];',
+      ),
+      file(
+        layer,
+        'class LayerSubViewManuscriptEditor extends StatelessWidget {}\n'
+        '({List<Widget> behind, List<Widget> front})\n'
+        'layerSubViewManuscriptEditor(double scale) => (behind: [], front: []);',
+      ),
+      file(
+        ask,
+        'Future<bool?> askDialogShared(BuildContext context) =>\n'
+        '    showDialog<bool>(\n'
+        '      context: context,\n'
+        '      builder: (context) => const _FormSubViewAsk(),\n'
+        '    );\n'
+        'class _FormSubViewAsk extends StatelessWidget {}',
+      ),
+    ];
+    expect(FlutterArchitecture.loose(loose), {
+      'Suelto · $table · spotTableManuscriptEditor',
+      'Suelto · $table · freeTableManuscriptEditor',
+      'Suelto · $table · paintTableManuscriptEditor',
+      'Suelto · $table · gapTableManuscriptEditor',
+    });
+    // La capa cuenta en *Nada va de lado* por su nivel: la tabla no la pone.
+    expect(
+      FlutterArchitecture.sideways([
+        ...loose,
+        file(
+          '$manuscript/table/container/cell_part_view_table_manuscript_editor.dart',
+          'Widget _b() => layerSubViewManuscriptEditor(1).front;',
+        ),
+      ]),
+      {
+        'Lado · $manuscript/table/container/cell_part_view_table_manuscript_editor.dart · layerSubViewManuscriptEditor',
+      },
+    );
 
     // Una vista a la que solo construye otra vista: la cabecera solo la pone el
     // explorador. El navegador lo pone la página, y el explorador solo usa un
