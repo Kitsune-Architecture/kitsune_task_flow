@@ -17,7 +17,8 @@ enum LayerPackageArchitecture {
   interface,
 
   /// **Puro**: no toca datos ni plataforma (colecciones, texto). Cualquier
-  /// capa, `rules/` incluido.
+  /// capa, `rules/` incluido. Lo que da un resultado distinto según el
+  /// sistema en que se corre no es puro: las rutas de `path` son de `core`.
   pure,
 }
 
@@ -37,7 +38,11 @@ const Map<String, (LayerPackageArchitecture, String)> packagesArchitecture = {
     LayerPackageArchitecture.core,
     'Dónde vive el archivo de la base de datos',
   ),
-  'path': (LayerPackageArchitecture.pure, 'Unir rutas: solo texto'),
+  'path': (
+    LayerPackageArchitecture.core,
+    'Unir las rutas del disco: cómo se escriben depende del sistema en que '
+        'se corre (Uri.base), y eso es plataforma',
+  ),
   'flutter': (
     LayerPackageArchitecture.interface,
     'El framework de la interfaz',
