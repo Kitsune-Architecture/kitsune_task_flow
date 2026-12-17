@@ -6,5 +6,5 @@ import 'package:kitsune_task_flow/interface/interface.dart';
 ///
 /// Fuera de las tres capas. Su única responsabilidad es arrancar la app:
 /// envolver el árbol en un `ProviderScope` (necesario para Riverpod) y montar
-/// el widget raíz `App` expuesto por `interface/`.
-void main() => runApp(const ProviderScope(child: App()));
+/// el widget raíz `AppInterface` expuesto por `interface/`.
+void main() => runApp(const ProviderScope(child: AppInterface()));

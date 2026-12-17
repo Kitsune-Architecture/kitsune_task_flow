@@ -18,11 +18,13 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # of the product and file versions while build-number is used as the build suffix.
 version: 2.1.0+1
 
-# Las versiones de Kitsune que sigue este ejemplo: la de la Base y la de su
-# implementación, Kitsune para Flutter. Las comprueba
+# Las versiones de Kitsune que sigue este ejemplo: la de la Base, la de su
+# implementación, Kitsune para pantallas, y la de Flutter en Kitsune, que es la
+# de su tutorial y su agente. Las comprueba
 # test/configs/constants/app/app_constant_config_test.dart contra los README.
 kitsune:
   spec: "2.1"
+  screens: "1.0"
   flutter: "1.0"
 
 environment:

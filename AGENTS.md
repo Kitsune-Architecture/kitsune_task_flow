@@ -1,9 +1,9 @@
 # AGENTS.md
 
 Kitsune Task Flow is **the reference Flutter app of Kitsune Architecture**. It
-follows **Kitsune Architecture 2.1** and **Kitsune for Flutter**; the version is
-declared in `pubspec.yaml` (`kitsune: spec: "2.1"`), and a test checks that
-both READMEs say the same.
+follows **Kitsune Architecture 2.1** and **Kitsune for screens 1.0**; the
+versions are declared in `pubspec.yaml` (`kitsune: spec: "2.1"`,
+`screens: "1.0"`), and a test checks that both READMEs say the same.
 
 The product (projects and their tasks) is not the point: **the structure is**.
 Every folder, barrel and name follows the specification, and a change that
@@ -15,10 +15,12 @@ works but bends a rule is a wrong change here.
   <https://kitsune-architecture.github.io/kitsune-architecture/en/spec/>. The
   rules in a single file: `kitsune-rules.md` next to it. Cite them by id (R41,
   §5.9).
-- **Before writing a screen, Kitsune for Flutter**:
-  <https://kitsune-architecture.github.io/kitsune-architecture/en/implementations/flutter/kitsune-flutter/>.
-- **The Flutter guide builds this app step by step** and takes its code from
-  it: <https://kitsune-architecture.github.io/kitsune-architecture/en/implementations/flutter/guide/>.
+- **Before writing a screen, Kitsune for screens**:
+  <https://kitsune-architecture.github.io/kitsune-architecture/en/implementations/screens/kitsune-screens/>.
+- **The Flutter tutorial builds this app step by step** and takes its code
+  from it: <https://kitsune-architecture.github.io/kitsune-architecture/en/tutorials/flutter/kitsune-task-flow/>.
+  Its last chapter, *Flutter and Dart*, gathers what Flutter, Dart and this
+  app's packages add to Kitsune for screens.
 
 ## The norms
 
@@ -38,8 +40,8 @@ works but bends a rule is a wrong change here.
 
 ## The architecture tests
 
-`test/architecture/` checks the rules of the Base and of Kitsune for Flutter on
-every run.
+`test/architecture/` checks the rules of the Base and of Kitsune for screens,
+with what Flutter adds, on every run.
 
 - **Run `flutter test` before calling a piece of work finished.** A piece of
   work with an architecture test in red is not finished.
@@ -57,12 +59,12 @@ every run.
   (core, interface or pure) and its reason. A new dependency the code imports
   is declared there; one nobody imports any more is deleted.
 
-## The guide takes code from here
+## The tutorial takes code from here
 
 - Code between `// #region <name>` and `// #endregion <name>` is **included in
-  the Kitsune for Flutter guide**, from the tag `v2.1.0`. Do not rename, move or
-  delete a region without changing the guide in `kitsune-architecture` too.
-- The screenshots of the guide come from `flutter test screenshots`, written to
+  the Flutter tutorial**, from the tag `v2.1.0`. Do not rename, move or
+  delete a region without changing the tutorial in `kitsune-architecture` too.
+- The screenshots of the tutorial come from `flutter test screenshots`, written to
   `screenshots/images/` with a `manifest.json`. Regenerate them when a screen
   that appears in them changes.
 
@@ -77,5 +79,5 @@ dart run build_runner build --delete-conflicting-outputs   # generated code is c
 dart format lib test screenshots
 flutter analyze
 flutter test                 # unit, widget and architecture tests
-flutter test screenshots     # the screenshots of the guide
+flutter test screenshots     # the screenshots of the tutorial
 ```

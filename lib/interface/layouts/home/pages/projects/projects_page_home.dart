@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:kitsune_task_flow/interface/layouts/home/pages/projects/logic/logic_projects.dart';
-import 'package:kitsune_task_flow/interface/layouts/home/pages/projects/views/views_projects.dart';
+import 'package:kitsune_task_flow/interface/layouts/home/pages/projects/logic/logic_projects_home.dart';
+import 'package:kitsune_task_flow/interface/layouts/home/pages/projects/views/views_projects_home.dart';
 import 'package:kitsune_task_flow/interface/shared/shared_interface.dart';
 
 /// Página de proyectos del layout `home`: la lista y el botón de crear.

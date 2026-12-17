@@ -11,7 +11,7 @@
 <p align="center">
   The reference Flutter app of
   <a href="https://github.com/Kitsune-Architecture/kitsune-architecture"><b>Kitsune Architecture</b></a>.
-  It implements <b>Kitsune Architecture 2.1</b> and <b>Kitsune for Flutter 1.0</b>.
+  It implements <b>Kitsune Architecture 2.1</b> and <b>Kitsune for screens 1.0</b>.
 </p>
 
 ---
@@ -23,7 +23,7 @@ local database. The product is not the point: it exists to show **Kitsune
 Architecture in a real Flutter project**. Every folder, barrel and name follows
 the specification, and the comments explain why each file lives where it lives.
 
-The Flutter guide of Kitsune takes its code and its screenshots from this
+The Flutter tutorial of Kitsune takes its code and its screenshots from this
 repository, at the tag of its version (`v2.1.0`).
 
 <p align="center">
@@ -43,11 +43,11 @@ repository, at the tag of its version (`v2.1.0`).
   the log (`LogConsoleInfra`), not into the failure.
 - **An atomic case between domains**: deleting a project deletes its tasks in
   the same transaction, declared in the list of pairs.
-- **Kitsune for Flutter**: layouts and pages, views with their sub-views and
+- **Kitsune for screens**: layouts and pages, views with their sub-views and
   parts, the owner in the name (`ProjectsPageHome`,
   `TaskListViewProjectDetail`), independent components, navigation by name.
 - **Architecture tests** (`test/architecture/`): the rules of the Base and of
-  Kitsune for Flutter, checked on every run, with a list of exceptions that can
+  Kitsune for screens, checked on every run, with a list of exceptions that can
   only shrink (empty).
 
 ```
@@ -81,7 +81,7 @@ flutter run
 ```bash
 flutter analyze
 flutter test                 # unit, widget and architecture tests
-flutter test screenshots     # regenerates the screenshots of the guide
+flutter test screenshots     # regenerates the screenshots of the tutorial
 ```
 
 The screenshots are written to `screenshots/images/`, with a `manifest.json`

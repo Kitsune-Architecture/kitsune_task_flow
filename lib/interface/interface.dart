@@ -5,6 +5,6 @@
 /// por dobles; y `layouts/`, para las capturas, que pintan una página sola.
 library;
 
-export 'app/app.dart';
-export 'layouts/layouts.dart';
+export 'app/app_interface.dart';
+export 'layouts/layouts_interface.dart';
 export 'shared/shared_interface.dart';

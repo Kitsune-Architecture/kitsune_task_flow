@@ -313,7 +313,7 @@ void main() {
   });
 }
 
-/// **Solo una lógica lee un injection** (caso F11 de Kitsune para Flutter):
+/// **Solo una lógica lee un injection** (caso F11 de Kitsune para pantallas):
 /// un elemento de `logic/`, viva lo que viva —global, de una pantalla o local a
 /// un widget, con `autoDispose` o `family`—. Una vista, una página, un layout,
 /// un componente o un ayudante no lo leen, **tampoco el estado de un widget ni

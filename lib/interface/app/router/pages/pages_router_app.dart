@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kitsune_task_flow/interface/pages/pages.dart';
+import 'package:kitsune_task_flow/interface/pages/pages_interface.dart';
 
 part 'pages_router_app.g.dart';
 

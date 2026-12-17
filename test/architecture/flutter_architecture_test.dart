@@ -4,13 +4,17 @@ import 'exceptions_architecture.dart';
 import 'flutter_architecture.dart';
 import 'scan_architecture.dart';
 
-/// **Las reglas que Kitsune para Flutter añade** a las de cualquier proyecto
+/// **Las reglas que Kitsune para pantallas y Flutter añaden** a las de cualquier proyecto
 /// Dart. Las seis últimas nacen sin lista de excepciones.
 void main() {
   final files = ScanArchitecture.files();
 
   test('Dueño · el dueño va en el nombre, al final', () {
     expectRuleArchitecture('Dueño', FlutterArchitecture.owner(files));
+  });
+
+  test('Barril · un barril lleva la cadena entera', () {
+    expectNoFaultsArchitecture('Barril', FlutterArchitecture.barrel(files));
   });
 
   test('Familia · una clase de una familia de Flutter acaba como ella', () {
@@ -106,6 +110,33 @@ void main() {
     FileArchitecture file(String path, String source) =>
         FileArchitecture(path: path, source: source);
 
+    // Un barril que se para en el primer dueño, y una sub-capa sin el suyo.
+    expect(
+      FlutterArchitecture.barrel([
+        file(
+          'lib/interface/layouts/home/pages/projects/views/views_projects.dart',
+          "export 'project_list/project_list_view_projects_home.dart';",
+        ),
+        file(
+          'lib/interface/layouts/home/pages/pages_home.dart',
+          "export 'projects/projects_page_home.dart';",
+        ),
+        file(
+          'lib/interface/layouts/layouts.dart',
+          "export 'home/home_layout.dart';",
+        ),
+        file(
+          'lib/interface/shared/components/components_shared.dart',
+          "export 'message/message_component_shared.dart';",
+        ),
+      ]),
+      {
+        'Barril · lib/interface/layouts/home/pages/projects/views/views_projects.dart · views_projects_home',
+        'Barril · lib/interface/layouts/layouts.dart · layouts_interface',
+        'Barril · lib/interface/layouts/ · layouts_interface',
+        'Barril · lib/interface/shared/ · shared_interface',
+      },
+    );
     // Un nombre sin su dueño.
     expect(
       FlutterArchitecture.owner([
@@ -144,13 +175,13 @@ void main() {
     expect(
       FlutterArchitecture.foreign([
         file(
-          'lib/interface/pages/pages.dart',
+          'lib/interface/pages/pages_interface.dart',
           "export 'project_detail/project_detail_page.dart';\n"
               "export 'project_detail/views/views_project_detail.dart';",
         ),
       ]),
       {
-        'Ajena · lib/interface/pages/pages.dart · lib/interface/pages/project_detail/views/views_project_detail.dart',
+        'Ajena · lib/interface/pages/pages_interface.dart · lib/interface/pages/project_detail/views/views_project_detail.dart',
       },
     );
     // Una página que exporta sus vistas, y un layout que exporta las suyas: de

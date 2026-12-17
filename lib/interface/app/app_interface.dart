@@ -7,9 +7,9 @@ export 'router/router_app.dart';
 /// Widget raíz de la aplicación (barrel compuesto `app/`).
 ///
 /// Usa `MaterialApp.router` y delega la navegación en `app/router/`.
-class App extends StatelessWidget {
+class AppInterface extends StatelessWidget {
   /// Crea el widget raíz.
-  const App({super.key});
+  const AppInterface({super.key});
 
   @override
   Widget build(BuildContext context) {

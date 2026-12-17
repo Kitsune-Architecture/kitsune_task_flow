@@ -1,4 +1,4 @@
-// Las capturas de la guía de Kitsune para Flutter.
+// Las capturas del tutorial de Flutter de Kitsune.
 //
 // Se generan con un comando, para que no se queden viejas:
 //
@@ -144,7 +144,7 @@ Future<void> _open(
             TasksConsumerRule(service: TasksServiceDouble(_tasks)),
           ),
         ],
-        child: const App(),
+        child: const AppInterface(),
       ),
     ),
   );

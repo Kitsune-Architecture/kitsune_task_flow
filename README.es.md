@@ -11,7 +11,7 @@
 <p align="center">
   La app de referencia en Flutter de
   <a href="https://github.com/Kitsune-Architecture/kitsune-architecture"><b>Kitsune Architecture</b></a>.
-  Implementa <b>Kitsune Architecture 2.1</b> y <b>Kitsune para Flutter 1.0</b>.
+  Implementa <b>Kitsune Architecture 2.1</b> y <b>Kitsune para pantallas 1.0</b>.
 </p>
 
 ---
@@ -24,7 +24,7 @@ en una base de datos local. El producto no es lo importante: existe para enseña
 y cada nombre siguen la especificación, y los comentarios explican por qué cada
 archivo vive donde vive.
 
-La guía de Flutter de Kitsune toma su código y sus capturas de este
+El tutorial de Flutter de Kitsune toma su código y sus capturas de este
 repositorio, en la etiqueta de su versión (`v2.1.0`).
 
 <p align="center">
@@ -44,12 +44,12 @@ repositorio, en la etiqueta de su versión (`v2.1.0`).
   registro (`LogConsoleInfra`), no al fallo.
 - **Un caso atómico entre dominios**: eliminar un proyecto elimina sus tareas en
   la misma transacción, declarado en la lista de pares.
-- **Kitsune para Flutter**: layouts y páginas, vistas con sus sub-vistas y sus
+- **Kitsune para pantallas**: layouts y páginas, vistas con sus sub-vistas y sus
   partes, el dueño en el nombre (`ProjectsPageHome`,
   `TaskListViewProjectDetail`), componentes independientes, navegación por
   nombre.
 - **Pruebas de arquitectura** (`test/architecture/`): las reglas de la Base y de
-  Kitsune para Flutter, comprobadas en cada pasada, con una lista de
+  Kitsune para pantallas, comprobadas en cada pasada, con una lista de
   excepciones que solo puede vaciarse (vacía).
 
 ```
@@ -83,7 +83,7 @@ flutter run
 ```bash
 flutter analyze
 flutter test                 # pruebas unitarias, de widgets y de arquitectura
-flutter test screenshots     # rehace las capturas de la guía
+flutter test screenshots     # rehace las capturas del tutorial
 ```
 
 Las capturas se guardan en `screenshots/images/`, con un `manifest.json` que

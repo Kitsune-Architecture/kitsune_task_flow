@@ -18,7 +18,7 @@ Widget _app(ProjectsServiceDouble projects) => ProviderScope(
       TasksConsumerRule(service: TasksServiceDouble()),
     ),
   ],
-  child: const App(),
+  child: const AppInterface(),
 );
 // #endregion app
 

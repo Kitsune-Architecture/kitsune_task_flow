@@ -268,7 +268,7 @@ String _pascal(String snake) => snake
     .join();
 
 /// **Un elemento de `core/` solo se declara en `core/`** (§6.3 de la Base; caso
-/// F18 de Kitsune para Flutter): un tipo con su sufijo **es** ese elemento, así
+/// F18 de Kitsune para pantallas): un tipo con su sufijo **es** ese elemento, así
 /// que fuera de `core/` y de `configs/` ningún tipo lo lleva. La interfaz no
 /// inventa un dato que el núcleo no tiene: si existe `UsersDataRule`, no se
 /// declara un `AdminDataRule`.
