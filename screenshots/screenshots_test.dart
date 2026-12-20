@@ -39,8 +39,13 @@ void main() {
     String field(String pattern) =>
         RegExp(pattern, multiLine: true).firstMatch(pubspec)!.group(1)!;
 
+    // La versión de la Base que sigue el ejemplo está en su kitsune.json.
+    final kitsune =
+        jsonDecode(File('kitsune.json').readAsStringSync())
+            as Map<String, Object?>;
+
     File('$_out/manifest.json').writeAsStringSync(
-      '${const JsonEncoder.withIndent('  ').convert({'example': field(r'^version:\s*([\d.]+)'), 'spec': field(r'^\s+spec:\s*"?([\d.]+)"?'), 'images': _taken})}\n',
+      '${const JsonEncoder.withIndent('  ').convert({'example': field(r'^version:\s*([\d.]+)'), 'spec': kitsune['base']! as String, 'images': _taken})}\n',
     );
   });
 

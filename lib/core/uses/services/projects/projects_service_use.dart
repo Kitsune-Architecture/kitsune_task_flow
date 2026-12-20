@@ -69,7 +69,7 @@ class ProjectsServiceUse implements ProjectsServiceRule {
   /// Es el caso atómico entre dominios (§5.9): si se borrara el proyecto y no
   /// sus tareas, quedarían tareas de nadie. Lo resuelve este service, que posee
   /// la operación, con la transacción de `infra/`, y está declarado en la lista
-  /// de pares de las pruebas de arquitectura.
+  /// `atomic` de `kitsune.json`.
   @override
   Future<ResponseRule<Unit>> delete(int id) => _boundary(() async {
     final affected = await _database.deleteProjectCascade(id);
