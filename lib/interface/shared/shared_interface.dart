@@ -1,4 +1,4 @@
-/// Barrel de la Sub-capa `shared/`: lo global de toda la interfaz.
+/// Barrel de `shared/`: lo global de toda la interfaz.
 library;
 
 export 'components/components_shared.dart';

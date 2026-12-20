@@ -1,4 +1,4 @@
-/// Barrel de la Sub-capa `layouts/`.
+/// Barrel de `layouts/`.
 library;
 
 export 'home/home_layout.dart';

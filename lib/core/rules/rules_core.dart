@@ -1,4 +1,4 @@
-/// Barrel de la Sub-capa `rules/`.
+/// Barrel de `rules/`.
 library;
 
 export 'responses/responses_rules.dart';

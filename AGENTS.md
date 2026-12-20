@@ -1,9 +1,12 @@
 # AGENTS.md
 
 Kitsune Task Flow is **the reference Flutter app of Kitsune Architecture**. It
-follows **Kitsune Architecture 2.1** and **Kitsune for screens 1.0**; the
-versions are declared in `pubspec.yaml` (`kitsune: spec: "2.1"`,
-`screens: "1.0"`), and a test checks that both READMEs say the same.
+follows **Kitsune Architecture 3.0** and **Kitsune for screens 1.0**; the
+versions are declared in `kitsune.json` (`"base": "3.0"`, and Kitsune for
+screens 1.0 in the note of `interface`), and a test checks that both READMEs
+say the same. `kitsune.json` is also **the map of interface/**: what each
+container is, what it holds and what it does. Read it before adding a folder
+there.
 
 The product (projects and their tasks) is not the point: **the structure is**.
 Every folder, barrel and name follows the specification, and a change that
@@ -40,29 +43,34 @@ works but bends a rule is a wrong change here.
 
 ## The architecture tests
 
-`test/architecture/` checks the rules of the Base and of Kitsune for screens,
-with what Flutter adds, on every run.
+`test/architecture/` checks, on every run, the Base with its tool,
+`kitsune_check_dart` (`kitsune_architecture_test.dart`), and the tests Kitsune
+for screens recommends, with what Flutter adds. To see every fault of the Base
+at once: `dart run kitsune_check_dart`.
 
 - **Run `flutter test` before calling a piece of work finished.** A piece of
   work with an architecture test in red is not finished.
-- **The exceptions** are in `test/architecture/exceptions_architecture.dart`,
-  and the list is **empty**. It only shrinks: never add an entry to make the
-  tests pass. This app is the reference, so it complies.
-- **The atomic cases, coordinators, proofs and shared kernel** are in
-  `test/architecture/pairs_architecture.dart`, each entry with its reason.
-  Adding one is a design decision: propose it and ask.
-- **The inventory of data rules** (R22) is in
-  `test/architecture/inventory_architecture.dart`: a new factory or helper in a
-  data rule is classified there.
-- **The outside packages** (§4.5) are in
-  `test/architecture/packages_architecture.dart`, each one with its layer
-  (core, interface or pure) and its reason. A new dependency the code imports
-  is declared there; one nobody imports any more is deleted.
+- **The lists of the Base are in `kitsune.json`**, next to the map, each entry
+  with its reason (§8.4, §8.5):
+  - **`exceptions`** is **empty**. It only shrinks: never add an entry to make
+    the tests pass. This app is the reference, so it complies.
+  - **`atomic`, `coordinators`, `proofs` and `kernel`**: adding one is a design
+    decision. Propose it and ask.
+  - **`inventory`** (R22): a new factory or helper in a data rule is
+    classified there.
+  - **`packages`** (§4.5): each outside package with its layer (core,
+    interface, both or pure) and its reason. A new dependency the code imports
+    is declared there; one nobody imports any more is deleted.
+- **The exceptions of the screens tests** are in
+  `test/architecture/exceptions_architecture.dart`, and that list is empty
+  too.
+- **Which files of interface/ show a file of the disk** (Flutter) is in
+  `test/architecture/file_readers_architecture.dart`.
 
 ## The tutorial takes code from here
 
 - Code between `// #region <name>` and `// #endregion <name>` is **included in
-  the Flutter tutorial**, from the tag `v2.1.0`. Do not rename, move or
+  the Flutter tutorial**, from the tag `v3.0.0`. Do not rename, move or
   delete a region without changing the tutorial in `kitsune-architecture` too.
 - The screenshots of the tutorial come from `flutter test screenshots`, written to
   `screenshots/images/` with a `manifest.json`. Regenerate them when a screen

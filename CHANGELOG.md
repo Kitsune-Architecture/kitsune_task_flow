@@ -7,6 +7,26 @@ y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+El ejemplo pasa a **Kitsune Architecture 3.0** (versión 3.0.0). Sigue con **Kitsune para
+pantallas 1.0** hasta que salga la versión para la 3.0.
+
+### Added
+
+- **`kitsune.json`** en la raíz: el contenedor de lo global (`shared`) y los contenedores de
+  `interface/` que agrupan un tipo de elementos (§8.5).
+
+### Changed
+
+- **Los barriles de `infra/` escriben sus contenedores tal cual** (R11):
+  `database_infras` → `database_infra`, `tables_database_infras` → `tables_database_infra`,
+  `console_infras` → `console_infra`. La prueba de nombres ya no acepta `infras`.
+- **Los comentarios ya no hablan de sub-capas**: en la 3.0 solo hay dos tipos de contenedor.
+
+### Removed
+
+- **La prueba de la parte de un service** (§5.2 de la 2.1): en la 3.0 un service que crece se
+  divide en otros services, cada uno con su contrato.
+
 ## [2.1.0] - 2026-12-08
 
 El ejemplo pasa a **Kitsune Architecture 2.1** y a **Kitsune para pantallas 1.0**. La

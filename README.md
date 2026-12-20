@@ -11,7 +11,7 @@
 <p align="center">
   The reference Flutter app of
   <a href="https://github.com/Kitsune-Architecture/kitsune-architecture"><b>Kitsune Architecture</b></a>.
-  It implements <b>Kitsune Architecture 2.1</b> and <b>Kitsune for screens 1.0</b>.
+  It implements <b>Kitsune Architecture 3.0</b> and <b>Kitsune for screens 1.0</b>.
 </p>
 
 ---
@@ -24,13 +24,13 @@ Architecture in a real Flutter project**. Every folder, barrel and name follows
 the specification, and the comments explain why each file lives where it lives.
 
 The Flutter tutorial of Kitsune takes its code and its screenshots from this
-repository, at the tag of its version (`v2.1.0`).
+repository, at the tag of its version (`v3.0.0`).
 
 <p align="center">
   <img src="screenshots/images/projects_wide.png" alt="The list of projects" width="640">
 </p>
 
-## What it shows of Kitsune 2.1
+## What it shows of Kitsune 3.0
 
 - **Policy rules** (`core/rules/policies/`): the pure business rules of each
   domain. Only the service use calls them.
@@ -42,17 +42,18 @@ repository, at the tag of its version (`v2.1.0`).
 - **The error boundary** of each service, in one place: what it catches goes to
   the log (`LogConsoleInfra`), not into the failure.
 - **An atomic case between domains**: deleting a project deletes its tasks in
-  the same transaction, declared in the list of pairs.
+  the same transaction, declared in `kitsune.json` (`atomic`).
 - **Kitsune for screens**: layouts and pages, views with their sub-views and
   parts, the owner in the name (`ProjectsPageHome`,
   `TaskListViewProjectDetail`), independent components, navigation by name.
-- **Architecture tests** (`test/architecture/`): the rules of the Base and of
-  Kitsune for screens, checked on every run, with a list of exceptions that can
-  only shrink (empty).
+- **Architecture tests** (`test/architecture/`), on every run: the Base,
+  checked by its tool, `kitsune_check_dart`, with the lists of `kitsune.json`
+  (its exceptions can only shrink, and are empty); and the tests Kitsune for
+  screens recommends, with what Flutter adds.
 
 ```
 lib/
-├── main.dart                Entry point (outside the three layers)
+├── main.dart                Startup file (outside the three layers)
 ├── configs/                 Global configuration (name, version, assets)
 ├── core/
 │   ├── rules/               responses · data · policies · services · consumers

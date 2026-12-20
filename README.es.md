@@ -11,7 +11,7 @@
 <p align="center">
   La app de referencia en Flutter de
   <a href="https://github.com/Kitsune-Architecture/kitsune-architecture"><b>Kitsune Architecture</b></a>.
-  Implementa <b>Kitsune Architecture 2.1</b> y <b>Kitsune para pantallas 1.0</b>.
+  Implementa <b>Kitsune Architecture 3.0</b> y <b>Kitsune para pantallas 1.0</b>.
 </p>
 
 ---
@@ -25,13 +25,13 @@ y cada nombre siguen la especificación, y los comentarios explican por qué cad
 archivo vive donde vive.
 
 El tutorial de Flutter de Kitsune toma su código y sus capturas de este
-repositorio, en la etiqueta de su versión (`v2.1.0`).
+repositorio, en la etiqueta de su versión (`v3.0.0`).
 
 <p align="center">
   <img src="screenshots/images/projects_wide.png" alt="La lista de proyectos" width="640">
 </p>
 
-## Qué enseña de Kitsune 2.1
+## Qué enseña de Kitsune 3.0
 
 - **Policy rules** (`core/rules/policies/`): las reglas de negocio puras de cada
   dominio. Solo las llama el service use.
@@ -43,18 +43,19 @@ repositorio, en la etiqueta de su versión (`v2.1.0`).
 - **La frontera de error** de cada service, en un solo sitio: lo capturado va al
   registro (`LogConsoleInfra`), no al fallo.
 - **Un caso atómico entre dominios**: eliminar un proyecto elimina sus tareas en
-  la misma transacción, declarado en la lista de pares.
+  la misma transacción, declarado en `kitsune.json` (`atomic`).
 - **Kitsune para pantallas**: layouts y páginas, vistas con sus sub-vistas y sus
   partes, el dueño en el nombre (`ProjectsPageHome`,
   `TaskListViewProjectDetail`), componentes independientes, navegación por
   nombre.
-- **Pruebas de arquitectura** (`test/architecture/`): las reglas de la Base y de
-  Kitsune para pantallas, comprobadas en cada pasada, con una lista de
-  excepciones que solo puede vaciarse (vacía).
+- **Pruebas de arquitectura** (`test/architecture/`), en cada pasada: la Base,
+  comprobada por su herramienta, `kitsune_check_dart`, con las listas de
+  `kitsune.json` (sus excepciones solo pueden vaciarse, y están vacías); y las
+  pruebas que recomienda Kitsune para pantallas, con lo que añade Flutter.
 
 ```
 lib/
-├── main.dart                Punto de entrada (fuera de las tres capas)
+├── main.dart                Archivo de arranque (fuera de las tres capas)
 ├── configs/                 Configuración global (nombre, versión, assets)
 ├── core/
 │   ├── rules/               responses · data · policies · services · consumers

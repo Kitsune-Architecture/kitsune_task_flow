@@ -7,7 +7,7 @@ import 'scan_architecture.dart';
 abstract final class FlutterArchitecture {
   /// **El dueño va en el nombre, al final**: el de cada archivo y cada nombre
   /// público de un layout, una página o `shared/` lleva la cadena de su ruta
-  /// hasta la sub-capa, con la carpeta de su componente si la tiene. El dueño
+  /// hasta el primer nivel, con la carpeta de su componente si la tiene. El dueño
   /// no se nombra a sí mismo, y en una clase de una familia de Flutter va
   /// antes de su sufijo (`SaveSummaryEditorIntent`).
   static Set<String> owner(List<FileArchitecture> files) {
@@ -54,65 +54,6 @@ abstract final class FlutterArchitecture {
     }
 
     return found;
-  }
-
-  /// **Un barril lleva la cadena entera** (R11, Kitsune para pantallas, *Los
-  /// nombres*): su carpeta y, detrás, las carpetas hasta su estructura y sus
-  /// dueños hasta la sub-capa, sin saltarse ninguno. `views_projects_home`, no
-  /// `views_projects`; el de una sub-capa, `layouts_interface`, como
-  /// `core/rules/` es `rules_core`. Se miran los barriles normales, los que
-  /// solo exportan; los compuestos llevan el nombre de su elemento, y eso lo
-  /// mira *Dueño*.
-  static Set<String> barrel(List<FileArchitecture> files) {
-    final found = <String>{};
-    final layers = <String>{};
-
-    for (final file in files) {
-      final sub = RegExp(r'^lib/interface/(\w+)/').firstMatch(file.path);
-      if (sub != null) {
-        layers.add(sub.group(1)!);
-      }
-      if (!_isBarrel(file)) {
-        continue;
-      }
-      final expected = barrelNameOf(file.path);
-      final base = file.path.split('/').last.replaceFirst('.dart', '');
-      if (expected != null && base != expected) {
-        found.add('Barril · ${file.path} · $expected');
-      }
-    }
-    // Cada sub-capa, con su barril.
-    final paths = {for (final file in files) file.path};
-    for (final layer in layers) {
-      final path = 'lib/interface/$layer/${layer}_interface.dart';
-      if (!paths.contains(path)) {
-        found.add('Barril · lib/interface/$layer/ · ${layer}_interface');
-      }
-    }
-
-    return found;
-  }
-
-  /// **El nombre que le toca al barril de [path]**: el de su carpeta, con la
-  /// cadena hasta su estructura y la de sus dueños; el de una sub-capa,
-  /// `<sub-capa>_interface`. `null` fuera de `interface/` y en su propio
-  /// barril, `interface`.
-  static String? barrelNameOf(String path) {
-    final layer = RegExp(r'^lib/interface/(\w+)/[^/]+$').firstMatch(path);
-    if (layer != null) {
-      return '${layer.group(1)}_interface';
-    }
-    final owners = ownersOf(path);
-    final root = _ownersRootOf(path);
-    if (owners == null || root == null) {
-      return null;
-    }
-    final folders = path.substring(root.length).split('/')..removeLast();
-    // Un `container/` no tiene barril (§3.2).
-    if (folders.isEmpty || folders.contains('container')) {
-      return null;
-    }
-    return [...folders.reversed, ...owners].join('_');
   }
 
   /// **Una clase de una familia que Flutter nombra siempre igual acaba como
@@ -782,7 +723,7 @@ abstract final class FlutterArchitecture {
       if (_leveled.hasMatch(name)) name,
   };
 
-  /// **La cadena de dueños de un archivo**, del más cercano a la sub-capa:
+  /// **La cadena de dueños de un archivo**, del más cercano al primer nivel:
   /// `[task_list, project_detail]` para una vista de `project_detail`,
   /// `[message, shared]` para lo de un componente compartido, `[dates, home]`
   /// para un ayudante de `helpers/dates/` del layout `home`, o `null` si el

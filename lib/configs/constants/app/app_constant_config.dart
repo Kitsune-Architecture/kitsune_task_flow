@@ -11,5 +11,5 @@ class AppConstantConfig {
   static const String applicationName = 'Kitsune Task Flow';
 
   /// Versión de la aplicación.
-  static const String applicationVersion = '2.1.0';
+  static const String applicationVersion = '3.0.0';
 }

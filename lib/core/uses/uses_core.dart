@@ -1,4 +1,4 @@
-/// Barrel de la Sub-capa `uses/`.
+/// Barrel de `uses/`.
 library;
 
 export 'services/services_uses.dart';

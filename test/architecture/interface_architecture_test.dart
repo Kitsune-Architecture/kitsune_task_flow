@@ -1,7 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kitsune_check_dart/kitsune_check_dart.dart';
 
 import 'exceptions_architecture.dart';
-import 'inventory_architecture.dart';
 import 'scan_architecture.dart';
 
 /// **La lógica de negocio en la interfaz** (§4.4), con la forma que tiene en
@@ -120,8 +122,8 @@ void main() {
 /// Dónde construyen o transforman [files] un data rule de [declared]. Por
 /// defecto, [declared] son los que el proyecto declara en `core/rules/data/`.
 /// Los miembros de [allowed] (`Tipo.miembro`) no cuentan: por defecto, los que
-/// el inventario clasifica como consulta (solo lee) o como petición al núcleo
-/// (caso F18).
+/// el inventario de `kitsune.json` (`inventory`, R22) clasifica como consulta
+/// (solo lee) o como petición al núcleo (caso F18).
 Set<String> businessIn(
   List<FileArchitecture> files, {
   Set<String>? declared,
@@ -129,9 +131,10 @@ Set<String> businessIn(
 }) {
   declared ??= declaredDataRulesIn(ScanArchitecture.files());
   allowed ??= {
-    for (final MapEntry(:key, :value) in inventoryDataArchitecture.entries)
-      if (value == KindInventoryArchitecture.query ||
-          value == KindInventoryArchitecture.request)
+    for (final MapEntry(:key, :value) in KitsuneDeclaration.parse(
+      File('kitsune.json').readAsStringSync(),
+    ).config.inventory.entries)
+      if (value == InventoryKind.query || value == InventoryKind.request)
         key.split(' · ').last,
   };
   if (declared.isEmpty) {

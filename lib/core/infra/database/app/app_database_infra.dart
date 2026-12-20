@@ -5,7 +5,7 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'package:kitsune_task_flow/core/infra/database/tables/tables_database_infras.dart';
+import 'package:kitsune_task_flow/core/infra/database/tables/tables_database_infra.dart';
 
 part 'app_database_infra.g.dart';
 

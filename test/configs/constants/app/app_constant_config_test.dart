@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +7,7 @@ import 'package:kitsune_task_flow/configs/configs.dart';
 /// **Una versión, dicha en varios sitios, tiene que decir lo mismo**: la del
 /// ejemplo en `pubspec.yaml` y en la constante que enseña la app, y la de
 /// Kitsune que sigue (la de la Base y la de Kitsune para pantallas) en
-/// `pubspec.yaml` y en los dos README.
+/// `kitsune.json` y en los dos README.
 void main() {
   final pubspec = File('pubspec.yaml').readAsStringSync();
 
@@ -20,9 +21,18 @@ void main() {
     );
   });
 
-  test('los README dicen las versiones de Kitsune de pubspec.yaml', () {
-    final spec = field(r'^\s+spec:\s*"?([\d.]+)"?');
-    final screens = field(r'^\s+screens:\s*"?([\d.]+)"?');
+  test('los README dicen las versiones de Kitsune de kitsune.json', () {
+    // La de la Base, en `base`; la de pantallas, que es una forma
+    // recomendada, en la nota de interface/.
+    final kitsune =
+        jsonDecode(File('kitsune.json').readAsStringSync())
+            as Map<String, Object?>;
+    final spec = kitsune['base']! as String;
+    final note =
+        (kitsune['interface']! as Map<String, Object?>)['note']! as String;
+    final screens = RegExp(
+      r'Kitsune for screens (\d+(?:\.\d+)*)',
+    ).firstMatch(note)!.group(1)!;
 
     for (final (readme, implementation) in [
       ('README.md', 'Kitsune for screens'),
