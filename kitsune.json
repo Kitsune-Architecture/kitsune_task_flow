@@ -8,7 +8,15 @@
       "constants": { "does": "Fixed values the whole application reads: its name and the paths of its assets." }
     }
   },
-  "core": { "note": "Business logic: the rules of the product, and how they are carried out with each technology. The Base fixes all of it: its containers, names and barrels are the same in every project, and the tool already knows them. There is nothing to map here." },
+  "core": {
+    "note": "Business logic: the rules of the product, and how they are carried out with each technology. The Base fixes all of it but the structures of infra/: its containers, names and barrels are the same in every project, and the tool already knows them. The project creates one structure of infra/ for each outside resource, and this map only says which resource each one is.",
+    "infra": {
+      "map": {
+        "console": { "does": "The console of the device, where the failures caught are logged." },
+        "database": { "does": "The local SQLite database where the projects and their tasks are kept." }
+      }
+    }
+  },
   "interface": {
     "note": "Entry and exit: what talks to whoever uses the system, here through screens. The project decides its form (R3), based on the recommended form Kitsune for screens 1.0. On top of it, this project adds what is its own.",
     "global": "shared",
