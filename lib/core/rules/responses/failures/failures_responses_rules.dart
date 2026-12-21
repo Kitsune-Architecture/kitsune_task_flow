@@ -25,9 +25,9 @@ part 'container/key_failures_response_rule.dart';
 /// **Un fallo no lleva frases para personas** (§5.3): `core/` decide **por qué**
 /// falló, y la interfaz decide **cómo decirlo**. La clave entra por un
 /// constructor con nombre (`.keyed`) porque Dart no deja mezclar parámetros
-/// opcionales posicionales con nombrados, y el mensaje de la v2 era posicional.
+/// opcionales posicionales con nombrados, y el mensaje de la 2.0 era posicional.
 sealed class FailuresResponseRule {
-  /// Un fallo que solo dice su tipo, o la forma de la v2 con su [message].
+  /// Un fallo que solo dice su tipo, o la forma de la 2.0 con su [message].
   const FailuresResponseRule([this.message = '']) : key = null;
 
   /// Un fallo con **el código de su dominio**, que dice por qué ocurrió.

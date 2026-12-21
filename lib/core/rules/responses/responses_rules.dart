@@ -12,7 +12,7 @@ export 'failures/failures_responses_rules.dart';
 // #region response
 /// Tipo algebraico de respuesta del sistema. Es el único tipo de retorno de
 /// todo `Service Use`: se resuelve siempre con `.resolve()`.
-abstract class ResponseRule<T> {
+sealed class ResponseRule<T> {
   /// Constructor base.
   const ResponseRule();
 
