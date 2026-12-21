@@ -75,9 +75,10 @@ class ProjectsLogicHome extends _$ProjectsLogicHome {
   Future<FailuresResponseRule?> create(String name) async =>
       _refreshing(await _consumer.create(name));
 
-  /// Elimina un proyecto y sus tareas. Devuelve el fallo, o `null`.
+  /// Elimina un proyecto y sus tareas, con su copia hecha. Devuelve el fallo, o
+  /// `null`.
   Future<FailuresResponseRule?> delete(int id) async =>
-      _refreshing(await _consumer.delete(id));
+      _refreshing(await ref.read(removalProjectsInjectionProvider).delete(id));
 
   /// Si salió bien, vuelve a cargar la lista.
   Future<FailuresResponseRule?> _refreshing<T>(ResponseRule<T> result) =>

@@ -72,6 +72,11 @@ class TasksLogicProjectDetail extends _$TasksLogicProjectDetail {
   Future<FailuresResponseRule?> toggle(TasksDataRule task) async =>
       _failureOf(await _consumer.setDone(task.id, done: !task.done));
 
+  /// Termina todas las pendientes. Devuelve la respuesta entera: se pueden
+  /// haber terminado sin que quede la copia, y el dato lo dice.
+  Future<ResponseRule<FinishedTasksDataRule>> finish() =>
+      ref.read(finishingTasksInjectionProvider).finish(projectId);
+
   /// Elimina una tarea. Devuelve el fallo, o `null`.
   Future<FailuresResponseRule?> delete(int id) async =>
       _failureOf(await _consumer.delete(id));

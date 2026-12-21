@@ -30,4 +30,7 @@ abstract final class ProjectsPolicyRule {
     }
     return null;
   }
+
+  /// Si la copia es la de este proyecto.
+  static bool isBackupOf(int id, {required int copied}) => copied == id;
 }

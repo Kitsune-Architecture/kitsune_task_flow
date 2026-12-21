@@ -43,6 +43,11 @@ repository, at the tag of its version (`v3.0.0`).
   the log (`LogConsoleInfra`), not into the failure.
 - **An atomic case between domains**: deleting a project deletes its tasks in
   the same transaction, declared in `kitsune.json` (`atomic`).
+- **Three coordinating consumers**, one for each thing that can happen when a step fails
+  (`coordinators`): without its backup a project is not deleted, and deleting it asks for the
+  backup as a proof; removing the backups left over does not stop it from opening; and if
+  the backup is not saved after finishing all its tasks, they stay finished and the screen says
+  so.
 - **Kitsune for screens**: layouts and pages, views with their sub-views and
   parts, the owner in the name (`ProjectsPageHome`,
   `TaskListViewProjectDetail`), independent components, navigation by name.
@@ -58,7 +63,7 @@ lib/
 ├── core/
 │   ├── rules/               responses · data · policies · services · consumers
 │   ├── uses/                services · origins · adapters
-│   └── infra/               database (Drift) · console (the log of failures)
+│   └── infra/               database (Drift) · files (backups) · console (the log)
 └── interface/
     ├── app/                 Root widget and router
     ├── layouts/home/        The shell with its pages: projects, about

@@ -614,16 +614,269 @@ class TasksCompanion extends UpdateCompanion<Task> {
   }
 }
 
+class $BackupsTable extends Backups with TableInfo<$BackupsTable, Backup> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BackupsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _projectIdMeta = const VerificationMeta(
+    'projectId',
+  );
+  @override
+  late final GeneratedColumn<int> projectId = GeneratedColumn<int>(
+    'project_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fileMeta = const VerificationMeta('file');
+  @override
+  late final GeneratedColumn<String> file = GeneratedColumn<String>(
+    'file',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, projectId, file];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'backups';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Backup> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(
+        _projectIdMeta,
+        projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('file')) {
+      context.handle(
+        _fileMeta,
+        file.isAcceptableOrUnknown(data['file']!, _fileMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Backup map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Backup(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      projectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}project_id'],
+      )!,
+      file: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file'],
+      )!,
+    );
+  }
+
+  @override
+  $BackupsTable createAlias(String alias) {
+    return $BackupsTable(attachedDatabase, alias);
+  }
+}
+
+class Backup extends DataClass implements Insertable<Backup> {
+  /// Identificador autoincremental.
+  final int id;
+
+  /// Proyecto copiado (referencia por id).
+  final int projectId;
+
+  /// Nombre del archivo.
+  final String file;
+  const Backup({required this.id, required this.projectId, required this.file});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['project_id'] = Variable<int>(projectId);
+    map['file'] = Variable<String>(file);
+    return map;
+  }
+
+  BackupsCompanion toCompanion(bool nullToAbsent) {
+    return BackupsCompanion(
+      id: Value(id),
+      projectId: Value(projectId),
+      file: Value(file),
+    );
+  }
+
+  factory Backup.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Backup(
+      id: serializer.fromJson<int>(json['id']),
+      projectId: serializer.fromJson<int>(json['projectId']),
+      file: serializer.fromJson<String>(json['file']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'projectId': serializer.toJson<int>(projectId),
+      'file': serializer.toJson<String>(file),
+    };
+  }
+
+  Backup copyWith({int? id, int? projectId, String? file}) => Backup(
+    id: id ?? this.id,
+    projectId: projectId ?? this.projectId,
+    file: file ?? this.file,
+  );
+  Backup copyWithCompanion(BackupsCompanion data) {
+    return Backup(
+      id: data.id.present ? data.id.value : this.id,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      file: data.file.present ? data.file.value : this.file,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Backup(')
+          ..write('id: $id, ')
+          ..write('projectId: $projectId, ')
+          ..write('file: $file')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, projectId, file);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Backup &&
+          other.id == this.id &&
+          other.projectId == this.projectId &&
+          other.file == this.file);
+}
+
+class BackupsCompanion extends UpdateCompanion<Backup> {
+  final Value<int> id;
+  final Value<int> projectId;
+  final Value<String> file;
+  const BackupsCompanion({
+    this.id = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.file = const Value.absent(),
+  });
+  BackupsCompanion.insert({
+    this.id = const Value.absent(),
+    required int projectId,
+    required String file,
+  }) : projectId = Value(projectId),
+       file = Value(file);
+  static Insertable<Backup> custom({
+    Expression<int>? id,
+    Expression<int>? projectId,
+    Expression<String>? file,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (projectId != null) 'project_id': projectId,
+      if (file != null) 'file': file,
+    });
+  }
+
+  BackupsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? projectId,
+    Value<String>? file,
+  }) {
+    return BackupsCompanion(
+      id: id ?? this.id,
+      projectId: projectId ?? this.projectId,
+      file: file ?? this.file,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<int>(projectId.value);
+    }
+    if (file.present) {
+      map['file'] = Variable<String>(file.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BackupsCompanion(')
+          ..write('id: $id, ')
+          ..write('projectId: $projectId, ')
+          ..write('file: $file')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabaseInfra extends GeneratedDatabase {
   _$AppDatabaseInfra(QueryExecutor e) : super(e);
   $AppDatabaseInfraManager get managers => $AppDatabaseInfraManager(this);
   late final $ProjectsTable projects = $ProjectsTable(this);
   late final $TasksTable tasks = $TasksTable(this);
+  late final $BackupsTable backups = $BackupsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [projects, tasks];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    projects,
+    tasks,
+    backups,
+  ];
 }
 
 typedef $$ProjectsTableCreateCompanionBuilder =
@@ -963,6 +1216,152 @@ typedef $$TasksTableProcessedTableManager =
       Task,
       PrefetchHooks Function()
     >;
+typedef $$BackupsTableCreateCompanionBuilder =
+    BackupsCompanion Function({
+      Value<int> id,
+      required int projectId,
+      required String file,
+    });
+typedef $$BackupsTableUpdateCompanionBuilder =
+    BackupsCompanion Function({
+      Value<int> id,
+      Value<int> projectId,
+      Value<String> file,
+    });
+
+class $$BackupsTableFilterComposer
+    extends Composer<_$AppDatabaseInfra, $BackupsTable> {
+  $$BackupsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BackupsTableOrderingComposer
+    extends Composer<_$AppDatabaseInfra, $BackupsTable> {
+  $$BackupsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get projectId => $composableBuilder(
+    column: $table.projectId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BackupsTableAnnotationComposer
+    extends Composer<_$AppDatabaseInfra, $BackupsTable> {
+  $$BackupsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get projectId =>
+      $composableBuilder(column: $table.projectId, builder: (column) => column);
+
+  GeneratedColumn<String> get file =>
+      $composableBuilder(column: $table.file, builder: (column) => column);
+}
+
+class $$BackupsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabaseInfra,
+          $BackupsTable,
+          Backup,
+          $$BackupsTableFilterComposer,
+          $$BackupsTableOrderingComposer,
+          $$BackupsTableAnnotationComposer,
+          $$BackupsTableCreateCompanionBuilder,
+          $$BackupsTableUpdateCompanionBuilder,
+          (Backup, BaseReferences<_$AppDatabaseInfra, $BackupsTable, Backup>),
+          Backup,
+          PrefetchHooks Function()
+        > {
+  $$BackupsTableTableManager(_$AppDatabaseInfra db, $BackupsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BackupsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BackupsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BackupsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> projectId = const Value.absent(),
+                Value<String> file = const Value.absent(),
+              }) => BackupsCompanion(id: id, projectId: projectId, file: file),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int projectId,
+                required String file,
+              }) => BackupsCompanion.insert(
+                id: id,
+                projectId: projectId,
+                file: file,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BackupsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabaseInfra,
+      $BackupsTable,
+      Backup,
+      $$BackupsTableFilterComposer,
+      $$BackupsTableOrderingComposer,
+      $$BackupsTableAnnotationComposer,
+      $$BackupsTableCreateCompanionBuilder,
+      $$BackupsTableUpdateCompanionBuilder,
+      (Backup, BaseReferences<_$AppDatabaseInfra, $BackupsTable, Backup>),
+      Backup,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseInfraManager {
   final _$AppDatabaseInfra _db;
@@ -971,4 +1370,6 @@ class $AppDatabaseInfraManager {
       $$ProjectsTableTableManager(_db, _db.projects);
   $$TasksTableTableManager get tasks =>
       $$TasksTableTableManager(_db, _db.tasks);
+  $$BackupsTableTableManager get backups =>
+      $$BackupsTableTableManager(_db, _db.backups);
 }

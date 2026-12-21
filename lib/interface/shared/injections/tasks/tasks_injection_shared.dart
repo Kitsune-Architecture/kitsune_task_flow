@@ -5,3 +5,13 @@ import 'package:kitsune_task_flow/core/core.dart';
 final tasksInjectionProvider = Provider<TasksConsumerRule>((ref) {
   return TasksConsumerRule(service: TasksServiceUse());
 });
+
+/// Terminar todas las tareas de un proyecto, con su copia.
+final finishingTasksInjectionProvider = Provider<FinishingTasksConsumerRule>((
+  ref,
+) {
+  return FinishingTasksConsumerRule(
+    tasks: TasksServiceUse(),
+    backups: BackupsServiceUse(),
+  );
+});

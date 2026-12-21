@@ -28,6 +28,15 @@ abstract class ResponseRule<T> {
     required R Function(T data, String? message) onSuccess,
     required R Function(FailuresResponseRule failure) onFailure,
   });
+
+  /// Pide la operación siguiente **solo si esta salió bien**; si no, su fallo
+  /// pasa tal cual y la siguiente no se llama.
+  Future<ResponseRule<R>> andThen<R>(
+    Future<ResponseRule<R>> Function(T data) next,
+  );
+
+  /// La misma respuesta con otro dato; un fallo queda igual.
+  ResponseRule<R> map<R>(R Function(T data) convert);
 }
 // #endregion response
 
@@ -50,6 +59,15 @@ final class SuccessResponseRule<T> extends ResponseRule<T> {
     required R Function(T data, String? message) onSuccess,
     required R Function(FailuresResponseRule failure) onFailure,
   }) => onSuccess(data, message);
+
+  @override
+  Future<ResponseRule<R>> andThen<R>(
+    Future<ResponseRule<R>> Function(T data) next,
+  ) => next(data);
+
+  @override
+  ResponseRule<R> map<R>(R Function(T data) convert) =>
+      SuccessResponseRule(data: convert(data), message: message);
 }
 
 /// Operación fallida: envuelve un fallo tipado de la taxonomía.
@@ -68,6 +86,15 @@ final class FailureResponseRule<T> extends ResponseRule<T> {
     required R Function(T data, String? message) onSuccess,
     required R Function(FailuresResponseRule failure) onFailure,
   }) => onFailure(failure);
+
+  @override
+  Future<ResponseRule<R>> andThen<R>(
+    Future<ResponseRule<R>> Function(T data) next,
+  ) async => FailureResponseRule(failure: failure);
+
+  @override
+  ResponseRule<R> map<R>(R Function(T data) convert) =>
+      FailureResponseRule(failure: failure);
 }
 
 // #region unit

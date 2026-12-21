@@ -84,6 +84,12 @@ class TasksServiceUse implements TasksServiceRule {
   );
 
   @override
+  Future<ResponseRule<int>> finishAll(int projectId) => _boundary(
+    () async =>
+        SuccessResponseRule(data: await _database.finishTasks(projectId)),
+  );
+
+  @override
   Future<ResponseRule<Unit>> delete(int id) => _boundary(() async {
     final affected = await _database.deleteTask(id);
     return affected == 0 ? _notFound : const SuccessResponseRule(data: unit);

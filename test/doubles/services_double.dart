@@ -57,7 +57,10 @@ class ProjectsServiceDouble implements ProjectsServiceRule {
   }
 
   @override
-  Future<ResponseRule<Unit>> delete(int id) async {
+  Future<ResponseRule<Unit>> delete(
+    int id,
+    GuardedBackupsDataRule backup,
+  ) async {
     final before = _projects.length;
     _projects.removeWhere((project) => project.id == id);
     return _projects.length == before
@@ -68,6 +71,26 @@ class ProjectsServiceDouble implements ProjectsServiceRule {
           )
         : const SuccessResponseRule(data: unit);
   }
+}
+
+/// Doble del service de las copias: no guarda nada, y falla si se le pide.
+class BackupsServiceDouble implements BackupsServiceRule {
+  /// Constructor.
+  BackupsServiceDouble({this.fails = false});
+
+  /// Si no se puede guardar ninguna.
+  final bool fails;
+
+  @override
+  Future<ResponseRule<GuardedBackupsDataRule>> guard(int projectId) async =>
+      fails
+      ? const FailureResponseRule(failure: InfrastructureFailuresResponseRule())
+      : SuccessResponseRule(
+          data: GuardedBackupsDataRule.fromParts(projectId: projectId),
+        );
+
+  @override
+  Future<ResponseRule<int>> prune() async => const SuccessResponseRule(data: 0);
 }
 
 /// Doble del service de tareas, con su operación continua.
@@ -131,6 +154,19 @@ class TasksServiceDouble implements TasksServiceRule {
     _tasks[index] = _tasks[index].copyWith(done: done);
     _changes.add(null);
     return const SuccessResponseRule(data: unit);
+  }
+
+  @override
+  Future<ResponseRule<int>> finishAll(int projectId) async {
+    var count = 0;
+    for (final (index, task) in _tasks.indexed) {
+      if (task.projectId == projectId && !task.done) {
+        _tasks[index] = task.copyWith(done: true);
+        count++;
+      }
+    }
+    _changes.add(null);
+    return SuccessResponseRule(data: count);
   }
 
   @override

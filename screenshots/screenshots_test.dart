@@ -135,18 +135,29 @@ Future<void> _open(
   // El router es global: cada captura empieza en la lista.
   appRouter.go(ProjectsPageHome.path);
 
+  final service = ProjectsServiceDouble(projects ?? _projects);
+  final tasks = TasksServiceDouble(_tasks);
+  final backups = BackupsServiceDouble();
+
   await tester.pumpWidget(
     RepaintBoundary(
       key: _shot,
       child: ProviderScope(
         overrides: [
           projectsInjectionProvider.overrideWithValue(
-            ProjectsConsumerRule(
-              service: ProjectsServiceDouble(projects ?? _projects),
-            ),
+            ProjectsConsumerRule(service: service),
+          ),
+          openingProjectsInjectionProvider.overrideWithValue(
+            OpeningProjectsConsumerRule(projects: service, backups: backups),
+          ),
+          removalProjectsInjectionProvider.overrideWithValue(
+            RemovalProjectsConsumerRule(projects: service, backups: backups),
           ),
           tasksInjectionProvider.overrideWithValue(
-            TasksConsumerRule(service: TasksServiceDouble(_tasks)),
+            TasksConsumerRule(service: tasks),
+          ),
+          finishingTasksInjectionProvider.overrideWithValue(
+            FinishingTasksConsumerRule(tasks: tasks, backups: backups),
           ),
         ],
         child: const AppInterface(),

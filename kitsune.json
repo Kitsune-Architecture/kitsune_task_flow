@@ -13,7 +13,8 @@
     "infra": {
       "map": {
         "console": { "does": "The console of the device, where the failures caught are logged." },
-        "database": { "does": "The local SQLite database where the projects and their tasks are kept." }
+        "database": { "does": "The local SQLite database where the projects, their tasks and the list of backups are kept." },
+        "files": { "does": "The files of the backups of the projects." }
       }
     }
   },
@@ -104,6 +105,26 @@
       "why": "The routes"
     }
   },
+  "coordinators": {
+    "RemovalProjectsConsumerRule": {
+      "domains": ["backups"],
+      "why": "A project is not deleted without its backup"
+    },
+    "OpeningProjectsConsumerRule": {
+      "domains": ["backups"],
+      "why": "Opening a project removes first the backups that are left over"
+    },
+    "FinishingTasksConsumerRule": {
+      "domains": ["backups"],
+      "why": "Finishing the tasks of a project keeps a backup of it"
+    }
+  },
+  "proofs": {
+    "GuardedBackupsDataRule": {
+      "domain": "backups",
+      "why": "Only backups can say that the backup of a project is made"
+    }
+  },
   "atomic": {
     "lib/core/uses/services/projects/projects_service_use.dart": {
       "domains": ["tasks"],
@@ -111,7 +132,10 @@
     }
   },
   "inventory": {
+    "lib/core/rules/data/backups/container/backups_data_rule.dart": { "BackupsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/backups/container/guarded_backups_data_rule.dart": { "GuardedBackupsDataRule.fromParts": "factory" },
     "lib/core/rules/data/projects/container/projects_data_rule.dart": { "ProjectsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/tasks/container/finished_tasks_data_rule.dart": { "FinishedTasksDataRule.fromParts": "factory" },
     "lib/core/rules/data/tasks/container/tasks_data_rule.dart": { "TasksDataRule.fromParts": "factory" }
   }
 }

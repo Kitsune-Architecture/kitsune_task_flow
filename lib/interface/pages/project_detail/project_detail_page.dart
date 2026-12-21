@@ -26,7 +26,16 @@ class ProjectDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detalle del proyecto')),
+      appBar: AppBar(
+        title: const Text('Detalle del proyecto'),
+        actions: [
+          IconButton(
+            tooltip: 'Terminar todas las tareas',
+            onPressed: () => _finish(context, ref),
+            icon: const Icon(Icons.done_all),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Nueva tarea',
         onPressed: () => _create(context, ref),
@@ -52,6 +61,31 @@ class ProjectDetailPage extends ConsumerWidget {
           ],
         ),
       },
+    );
+  }
+
+  /// Termina todas las tareas. Si solo falló la copia, dice las dos cosas: lo
+  /// que se hizo y lo que no.
+  Future<void> _finish(BuildContext context, WidgetRef ref) async {
+    final result = await ref
+        .read(tasksLogicProjectDetailProvider(projectId).notifier)
+        .finish();
+    if (!context.mounted) {
+      return;
+    }
+    result.resolve(
+      onSuccess: (finished, _) {
+        if (!finished.hasBackup) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Las tareas están terminadas, pero no se pudo guardar la copia.',
+              ),
+            ),
+          );
+        }
+      },
+      onFailure: context.showFailure,
     );
   }
 

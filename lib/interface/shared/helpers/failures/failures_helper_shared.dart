@@ -59,6 +59,7 @@ abstract final class FailuresHelperShared {
     KeyProjectsDataRule.nameEmpty => 'Un proyecto necesita un nombre.',
     KeyProjectsDataRule.nameTooLong => 'El nombre es demasiado largo.',
     KeyProjectsDataRule.nameTaken => 'Ya hay un proyecto con ese nombre.',
+    KeyProjectsDataRule.wrongBackup => 'La copia es de otro proyecto.',
   };
 
   static String _tasks(KeyTasksDataRule key) => switch (key) {

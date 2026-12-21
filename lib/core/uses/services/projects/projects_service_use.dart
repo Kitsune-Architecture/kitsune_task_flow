@@ -71,17 +71,25 @@ class ProjectsServiceUse implements ProjectsServiceRule {
   /// la operación, con la transacción de `infra/`, y está declarado en la lista
   /// `atomic` de `kitsune.json`.
   @override
-  Future<ResponseRule<Unit>> delete(int id) => _boundary(() async {
-    final affected = await _database.deleteProjectCascade(id);
-    if (affected == 0) {
-      return const FailureResponseRule(
-        failure: NotFoundFailuresResponseRule.keyed(
-          KeyProjectsDataRule.notFound,
-        ),
-      );
-    }
-    return const SuccessResponseRule(data: unit);
-  });
+  Future<ResponseRule<Unit>> delete(int id, GuardedBackupsDataRule backup) =>
+      _boundary(() async {
+        if (!ProjectsPolicyRule.isBackupOf(id, copied: backup.projectId)) {
+          return const FailureResponseRule(
+            failure: ConflictFailuresResponseRule.keyed(
+              KeyProjectsDataRule.wrongBackup,
+            ),
+          );
+        }
+        final affected = await _database.deleteProjectCascade(id);
+        if (affected == 0) {
+          return const FailureResponseRule(
+            failure: NotFoundFailuresResponseRule.keyed(
+              KeyProjectsDataRule.notFound,
+            ),
+          );
+        }
+        return const SuccessResponseRule(data: unit);
+      });
   // #endregion delete
 
   // #region boundary

@@ -5,5 +5,6 @@
 /// barrel compuesto.)
 library;
 
+export 'container/backups_tables_database_infra.dart';
 export 'container/projects_tables_database_infra.dart';
 export 'container/tasks_tables_database_infra.dart';

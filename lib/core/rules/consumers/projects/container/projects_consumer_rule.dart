@@ -17,14 +17,7 @@ class ProjectsConsumerRule {
   Future<ResponseRule<List<ProjectsDataRule>>> fetchAll() =>
       _service.fetchAll();
 
-  /// Obtiene un proyecto por id.
-  Future<ResponseRule<ProjectsDataRule>> fetchById(int id) =>
-      _service.fetchById(id);
-
   /// Crea un proyecto.
   Future<ResponseRule<ProjectsDataRule>> create(String name) =>
       _service.create(name);
-
-  /// Elimina un proyecto.
-  Future<ResponseRule<Unit>> delete(int id) => _service.delete(id);
 }

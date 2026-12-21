@@ -39,7 +39,8 @@ final class FailureProjectDetail extends StateProjectDetail {
 /// depende del `projectId` que recibe en `build`.
 @riverpod
 class ProjectDetailLogic extends _$ProjectDetailLogic {
-  ProjectsConsumerRule get _consumer => ref.read(projectsInjectionProvider);
+  OpeningProjectsConsumerRule get _consumer =>
+      ref.read(openingProjectsInjectionProvider);
 
   @override
   StateProjectDetail build(int projectId) {
@@ -48,7 +49,7 @@ class ProjectDetailLogic extends _$ProjectDetailLogic {
   }
 
   Future<void> _load(int projectId) async {
-    final result = await _consumer.fetchById(projectId);
+    final result = await _consumer.open(projectId);
     if (!ref.mounted) {
       return;
     }

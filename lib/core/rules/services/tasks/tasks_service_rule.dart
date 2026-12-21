@@ -17,6 +17,9 @@ abstract class TasksServiceRule {
   /// Marca o desmarca una tarea como completada. No retorna dato: usa `Unit`.
   Future<ResponseRule<Unit>> setDone(int id, {required bool done});
 
+  /// Termina todas las pendientes de un proyecto, y dice cuántas eran.
+  Future<ResponseRule<int>> finishAll(int projectId);
+
   /// Elimina una tarea. No retorna dato: usa `Unit`.
   Future<ResponseRule<Unit>> delete(int id);
 }

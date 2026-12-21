@@ -79,7 +79,7 @@ final class TasksLogicProjectDetailProvider
 }
 
 String _$tasksLogicProjectDetailHash() =>
-    r'fc6cea8015d4418d03136edf5175881eb338970b';
+    r'ce1482337c6386ffe8574acc12e7c48a8754c134';
 
 /// Las tareas de un proyecto, en tiempo real (§5.6).
 ///

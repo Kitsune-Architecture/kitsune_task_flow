@@ -13,6 +13,7 @@ abstract class ProjectsServiceRule {
   /// Crea un proyecto con el nombre dado.
   Future<ResponseRule<ProjectsDataRule>> create(String name);
 
-  /// Elimina un proyecto por id. No retorna dato: usa `Unit`.
-  Future<ResponseRule<Unit>> delete(int id);
+  /// Elimina un proyecto por id. **Exige su copia de seguridad** (R48).
+  /// No retorna dato: usa `Unit`.
+  Future<ResponseRule<Unit>> delete(int id, GuardedBackupsDataRule backup);
 }

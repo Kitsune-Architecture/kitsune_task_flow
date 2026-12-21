@@ -53,7 +53,7 @@ final class ProjectsLogicHomeProvider
   }
 }
 
-String _$projectsLogicHomeHash() => r'35339ce00d06e6efddf3285afa40902be022bc93';
+String _$projectsLogicHomeHash() => r'44337b2e5e94259787ce6a6f393a5ca9417b6c46';
 
 /// Coordinación y estado de la lista de proyectos.
 ///

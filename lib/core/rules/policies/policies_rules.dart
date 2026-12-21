@@ -4,5 +4,6 @@
 /// compuesto: esta Estructura los exporta directamente.
 library;
 
+export 'backups/backups_policy_rule.dart';
 export 'projects/projects_policy_rule.dart';
 export 'tasks/tasks_policy_rule.dart';

@@ -18,4 +18,7 @@ enum KeyProjectsDataRule implements KeyFailuresResponseRule {
 
   /// Ya existe un proyecto con ese nombre.
   nameTaken,
+
+  /// La copia de seguridad es de otro proyecto.
+  wrongBackup,
 }

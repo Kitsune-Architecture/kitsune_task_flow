@@ -44,6 +44,10 @@ repositorio, en la etiqueta de su versión (`v3.0.0`).
   registro (`LogConsoleInfra`), no al fallo.
 - **Un caso atómico entre dominios**: eliminar un proyecto elimina sus tareas en
   la misma transacción, declarado en `kitsune.json` (`atomic`).
+- **Tres consumers coordinadores**, uno por cada cosa que puede pasar cuando un paso falla
+  (`coordinators`): sin su copia, un proyecto no se borra, y el borrado la exige como
+  comprobante; quitar las copias que sobran no impide abrirlo; y si al terminar todas las
+  tareas no se guarda la copia, siguen terminadas y la pantalla lo dice.
 - **Kitsune para pantallas**: layouts y páginas, vistas con sus sub-vistas y sus
   partes, el dueño en el nombre (`ProjectsPageHome`,
   `TaskListViewProjectDetail`), componentes independientes, navegación por
@@ -60,7 +64,7 @@ lib/
 ├── core/
 │   ├── rules/               responses · data · policies · services · consumers
 │   ├── uses/                services · origins · adapters
-│   └── infra/               database (Drift) · console (el registro de fallos)
+│   └── infra/               database (Drift) · files (copias) · console (el registro)
 └── interface/
     ├── app/                 Widget raíz y router
     ├── layouts/home/        El marco con sus páginas: projects, about

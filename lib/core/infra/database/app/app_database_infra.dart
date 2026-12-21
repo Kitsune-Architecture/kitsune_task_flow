@@ -12,7 +12,7 @@ part 'app_database_infra.g.dart';
 /// Acceso a la base de datos local (Drift). Único elemento de `core/` que abre
 /// la BD; expone consultas crudas que consumen los service uses. Barrel
 /// compuesto (elemento principal + su `.g.dart` invisible).
-@DriftDatabase(tables: [Projects, Tasks])
+@DriftDatabase(tables: [Projects, Tasks, Backups])
 class AppDatabaseInfra extends _$AppDatabaseInfra {
   AppDatabaseInfra._() : super(_openConnection());
 
@@ -20,7 +20,7 @@ class AppDatabaseInfra extends _$AppDatabaseInfra {
   static final AppDatabaseInfra instance = AppDatabaseInfra._();
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -28,6 +28,10 @@ class AppDatabaseInfra extends _$AppDatabaseInfra {
       // v2 introdujo la tabla de tareas.
       if (from < 2) {
         await m.createTable(tasks);
+      }
+      // v3 introdujo la tabla de copias.
+      if (from < 3) {
+        await m.createTable(backups);
       }
     },
   );
@@ -104,9 +108,36 @@ class AppDatabaseInfra extends _$AppDatabaseInfra {
     tasks,
   )..where((t) => t.id.equals(id))).write(TasksCompanion(done: Value(done)));
 
+  /// Termina las tareas pendientes de un proyecto. Devuelve cuántas eran.
+  Future<int> finishTasks(int projectId) =>
+      (update(tasks)
+            ..where((t) => t.projectId.equals(projectId) & t.done.not()))
+          .write(const TasksCompanion(done: Value(true)));
+
   /// Elimina una tarea por id. Devuelve filas afectadas.
   Future<int> deleteTask(int id) =>
       (delete(tasks)..where((t) => t.id.equals(id))).go();
+
+  // --- Backups ---
+
+  /// Copias, de la más vieja a la más nueva.
+  Future<List<Backup>> allBackups() =>
+      (select(backups)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+
+  /// Anota una copia y devuelve su fila.
+  Future<Backup> insertBackup({
+    required int projectId,
+    required String file,
+  }) async {
+    final id = await into(
+      backups,
+    ).insert(BackupsCompanion.insert(projectId: projectId, file: file));
+    return (select(backups)..where((t) => t.id.equals(id))).getSingle();
+  }
+
+  /// Quita la anotación de una copia.
+  Future<int> deleteBackup(int id) =>
+      (delete(backups)..where((t) => t.id.equals(id))).go();
 }
 
 LazyDatabase _openConnection() {

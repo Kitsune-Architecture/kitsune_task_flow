@@ -14,6 +14,9 @@ pantallas 1.0** hasta que salga la versión para la 3.0.
 
 - **`kitsune.json`** en la raíz: el contenedor de lo global (`shared`) y los contenedores de
   `interface/` que agrupan un tipo de elementos (§8.5).
+- **Tres consumers coordinadores** (§5.8.2): borrar un proyecto con su copia, abrirlo quitando
+  las copias que sobran, y terminar todas sus tareas con su copia. Con ellos, el dominio `backups`, su
+  tabla y sus archivos, y `andThen` y `map` en la respuesta universal.
 
 ### Changed
 

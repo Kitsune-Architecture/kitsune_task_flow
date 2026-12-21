@@ -65,7 +65,7 @@ final class ProjectDetailLogicProvider
 }
 
 String _$projectDetailLogicHash() =>
-    r'bc9d74eda259d553a3515b33ed9ce69d0ab848d6';
+    r'7ea3547d2cae64f1730f8b62e7e1dd10aa2f1b7f';
 
 /// La lógica propia de la página: el proyecto que enseña. Es un *family*:
 /// depende del `projectId` que recibe en `build`.
