@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kitsune_task_flow/interface/shared/components/components_shared.dart';
 
 /// Pide un texto: el nombre de un proyecto nuevo, el título de una tarea.
 ///
@@ -62,10 +63,14 @@ class _TextDialogSharedState extends State<TextDialogShared> {
         onSubmitted: _close,
       ),
       actions: [
-        TextButton(onPressed: _close, child: const Text('Cancelar')),
-        FilledButton(
+        ButtonComponentShared(
+          label: 'Cancelar',
+          onPressed: _close,
+          theme: const ThemeButtonShared.quiet(),
+        ),
+        ButtonComponentShared(
+          label: widget.confirm,
           onPressed: () => _close(_controller.text),
-          child: Text(widget.confirm),
         ),
       ],
     );

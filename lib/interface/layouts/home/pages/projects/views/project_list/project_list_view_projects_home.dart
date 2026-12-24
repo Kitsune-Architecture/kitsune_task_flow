@@ -40,9 +40,10 @@ Widget _failureSubViewProjectList(
 ) => MessageComponentShared(
   icon: Icons.error_outline,
   message: FailuresHelperShared.sentence(failure),
-  action: FilledButton(
+  action: ButtonComponentShared(
+    label: 'Reintentar',
     onPressed: () => ref.read(projectsLogicHomeProvider.notifier).fetchAll(),
-    child: const Text('Reintentar'),
+    settings: const SettingsButtonShared(waits: true),
   ),
 );
 

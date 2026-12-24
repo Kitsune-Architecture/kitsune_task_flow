@@ -17,6 +17,8 @@ pantallas 1.0** hasta que salga la versión para la 3.0.
 - **Tres consumers coordinadores** (§5.8.2): borrar un proyecto con su copia, abrirlo quitando
   las copias que sobran, y terminar todas sus tareas con su copia. Con ellos, el dominio `backups`, su
   tabla y sus archivos, y `andThen` y `map` en la respuesta universal.
+- **`ButtonComponentShared`**: un botón que se anima al pulsarlo, repartido en varios archivos
+  (el tema, los ajustes y las animaciones, en su `container/`). Lo usan «Reintentar» y el diálogo de texto.
 
 ### Changed
 
