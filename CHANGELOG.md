@@ -7,8 +7,9 @@ y el proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
-El ejemplo pasa a **Kitsune Architecture 3.0** (versión 3.0.0). Sigue con **Kitsune para
-pantallas 1.0** hasta que salga la versión para la 3.0.
+## [3.0.0] - 2026-12-25
+
+El ejemplo pasa a **Kitsune Architecture 3.0** y sigue con **Kitsune para pantallas 1.0**.
 
 ### Added
 
@@ -109,6 +110,7 @@ Kitsune Architecture v2 en un proyecto Flutter completo.
 - **`shared/logic/`** para lógica de tareas compartida entre páginas.
 - Documentación del repositorio: `README.md` y este `CHANGELOG.md`.
 
-[Unreleased]: https://github.com/Kitsune-Architecture/kitsune_task_flow/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/Kitsune-Architecture/kitsune_task_flow/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/Kitsune-Architecture/kitsune_task_flow/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/Kitsune-Architecture/kitsune_task_flow/compare/v1.0.0...v2.1.0
 [1.0.0]: https://github.com/Kitsune-Architecture/kitsune_task_flow/releases/tag/v1.0.0
