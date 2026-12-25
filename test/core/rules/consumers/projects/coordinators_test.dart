@@ -1,6 +1,14 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart'
+    show
+        DatabaseSchemaEntity,
+        GeneratedDatabase,
+        MigrationStrategy,
+        Table,
+        TableInfo,
+        driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitsune_task_flow/core/core.dart';
 import 'package:kitsune_task_flow/core/infra/infra_core.dart';
@@ -17,6 +25,22 @@ class _Folder extends PathProviderPlatform with MockPlatformInterfaceMixin {
   Future<String?> getApplicationDocumentsPath() async => path;
 }
 
+/// **Otra conexión al mismo archivo**, para mirar las tablas y provocar los
+/// fallos: `AppDatabaseInfra` solo da sus operaciones, y ninguna es para las
+/// pruebas.
+class _Side extends GeneratedDatabase {
+  _Side(super.executor);
+  @override
+  int get schemaVersion => 3;
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables => const [];
+  @override
+  Iterable<DatabaseSchemaEntity> get allSchemaEntities => const [];
+  @override
+  MigrationStrategy get migration =>
+      MigrationStrategy(onCreate: (_) async {}, onUpgrade: (_, _, _) async {});
+}
+
 FailuresResponseRule? failureOf(ResponseRule<Object?> response) =>
     response.resolve(onSuccess: (_, _) => null, onFailure: (f) => f);
 T dataOf<T>(ResponseRule<T> response) => response.resolve(
@@ -27,7 +51,7 @@ final isDown = isA<InfrastructureFailuresResponseRule>();
 
 void main() {
   late Directory folder;
-  final database = AppDatabaseInfra.instance;
+  late final _Side database;
   final projects = ProjectsServiceUse();
   final tasks = TasksServiceUse();
   final backups = BackupsServiceUse();
@@ -67,11 +91,16 @@ void main() {
     }
   }
 
-  setUpAll(() {
+  setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     folder = Directory.systemTemp.createTempSync('coordinadores');
     PathProviderPlatform.instance = _Folder(folder.path);
+    // La primera consulta crea el archivo y sus tablas.
+    await AppDatabaseInfra.instance.allProjects();
+    database = _Side(
+      NativeDatabase(File('${folder.path}/kitsune_task_flow.sqlite')),
+    );
   });
   setUp(() async {
     await repair();
@@ -85,6 +114,7 @@ void main() {
   });
   tearDownAll(() async {
     await database.close();
+    await AppDatabaseInfra.instance.close();
     folder.deleteSync(recursive: true);
   });
 

@@ -26,8 +26,13 @@ linter:
     # `_`, así que no puede usarse un initializing formal (`this._service`): hay que
     # asignar explícitamente en el constructor. Por eso se desactiva esta regla.
     prefer_initializing_formals: false
+    # En `core/`, todo valor tiene un tipo conocido (R51, §5.2.4): esta regla ve lo
+    # que no se escribe.
+    avoid_dynamic_calls: true
 
 analyzer:
+  errors:
+    avoid_dynamic_calls: error
   exclude:
     - "**/*.g.dart" # código generado (Drift, Riverpod, go_router)
 

@@ -23,6 +23,9 @@ El ejemplo pasa a **Kitsune Architecture 3.0** y sigue con **Kitsune para pantal
 
 ### Changed
 
+- **La base de Drift se queda dentro de `infra/`** (§5.2.4): la clase que hereda del paquete es privada
+  (`_AppDrift`), y `AppDatabaseInfra` solo tiene las operaciones escritas en ella. `kitsune.json` declara por su
+  nombre lo que solo da el formato de una fila (`format`), y `avoid_dynamic_calls` está encendida (R51).
 - **Los barriles de `infra/` escriben sus contenedores tal cual** (R11):
   `database_infras` → `database_infra`, `tables_database_infras` → `tables_database_infra`,
   `console_infras` → `console_infra`. La prueba de nombres ya no acepta `infras`.

@@ -862,9 +862,9 @@ class BackupsCompanion extends UpdateCompanion<Backup> {
   }
 }
 
-abstract class _$AppDatabaseInfra extends GeneratedDatabase {
-  _$AppDatabaseInfra(QueryExecutor e) : super(e);
-  $AppDatabaseInfraManager get managers => $AppDatabaseInfraManager(this);
+abstract class _$_AppDrift extends GeneratedDatabase {
+  _$_AppDrift(QueryExecutor e) : super(e);
+  $_AppDriftManager get managers => $_AppDriftManager(this);
   late final $ProjectsTable projects = $ProjectsTable(this);
   late final $TasksTable tasks = $TasksTable(this);
   late final $BackupsTable backups = $BackupsTable(this);
@@ -893,7 +893,7 @@ typedef $$ProjectsTableUpdateCompanionBuilder =
     });
 
 class $$ProjectsTableFilterComposer
-    extends Composer<_$AppDatabaseInfra, $ProjectsTable> {
+    extends Composer<_$_AppDrift, $ProjectsTable> {
   $$ProjectsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -918,7 +918,7 @@ class $$ProjectsTableFilterComposer
 }
 
 class $$ProjectsTableOrderingComposer
-    extends Composer<_$AppDatabaseInfra, $ProjectsTable> {
+    extends Composer<_$_AppDrift, $ProjectsTable> {
   $$ProjectsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -943,7 +943,7 @@ class $$ProjectsTableOrderingComposer
 }
 
 class $$ProjectsTableAnnotationComposer
-    extends Composer<_$AppDatabaseInfra, $ProjectsTable> {
+    extends Composer<_$_AppDrift, $ProjectsTable> {
   $$ProjectsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -964,7 +964,7 @@ class $$ProjectsTableAnnotationComposer
 class $$ProjectsTableTableManager
     extends
         RootTableManager<
-          _$AppDatabaseInfra,
+          _$_AppDrift,
           $ProjectsTable,
           Project,
           $$ProjectsTableFilterComposer,
@@ -972,14 +972,11 @@ class $$ProjectsTableTableManager
           $$ProjectsTableAnnotationComposer,
           $$ProjectsTableCreateCompanionBuilder,
           $$ProjectsTableUpdateCompanionBuilder,
-          (
-            Project,
-            BaseReferences<_$AppDatabaseInfra, $ProjectsTable, Project>,
-          ),
+          (Project, BaseReferences<_$_AppDrift, $ProjectsTable, Project>),
           Project,
           PrefetchHooks Function()
         > {
-  $$ProjectsTableTableManager(_$AppDatabaseInfra db, $ProjectsTable table)
+  $$ProjectsTableTableManager(_$_AppDrift db, $ProjectsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -1016,7 +1013,7 @@ class $$ProjectsTableTableManager
 
 typedef $$ProjectsTableProcessedTableManager =
     ProcessedTableManager<
-      _$AppDatabaseInfra,
+      _$_AppDrift,
       $ProjectsTable,
       Project,
       $$ProjectsTableFilterComposer,
@@ -1024,7 +1021,7 @@ typedef $$ProjectsTableProcessedTableManager =
       $$ProjectsTableAnnotationComposer,
       $$ProjectsTableCreateCompanionBuilder,
       $$ProjectsTableUpdateCompanionBuilder,
-      (Project, BaseReferences<_$AppDatabaseInfra, $ProjectsTable, Project>),
+      (Project, BaseReferences<_$_AppDrift, $ProjectsTable, Project>),
       Project,
       PrefetchHooks Function()
     >;
@@ -1045,8 +1042,7 @@ typedef $$TasksTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
     });
 
-class $$TasksTableFilterComposer
-    extends Composer<_$AppDatabaseInfra, $TasksTable> {
+class $$TasksTableFilterComposer extends Composer<_$_AppDrift, $TasksTable> {
   $$TasksTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -1080,8 +1076,7 @@ class $$TasksTableFilterComposer
   );
 }
 
-class $$TasksTableOrderingComposer
-    extends Composer<_$AppDatabaseInfra, $TasksTable> {
+class $$TasksTableOrderingComposer extends Composer<_$_AppDrift, $TasksTable> {
   $$TasksTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -1116,7 +1111,7 @@ class $$TasksTableOrderingComposer
 }
 
 class $$TasksTableAnnotationComposer
-    extends Composer<_$AppDatabaseInfra, $TasksTable> {
+    extends Composer<_$_AppDrift, $TasksTable> {
   $$TasksTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -1143,7 +1138,7 @@ class $$TasksTableAnnotationComposer
 class $$TasksTableTableManager
     extends
         RootTableManager<
-          _$AppDatabaseInfra,
+          _$_AppDrift,
           $TasksTable,
           Task,
           $$TasksTableFilterComposer,
@@ -1151,11 +1146,11 @@ class $$TasksTableTableManager
           $$TasksTableAnnotationComposer,
           $$TasksTableCreateCompanionBuilder,
           $$TasksTableUpdateCompanionBuilder,
-          (Task, BaseReferences<_$AppDatabaseInfra, $TasksTable, Task>),
+          (Task, BaseReferences<_$_AppDrift, $TasksTable, Task>),
           Task,
           PrefetchHooks Function()
         > {
-  $$TasksTableTableManager(_$AppDatabaseInfra db, $TasksTable table)
+  $$TasksTableTableManager(_$_AppDrift db, $TasksTable table)
     : super(
         TableManagerState(
           db: db,
@@ -1204,7 +1199,7 @@ class $$TasksTableTableManager
 
 typedef $$TasksTableProcessedTableManager =
     ProcessedTableManager<
-      _$AppDatabaseInfra,
+      _$_AppDrift,
       $TasksTable,
       Task,
       $$TasksTableFilterComposer,
@@ -1212,7 +1207,7 @@ typedef $$TasksTableProcessedTableManager =
       $$TasksTableAnnotationComposer,
       $$TasksTableCreateCompanionBuilder,
       $$TasksTableUpdateCompanionBuilder,
-      (Task, BaseReferences<_$AppDatabaseInfra, $TasksTable, Task>),
+      (Task, BaseReferences<_$_AppDrift, $TasksTable, Task>),
       Task,
       PrefetchHooks Function()
     >;
@@ -1230,7 +1225,7 @@ typedef $$BackupsTableUpdateCompanionBuilder =
     });
 
 class $$BackupsTableFilterComposer
-    extends Composer<_$AppDatabaseInfra, $BackupsTable> {
+    extends Composer<_$_AppDrift, $BackupsTable> {
   $$BackupsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -1255,7 +1250,7 @@ class $$BackupsTableFilterComposer
 }
 
 class $$BackupsTableOrderingComposer
-    extends Composer<_$AppDatabaseInfra, $BackupsTable> {
+    extends Composer<_$_AppDrift, $BackupsTable> {
   $$BackupsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -1280,7 +1275,7 @@ class $$BackupsTableOrderingComposer
 }
 
 class $$BackupsTableAnnotationComposer
-    extends Composer<_$AppDatabaseInfra, $BackupsTable> {
+    extends Composer<_$_AppDrift, $BackupsTable> {
   $$BackupsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -1301,7 +1296,7 @@ class $$BackupsTableAnnotationComposer
 class $$BackupsTableTableManager
     extends
         RootTableManager<
-          _$AppDatabaseInfra,
+          _$_AppDrift,
           $BackupsTable,
           Backup,
           $$BackupsTableFilterComposer,
@@ -1309,11 +1304,11 @@ class $$BackupsTableTableManager
           $$BackupsTableAnnotationComposer,
           $$BackupsTableCreateCompanionBuilder,
           $$BackupsTableUpdateCompanionBuilder,
-          (Backup, BaseReferences<_$AppDatabaseInfra, $BackupsTable, Backup>),
+          (Backup, BaseReferences<_$_AppDrift, $BackupsTable, Backup>),
           Backup,
           PrefetchHooks Function()
         > {
-  $$BackupsTableTableManager(_$AppDatabaseInfra db, $BackupsTable table)
+  $$BackupsTableTableManager(_$_AppDrift db, $BackupsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -1350,7 +1345,7 @@ class $$BackupsTableTableManager
 
 typedef $$BackupsTableProcessedTableManager =
     ProcessedTableManager<
-      _$AppDatabaseInfra,
+      _$_AppDrift,
       $BackupsTable,
       Backup,
       $$BackupsTableFilterComposer,
@@ -1358,14 +1353,14 @@ typedef $$BackupsTableProcessedTableManager =
       $$BackupsTableAnnotationComposer,
       $$BackupsTableCreateCompanionBuilder,
       $$BackupsTableUpdateCompanionBuilder,
-      (Backup, BaseReferences<_$AppDatabaseInfra, $BackupsTable, Backup>),
+      (Backup, BaseReferences<_$_AppDrift, $BackupsTable, Backup>),
       Backup,
       PrefetchHooks Function()
     >;
 
-class $AppDatabaseInfraManager {
-  final _$AppDatabaseInfra _db;
-  $AppDatabaseInfraManager(this._db);
+class $_AppDriftManager {
+  final _$_AppDrift _db;
+  $_AppDriftManager(this._db);
   $$ProjectsTableTableManager get projects =>
       $$ProjectsTableTableManager(_db, _db.projects);
   $$TasksTableTableManager get tasks =>
