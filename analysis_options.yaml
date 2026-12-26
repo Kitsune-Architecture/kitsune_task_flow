@@ -31,6 +31,8 @@ linter:
     avoid_dynamic_calls: true
 
 analyzer:
+  language:
+    strict-casts: true
   errors:
     avoid_dynamic_calls: error
   exclude:
