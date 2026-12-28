@@ -373,24 +373,24 @@ abstract final class FlutterArchitecture {
   /// la vista pone sub-vistas, no partes**: una parte es de su sub-vista.
   static Set<String> sideways(List<FileArchitecture> files) {
     final found = <String>{};
-    final views = {
-      for (final file in _views(files))
-        if (_viewFile.hasMatch(file.path.split('/').last))
-          file.folder: file.path,
-    };
+    final viewFiles = _viewFiles(files);
 
     for (final file in _views(files)) {
-      final place = _placeOf(file.path, views.keys.toSet());
+      final place = _placeOf(file.path, viewFiles);
       if (place == null || _isBarrel(file)) {
         continue;
       }
       final names = _shown(file);
+      final given = _isGiven(place, files, viewFiles);
       for (final other in files) {
-        if (_placeOf(other.path, views.keys.toSet())?.scope == place.scope ||
+        final there = _placeOf(other.path, viewFiles);
+        if (there?.scope == place.scope ||
+            given && there?.view == place.view ||
             _isBarrel(other)) {
           continue;
         }
-        final view = other.path == views[place.view];
+        final view =
+            viewFiles.contains(other.path) && other.folder == place.view;
         for (final name in names) {
           for (final use in RegExp('\\b$name\\b').allMatches(other.code)) {
             if (!view) {
@@ -474,12 +474,11 @@ abstract final class FlutterArchitecture {
   /// `with` no la construyen. Si es un solo archivo, y es de otra vista, falla:
   /// la vista de la pantalla (caso F2) la ponen dos o más.
   static Set<String> builtByOne(List<FileArchitecture> files) {
+    final viewFiles = _viewFiles(files);
     final found = <String>{};
 
     for (final file in _views(files)) {
-      if (!file.path.contains('/views/') ||
-          !_viewFile.hasMatch(file.path.split('/').last) ||
-          _isBarrel(file)) {
+      if (!file.path.contains('/views/') || !viewFiles.contains(file.path)) {
         continue;
       }
       for (final name in _widgetClasses(file)) {
@@ -514,7 +513,7 @@ abstract final class FlutterArchitecture {
         final inViews =
             builder.contains('/views/') || builder.contains('/dialogs/');
         final ownScope =
-            !_viewFile.hasMatch(builder.split('/').last) &&
+            !viewFiles.contains(builder) &&
             builder.startsWith('${file.folder}/');
         if (inViews && !ownScope) {
           found.add(
@@ -614,9 +613,8 @@ abstract final class FlutterArchitecture {
   }
 
   /// **Lo que se declara suelto en una vista y es público es una pieza o una
-  /// entrada** (caso F17): una función que devuelve un widget, la que lleva su
-  /// nivel en el nombre aunque devuelva otra cosa, o **la entrada de un
-  /// diálogo**: la función que lo abre construyendo una pieza de su archivo.
+  /// entrada** (caso F17): una función que devuelve un widget, o un grupo de
+  /// valores con widgets dentro, o **la entrada de un diálogo**: la función que lo abre construyendo una pieza de su archivo.
   /// Una función de una vista que construye sus piezas para meterlas en la
   /// lista de otro no es una entrada: ahí compone quien compone. **Lo demás
   /// tiene su sitio fuera**: un cálculo, en un ayudante; lo que lee la lógica,
@@ -633,7 +631,7 @@ abstract final class FlutterArchitecture {
       final pieces = _widgetClasses(file);
       final painted = publicNames(file);
       for (final (name, start) in _looseNames(file)) {
-        if (painted.contains(name) || _leveled.hasMatch(name)) {
+        if (painted.contains(name) || _givesPieces(file.code, start)) {
           continue;
         }
         final member = _bodyAt(file.code, start, block: true);
@@ -680,17 +678,82 @@ abstract final class FlutterArchitecture {
     r'^(?!.*_(?:sub|part)_view_)\w+_(?:view|dialog)_\w+\.dart$',
   );
 
+  /// **Los archivos de las vistas y de los diálogos.** Un ámbito se reconoce por
+  /// su sitio, no por su nombre (F20): en el `container/` de la carpeta de una
+  /// vista también lleva `_view_`, y es un ámbito. Un barril normal no es una
+  /// vista, y lo que agrupa su `container/` son varias vistas.
+  static Set<String> _viewFiles(List<FileArchitecture> files) {
+    final named = {
+      for (final file in _views(files))
+        if (_viewFile.hasMatch(file.path.split('/').last) && !_isBarrel(file))
+          file.path,
+    };
+    final folders = {for (final path in named) _folderOf(path)};
+    return {
+      for (final path in named)
+        if (!_folderOf(path).endsWith('/container') ||
+            !folders.contains(_folderOf(_folderOf(path))))
+          path,
+    };
+  }
+
+  static String _folderOf(String path) =>
+      path.substring(0, path.lastIndexOf('/'));
+
+  /// **Si la función suelta que se llama en [start] devuelve piezas**, solas o
+  /// dentro de otra cosa, como un registro con las de una capa (F17). Lo dice lo
+  /// que devuelve, no su nombre.
+  static bool _givesPieces(String code, int start) {
+    final function = RegExp(r'\w+\s*(?:<[^()=;]*>)?\s*\(');
+    if (function.matchAsPrefix(code, start) == null) {
+      return false;
+    }
+    final before = code.substring(0, start).trimRight();
+    final previous = RegExp(
+      r'^(?:\}|.*;|\s*)$',
+      multiLine: true,
+    ).allMatches(before).lastOrNull;
+    return RegExp(
+      r'\b(?:Widget|PreferredSizeWidget)\b',
+    ).hasMatch(before.substring(previous?.end ?? 0));
+  }
+
+  /// **Si el ámbito [place] es solo el tipo con que la vista pasa datos a sus
+  /// sub-vistas**: no declara ninguna pieza, y el archivo de la vista lo usa.
+  static bool _isGiven(
+    ({String view, String scope}) place,
+    List<FileArchitecture> files,
+    Set<String> viewFiles,
+  ) {
+    final own = [
+      for (final file in files)
+        if (!_isBarrel(file) &&
+            _placeOf(file.path, viewFiles)?.scope == place.scope)
+          file,
+    ];
+    final names = {for (final file in own) ..._shown(file)};
+    return own.every((file) => _widgetClasses(file).isEmpty) &&
+        !names.any((name) => name.startsWith(RegExp('[a-z]'))) &&
+        files.any(
+          (file) =>
+              viewFiles.contains(file.path) &&
+              file.folder == place.view &&
+              names.any((name) => RegExp('\\b$name\\b').hasMatch(file.code)),
+        );
+  }
+
   /// **La vista y el ámbito de un archivo de una sub-vista**: la vista es la
   /// carpeta más cercana que tiene el archivo de una vista; el ámbito, la
   /// carpeta que cuelga de ella o, en su `container/`, el archivo mismo.
   /// `null` si es el archivo de una vista, o si no es de una.
   static ({String view, String scope})? _placeOf(
     String path,
-    Set<String> views,
+    Set<String> viewFiles,
   ) {
-    if (_viewFile.hasMatch(path.split('/').last)) {
+    if (viewFiles.contains(path)) {
       return null;
     }
+    final views = {for (final view in viewFiles) _folderOf(view)};
     var folder = path.substring(0, path.lastIndexOf('/'));
     while (folder.contains('/views/') || folder.contains('/dialogs/')) {
       if (views.contains(folder)) {
@@ -709,7 +772,7 @@ abstract final class FlutterArchitecture {
 
   /// Los nombres públicos de [file] que pinta o que son una pieza: los de
   /// [publicNames], sin sus extensiones, que no se usan por su nombre, **y las
-  /// funciones sueltas que llevan su nivel**, aunque devuelvan otra cosa, como
+  /// funciones sueltas que devuelven piezas** dentro de otra cosa, como
   /// un registro con los widgets de una capa (caso F17).
   static Set<String> _shown(FileArchitecture file) => {
     ...publicNames(file).difference({
@@ -719,8 +782,8 @@ abstract final class FlutterArchitecture {
       ).allMatches(file.code))
         match.group(1)!,
     }),
-    for (final (name, _) in _looseNames(file))
-      if (_leveled.hasMatch(name)) name,
+    for (final (name, start) in _looseNames(file))
+      if (_givesPieces(file.code, start)) name,
   };
 
   /// **La cadena de dueños de un archivo**, del más cercano al primer nivel:

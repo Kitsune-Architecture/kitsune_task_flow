@@ -796,8 +796,8 @@ l ${five}
 
     // Lo suelto de una vista: la tabla calcula dónde cae el cursor, mete sus
     // piezas en la lista de otro, pinta en un `Canvas` y guarda una constante;
-    // nada de eso es una pieza. La capa lleva su nivel aunque devuelva un
-    // registro, y la vista la pone; el diálogo abre su pieza; lo que pinta y
+    // nada de eso es una pieza. La capa devuelve un registro con
+    // piezas, y la vista la pone; el diálogo abre su pieza; lo que pinta y
     // lo privado no cuentan.
     const manuscript = 'lib/interface/pages/editor/views/manuscript';
     const table = '$manuscript/table/table_sub_view_manuscript_editor.dart';
@@ -807,7 +807,7 @@ l ${five}
       file(
         '$manuscript/manuscript_view_editor.dart',
         'class ManuscriptViewEditor extends StatelessWidget {}\n'
-            'Widget _a() => layerSubViewManuscriptEditor(1).front;',
+            'Widget _a() => layerManuscriptEditor(1).front;',
       ),
       file(
         table,
@@ -822,6 +822,8 @@ l ${five}
         '}\n'
         'void paintTableManuscriptEditor(Canvas canvas) {}\n'
         'const double gapTableManuscriptEditor = 4;\n'
+        'int widthSubViewManuscriptEditor(int cm) => cm * 2;\n'
+        'final List<Widget> rowsTableManuscriptEditor = [];\n'
         'double _width(double cm) => cm * 2;\n'
         'List<Rect> _letters() => [];',
       ),
@@ -829,7 +831,7 @@ l ${five}
         layer,
         'class LayerSubViewManuscriptEditor extends StatelessWidget {}\n'
         '({List<Widget> behind, List<Widget> front})\n'
-        'layerSubViewManuscriptEditor(double scale) => (behind: [], front: []);',
+        'layerManuscriptEditor(double scale) => (behind: [], front: []);',
       ),
       file(
         ask,
@@ -846,19 +848,102 @@ l ${five}
       'Suelto · $table · freeTableManuscriptEditor',
       'Suelto · $table · paintTableManuscriptEditor',
       'Suelto · $table · gapTableManuscriptEditor',
+      'Suelto · $table · widthSubViewManuscriptEditor',
+      'Suelto · $table · rowsTableManuscriptEditor',
     });
-    // La capa cuenta en *Nada va de lado* por su nivel: la tabla no la pone.
+    // La capa cuenta en *Nada va de lado* por lo que devuelve: la tabla no la
+    // pone.
     expect(
       FlutterArchitecture.sideways([
         ...loose,
         file(
           '$manuscript/table/container/cell_part_view_table_manuscript_editor.dart',
-          'Widget _b() => layerSubViewManuscriptEditor(1).front;',
+          'Widget _b() => layerManuscriptEditor(1).front;',
         ),
       ]),
       {
-        'Lado · $manuscript/table/container/cell_part_view_table_manuscript_editor.dart · layerSubViewManuscriptEditor',
+        'Lado · $manuscript/table/container/cell_part_view_table_manuscript_editor.dart · layerManuscriptEditor',
       },
+    );
+
+    // Un ámbito se reconoce por su sitio, no por su nombre (caso F20): los del
+    // `container/` se llaman `…_view_…`, y son ámbitos. La vista los pone, y
+    // ninguno pone otro.
+    const plans = 'lib/interface/pages/home/views/plans';
+    final cloud = file(
+      '$plans/container/cloud_plans_view_home.dart',
+      'class CloudPlansViewHome extends StatelessWidget {}',
+    );
+    final split = [
+      file(
+        '$plans/plans_view_home.dart',
+        'class PlansViewHome extends StatelessWidget {}\n'
+            'Widget _a() => CloudPlansViewHome();',
+      ),
+      cloud,
+    ];
+    expect(FlutterArchitecture.builtByOne(split), isEmpty);
+    expect(
+      FlutterArchitecture.sideways([
+        ...split,
+        file(
+          '$plans/container/price_plans_view_home.dart',
+          'Widget _b() => CloudPlansViewHome();',
+        ),
+      ]),
+      {
+        'Lado · $plans/container/price_plans_view_home.dart · CloudPlansViewHome',
+      },
+    );
+    // La vista no comparte `container/` con su ámbito: detrás de un barril
+    // normal los dos son vistas, y a una solo la construye la otra.
+    expect(
+      FlutterArchitecture.builtByOne([
+        file(
+          '$plans/plans_view_home.dart',
+          "export 'container/section_plans_view_home.dart';",
+        ),
+        file(
+          '$plans/container/section_plans_view_home.dart',
+          'class SectionPlansViewHome extends StatelessWidget {}\n'
+              'Widget _a() => CloudPlansViewHome();',
+        ),
+        cloud,
+      ]),
+      {
+        'Vista · $plans/container/section_plans_view_home.dart · CloudPlansViewHome · sub-vista de quien la pone, o la pone la página',
+      },
+    );
+
+    // El tipo que da la vista lo usan todas sus sub-vistas (caso F14). Si la
+    // vista no lo usa, dos ámbitos comparten algo sin que ella lo ponga; y si
+    // en su ámbito hay una pieza, es de ese ámbito.
+    List<FileArchitecture> given({
+      String view = 'final _args = ArgsFormatEditor(1);',
+      String args = 'final class ArgsFormatEditor {}',
+    }) => [
+      file('$format/format_view_editor.dart', view),
+      file('$format/args/args_format_editor.dart', args),
+      file(
+        '$format/table/table_format_editor.dart',
+        'class TableFormatEditor extends StatelessWidget {\n'
+            '  final ArgsFormatEditor args;\n'
+            '}',
+      ),
+    ];
+    const taken =
+        'Lado · $format/table/table_format_editor.dart · ArgsFormatEditor';
+    expect(FlutterArchitecture.sideways(given()), isEmpty);
+    expect(FlutterArchitecture.sideways(given(view: 'final _a = 1;')), {taken});
+    expect(
+      FlutterArchitecture.sideways(
+        given(
+          args:
+              'final class ArgsFormatEditor {}\n'
+              'class BarFormatEditor extends StatelessWidget {}',
+        ),
+      ),
+      {taken},
     );
 
     // Una vista a la que solo construye otra vista: la cabecera solo la pone el
