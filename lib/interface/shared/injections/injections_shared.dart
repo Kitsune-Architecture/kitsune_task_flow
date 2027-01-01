@@ -1,5 +1,5 @@
-/// Barrel de la Estructura `injections/`.
+/// Barrel of the structure `injections/`.
 library;
 
-export 'projects/projects_injection.dart';
-export 'tasks/tasks_injection.dart';
+export 'projects/projects_injection_shared.dart';
+export 'tasks/tasks_injection_shared.dart';

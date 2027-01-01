@@ -1,0 +1,41 @@
+# Checks the example on every change: the generated code up to date, the format,
+# the analysis and the tests (the architecture ones included). The Flutter
+# version is the one in `.fvmrc`: if it changes there, it changes here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.7  # the one in .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Dependencias
+        run: flutter pub get
+
+      - name: Código generado al día
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          git diff --exit-code
+
+      - name: Formato
+        run: dart format --output=none --set-exit-if-changed lib test screenshots
+
+      - name: Análisis
+        run: flutter analyze
+
+      - name: Pruebas
+        run: flutter test

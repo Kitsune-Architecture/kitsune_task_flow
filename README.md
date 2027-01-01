@@ -9,115 +9,99 @@
 <h1 align="center">Kitsune Task Flow</h1>
 
 <p align="center">
-  Reference project & task management app built with
-  <a href="https://github.com/Kitsune-Architecture/kitsune-architecture"><b>Kitsune Architecture</b></a> (v2).
+  The reference Flutter app of
+  <a href="https://github.com/Kitsune-Architecture/kitsune-architecture"><b>Kitsune Architecture</b></a>.
+  It implements <b>Kitsune Architecture 3.0</b> and <b>Kitsune for screens 1.0</b>.
 </p>
 
 ---
 
 ## What it is
 
-Kitsune Task Flow is a small but complete Flutter application whose purpose is
-not the product itself but to **demonstrate the Kitsune Architecture structure
-in a real case**. It manages projects and the tasks that belong to each one,
-persisting everything in a local database.
+A small but complete app that manages **projects and their tasks**, stored in a
+local database. The product is not the point: it exists to show **Kitsune
+Architecture in a real Flutter project**. Every folder, barrel and name follows
+the specification, and the comments explain why each file lives where it lives.
+They are in English, the language `kitsune.json` declares; the texts of the app,
+in Spanish.
 
-Every folder, every barrel and every name in the code follows the architecture's
-rules, and each file's comments explain **why** it lives where it lives. It works
-as a readable template for understanding how the specification translates into a
-concrete Flutter project.
+The Flutter tutorial of Kitsune takes its code and its screenshots from this
+repository, at the tag of its version (`v3.0.0`).
 
-## Features
+<p align="center">
+  <img src="screenshots/images/projects_wide.png" alt="The list of projects" width="640">
+</p>
 
-- List, create and view **projects**.
-- Open a **project's detail** and manage its **tasks**: create, mark as done and
-  list them.
-- Local persistence with **Drift** (SQLite).
-- Tab navigation (Projects / About) with **go_router**.
-- Explicit state handling with typed states (`Initial`, `Loading`, `Empty`,
-  `Loaded`, `Failure`) on top of **Riverpod**.
+## What it shows of Kitsune 3.0
 
-## Architecture
-
-The project implements Kitsune's three fixed layers and their predefined
-structures. Every container (except the Generic one) is exposed only through its
-own **barrel file**; no internal file is imported directly from the outside.
+- **Policy rules** (`core/rules/policies/`): the pure business rules of each
+  domain. Only the service use calls them.
+- **Failures without sentences for people**: `core/` says *why* something
+  failed with the type of the failure or with a code of its domain
+  (`KeyProjectsDataRule`); the interface writes the sentence, in one place
+  (`FailuresHelperShared`). A **refined type** carries data:
+  `TooLongValidationFailuresResponseRule` is a validation with its limit.
+- **The error boundary** of each service, in one place: what it catches goes to
+  the log (`LogConsoleInfra`), not into the failure.
+- **An atomic case between domains**: deleting a project deletes its tasks in
+  the same transaction, declared in `kitsune.json` (`atomic`).
+- **Three coordinating consumers**, one for each thing that can happen when a step fails
+  (`coordinators`): without its backup a project is not deleted, and deleting it asks for the
+  backup as a proof; removing the backups left over does not stop it from opening; and if
+  the backup is not saved after finishing all its tasks, they stay finished and the screen says
+  so.
+- **Kitsune for screens**: layouts and pages, views with their sub-views and
+  parts, the owner in the name (`ProjectsPageHome`,
+  `TaskListViewProjectDetail`), independent components, navigation by name.
+- **Architecture tests** (`test/architecture/`), on every run: the Base,
+  checked by its tool, `kitsune_check_dart`, with the lists of `kitsune.json`
+  (its exceptions can only shrink, and are empty); and the tests Kitsune for
+  screens recommends, with what Flutter adds.
 
 ```
 lib/
-├── main.dart                Entry point (outside the three layers)
-├── configs/                 Global configuration
-│   └── constants/           app/ (name, version) · assets/ (paths)
-├── core/                    Business logic (UI-independent)
-│   ├── rules/               Contracts: services · data · consumers · responses
-│   │   └── responses/failures/container/   5 typed failures
-│   ├── uses/                Implementations: services · origins · adapters
-│   └── infra/               Infrastructure: Drift database (tables)
-└── interface/               Presentation layer (Flutter)
-    ├── app/                 Root widget + router (home, pages)
-    ├── layouts/             Home layout with its pages (projects, about)
-    ├── pages/               Standalone pages (project_detail)
-    └── shared/              components · extensions · injections · logic
+├── main.dart                Startup file (outside the three layers)
+├── configs/                 Global configuration (name, version, assets)
+├── core/
+│   ├── rules/               responses · data · policies · services · consumers
+│   ├── uses/                services · origins · adapters
+│   └── infra/               database (Drift) · files (backups) · console (the log)
+└── interface/
+    ├── app/                 Root widget and router
+    ├── layouts/home/        The shell with its pages: projects, about
+    ├── pages/project_detail/  A standalone page, with its views and logics
+    └── shared/              components · dialogs · extensions · helpers · injections
 ```
-
-Points of the v2 spec that this example materializes:
-
-- **Typed failures** in `core/rules/responses/failures/container/`:
-  `not_found`, `validation`, `conflict`, `unauthorized`, `infrastructure`.
-- **Origin as boundary DTO** and **adapter as firewall** between infrastructure
-  and the domain.
-- **Barrel always** in every container except the Generic one (`container/`).
-- **Reference by identifier** between domains: `Tasks` stores `projectId`, with
-  no embedding; isolation between domains is at the data level.
-- **`shared/logic/`** for domain logic shared across pages (tasks are
-  coordinated from the project detail via a global logic).
-- Deterministic naming and a fixed structure at every level.
-
-## Stack
-
-| Area | Package |
-|---|---|
-| State / DI | `hooks_riverpod`, `flutter_hooks`, `riverpod_annotation` |
-| Routing | `go_router` |
-| Database | `drift`, `sqlite3_flutter_libs`, `path_provider`, `path` |
-| Code generation | `build_runner`, `riverpod_generator`, `drift_dev`, `go_router_builder` |
-| Lints | `flutter_lints` |
-
-## Requirements
-
-- **Flutter 3.44.7** (pinned with [FVM](https://fvm.app) in `.fvmrc`).
-- **Dart SDK** `^3.12.2`.
 
 ## Getting started
 
+Requires **Flutter 3.44.7** (pinned with [FVM](https://fvm.app) in `.fvmrc`).
+With FVM, prefix each command with `fvm`.
+
 ```bash
-# 1. Install dependencies
 flutter pub get
-
-# 2. Generate code (Riverpod, Drift, go_router)
-dart run build_runner build --delete-conflicting-outputs
-
-# 3. Run
+dart run build_runner build --delete-conflicting-outputs   # Riverpod, Drift, go_router
 flutter run
 ```
 
-With FVM: prefix each command with `fvm` (`fvm flutter pub get`, etc.).
-
-## Verification
+## Checks
 
 ```bash
-flutter analyze      # static analysis (flutter_lints)
-flutter test         # tests
+flutter analyze
+flutter test                 # unit, widget and architecture tests
+flutter test screenshots     # regenerates the screenshots of the tutorial
 ```
+
+The screenshots are written to `screenshots/images/`, with a `manifest.json`
+that says which version of the example they come from.
 
 ## License
 
-This project is released under **AGPL-3.0**, like the rest of the Kitsune
-Architecture organization repos.
+**AGPL-3.0**, like the rest of the Kitsune Architecture repositories.
 
 ---
 
 <p align="center">
-  Part of the <a href="https://github.com/Kitsune-Architecture">Kitsune Architecture</a> ecosystem ·
+  Part of <a href="https://github.com/Kitsune-Architecture">Kitsune Architecture</a> ·
   <a href="https://github.com/Kitsune-Architecture/kitsune-architecture">Specification</a>
 </p>

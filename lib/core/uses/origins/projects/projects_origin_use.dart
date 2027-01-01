@@ -1,16 +1,16 @@
 import 'package:kitsune_task_flow/core/infra/infra_core.dart';
 
-/// Dato crudo de un proyecto tal como regresa de `infra/` (fila Drift `Project`),
-/// sin transformar. El origin puede conocer el formato de su fuente; el
-/// agnosticismo se garantiza desde el adapter hacia arriba.
+/// Raw data of a project as it comes back from `infra/` (Drift row `Project`),
+/// untransformed. The origin may know the format of its source; the agnosticism
+/// is guaranteed from the adapter upwards.
 class ProjectsOriginUse {
-  /// Identificador.
+  /// Identifier.
   final int id;
 
-  /// Nombre.
+  /// Name.
   final String name;
 
-  /// Fecha de creación (tal como la entrega la fuente).
+  /// Creation date (as the source gives it).
   final DateTime createdAt;
 
   /// Constructor.
@@ -20,10 +20,7 @@ class ProjectsOriginUse {
     required this.createdAt,
   });
 
-  /// Arma el origin a partir de la fila cruda de la base de datos.
-  factory ProjectsOriginUse.fromRow(Project row) => ProjectsOriginUse(
-    id: row.id,
-    name: row.name,
-    createdAt: row.createdAt,
-  );
+  /// Builds the origin from the raw row of the database.
+  factory ProjectsOriginUse.fromRow(Project row) =>
+      ProjectsOriginUse(id: row.id, name: row.name, createdAt: row.createdAt);
 }

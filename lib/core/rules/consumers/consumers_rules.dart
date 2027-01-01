@@ -1,5 +1,5 @@
-/// Barrel de la Estructura `consumers/`.
+/// Barrel of the structure `consumers/`.
 library;
 
-export 'projects/projects_consumer_rule.dart';
-export 'tasks/tasks_consumer_rule.dart';
+export 'projects/projects_consumers_rules.dart';
+export 'tasks/tasks_consumers_rules.dart';

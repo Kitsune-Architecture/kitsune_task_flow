@@ -1,20 +1,20 @@
 import 'package:kitsune_task_flow/core/infra/infra_core.dart';
 
-/// Dato crudo de una tarea tal como regresa de `infra/` (fila Drift `Task`).
+/// Raw data of a task as it comes back from `infra/` (Drift row `Task`).
 class TasksOriginUse {
   /// Id.
   final int id;
 
-  /// Id del proyecto.
+  /// Id of the project.
   final int projectId;
 
-  /// Título.
+  /// Title.
   final String title;
 
-  /// Completada.
+  /// Completed.
   final bool done;
 
-  /// Fecha de creación.
+  /// Creation date.
   final DateTime createdAt;
 
   /// Constructor.
@@ -26,7 +26,7 @@ class TasksOriginUse {
     required this.createdAt,
   });
 
-  /// Arma el origin a partir de la fila cruda.
+  /// Builds the origin from the raw row.
   factory TasksOriginUse.fromRow(Task row) => TasksOriginUse(
     id: row.id,
     projectId: row.projectId,

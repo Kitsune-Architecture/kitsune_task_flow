@@ -1,0 +1,143 @@
+{
+  "$schema": "https://kitsune-architecture.github.io/kitsune-architecture/schemas/kitsune-3.0.json",
+  "base": "3.0",
+  "language": "en",
+  "note": "This project follows Kitsune Architecture 3.0. This file gives a first look at its three layers; the full rules are in the Kitsune documentation.",
+  "configs": {
+    "note": "Technical configuration: what the system needs to start, such as constants, environments or logs. The Base fixes its form: every container directly in configs/ groups one kind of configuration, and its domains hang from it (R2). The tool already knows how it is built and named; this map only says what each container keeps.",
+    "map": {
+      "constants": { "does": "Fixed values the whole application reads: its name and the paths of its assets." }
+    }
+  },
+  "core": {
+    "note": "Business logic: the rules of the product, and how they are carried out with each technology. The Base fixes all of it but the structures of infra/: its containers, names and barrels are the same in every project, and the tool already knows them. The project creates one structure of infra/ for each outside resource, and this map only says which resource each one is.",
+    "infra": {
+      "map": {
+        "console": { "does": "The console of the device, where the failures caught are logged." },
+        "database": { "does": "The local SQLite database where the projects, their tasks and the list of backups are kept." },
+        "files": { "does": "The files of the backups of the projects." }
+      }
+    }
+  },
+  "interface": {
+    "note": "Entry and exit: what talks to whoever uses the system, here through screens. The project decides its form (R3), based on the recommended form Kitsune for screens 1.0. On top of it, this project adds what is its own.",
+    "global": "shared",
+    "holds": ["app", "layouts", "pages", "shared"],
+    "map": {
+      "app": {
+        "does": "Starts the application: its root, its router and, if the framework has one, its theme.",
+        "holds": ["router"]
+      },
+      "layouts": {
+        "element": "layout",
+        "does": "A screen of several pages, each with its own route, that share a frame.",
+        "holds": ["components", "dialogs", "helpers", "logic", "pages", "views"]
+      },
+      "pages": {
+        "element": "page",
+        "does": "A screen. Directly in interface/ it stands alone, with one route; inside a layout it is one of its routes.",
+        "holds": ["components", "dialogs", "helpers", "logic", "views"]
+      },
+      "views": {
+        "element": "view",
+        "does": "A part of a page or of the frame of a layout. When one of its scopes grows, it goes to a folder of its own.",
+        "ownFolders": true
+      },
+      "dialogs": {
+        "element": "dialog",
+        "does": "A view laid over the page, instead of taking a place in it.",
+        "ownFolders": true
+      },
+      "logic": {
+        "element": "logic",
+        "does": "Coordinates the use cases of the screen that holds it, and keeps its state."
+      },
+      "components": {
+        "element": "component",
+        "does": "A piece of the interface that is reused, and receives everything it shows."
+      },
+      "helpers": {
+        "element": "helper",
+        "does": "A pure function the interface needs, such as the sentence for a failure."
+      },
+      "shared": {
+        "does": "What the whole interface shares, across screens.",
+        "holds": ["components", "dialogs", "extensions", "helpers", "injections", "logic"]
+      },
+      "router": {
+        "element": "router",
+        "does": "Decides which layout or page each route shows."
+      },
+      "extensions": {
+        "element": "extension",
+        "does": "Adds to an existing type what the interface needs to show it, such as a date or a failure."
+      }
+    }
+  },
+  "packages": {
+    "drift": {
+      "layer": "core",
+      "resource": true,
+      "format": { "drift.dart": ["DataClass", "Insertable", "UpdateCompanion"] },
+      "why": "The database of the projects and their tasks"
+    },
+    "path_provider": {
+      "layer": "core",
+      "resource": true,
+      "why": "Where the file of the database lives"
+    },
+    "path": {
+      "layer": "core",
+      "why": "Joins the paths of the disk: how they are written depends on the system it runs on (Uri.base), and that is platform"
+    },
+    "flutter": {
+      "layer": "interface",
+      "why": "The framework of the interface"
+    },
+    "hooks_riverpod": {
+      "layer": "interface",
+      "why": "The state of the screens, and the injections"
+    },
+    "riverpod_annotation": {
+      "layer": "interface",
+      "why": "The logics, generated"
+    },
+    "go_router": {
+      "layer": "interface",
+      "why": "The routes"
+    }
+  },
+  "coordinators": {
+    "RemovalProjectsConsumerRule": {
+      "domains": ["backups"],
+      "why": "A project is not deleted without its backup"
+    },
+    "OpeningProjectsConsumerRule": {
+      "domains": ["backups"],
+      "why": "Opening a project removes first the backups that are left over"
+    },
+    "FinishingTasksConsumerRule": {
+      "domains": ["backups"],
+      "why": "Finishing the tasks of a project keeps a backup of it"
+    }
+  },
+  "proofs": {
+    "GuardedBackupsDataRule": {
+      "domain": "backups",
+      "why": "Only backups can say that the backup of a project is made"
+    }
+  },
+  "atomic": {
+    "lib/core/uses/services/projects/projects_service_use.dart": {
+      "domains": ["tasks"],
+      "why": "Deleting a project deletes its tasks in the same transaction: if the project were deleted and not its tasks, there would be tasks of nobody"
+    }
+  },
+  "inventory": {
+    "lib/core/rules/data/backups/container/backups_data_rule.dart": { "BackupsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/backups/container/guarded_backups_data_rule.dart": { "GuardedBackupsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/projects/container/projects_data_rule.dart": { "ProjectsDataRule.fromParts": "factory" },
+    "lib/core/rules/data/tasks/container/finished_tasks_data_rule.dart": { "FinishedTasksDataRule.fromParts": "factory" },
+    "lib/core/rules/data/tasks/container/tasks_data_rule.dart": { "TasksDataRule.fromParts": "factory" }
+  }
+}

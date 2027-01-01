@@ -1,4 +1,6 @@
-/// Barrel de la Sub-capa `infra/`.
+/// Barrel of `infra/`.
 library;
 
-export 'database/database_infras.dart';
+export 'console/console_infra.dart';
+export 'database/database_infra.dart';
+export 'files/files_infra.dart';

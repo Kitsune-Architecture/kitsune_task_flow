@@ -1,160 +1,112 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:kitsune_task_flow/interface/pages/project_detail/logic/project_detail_logic.dart';
+import 'package:kitsune_task_flow/interface/pages/project_detail/logic/logic_project_detail.dart';
+import 'package:kitsune_task_flow/interface/pages/project_detail/views/views_project_detail.dart';
 import 'package:kitsune_task_flow/interface/shared/shared_interface.dart';
 
-/// Pantalla de detalle de un proyecto. Coordina dos dominios: el proyecto
-/// (`projectDetailLogicProvider`, logic propia) y sus tareas
-/// (`tasksLogicSharedProvider`, logic global).
+// #region page
+/// Detail of a project: standalone page, full screen.
+///
+/// It brings together two domains, each with its logic: the project
+/// (`ProjectDetailLogic`) and its tasks (`TasksLogicProjectDetail`). The page
+/// is the only entry to its views.
 class ProjectDetailPage extends ConsumerWidget {
   /// Constructor.
   const ProjectDetailPage({required this.projectId, super.key});
 
-  /// Id del proyecto.
+  /// Id of the project.
   final int projectId;
 
-  /// Plantilla de ruta (incluye el parámetro del id).
+  /// Route template (with the parameter of the id).
   static const String path = '/project/:projectId';
 
-  /// Nombre de la ruta.
+  /// Name of the route.
   static const String name = 'project_detail';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final projectState = ref.watch(projectDetailLogicProvider(projectId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Detalle del proyecto')),
+      appBar: AppBar(
+        title: const Text('Detalle del proyecto'),
+        actions: [
+          IconButton(
+            tooltip: 'Terminar todas las tareas',
+            onPressed: () => _finish(context, ref),
+            icon: const Icon(Icons.done_all),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _showCreateTaskDialog(context, ref),
+        tooltip: 'Nueva tarea',
+        onPressed: () => _create(context, ref),
         child: const Icon(Icons.add_task),
       ),
-      body: switch (projectState) {
-        ProjectDetailLogicLoading() => const Center(
+      body: switch (ref.watch(projectDetailLogicProvider(projectId))) {
+        LoadingProjectDetail() => const Center(
           child: CircularProgressIndicator(),
         ),
-        ProjectDetailLogicFailure(:final message) => Center(
-          child: Text(message, textAlign: TextAlign.center),
+        FailureProjectDetail(:final failure) => MessageComponentShared(
+          icon: Icons.error_outline,
+          message: FailuresHelperShared.sentence(failure),
         ),
-        ProjectDetailLogicLoaded(:final project) => Column(
+        LoadedProjectDetail(:final project) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    project.name,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Text('Creado: ${project.createdAt.label}'),
-                ],
-              ),
+            HeaderViewProjectDetail(
+              name: project.name,
+              created: project.createdAt.label,
             ),
             const Divider(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-              child: Text('Tareas', style: Theme.of(context).textTheme.titleMedium),
-            ),
-            Expanded(child: _TasksSection(projectId: projectId)),
+            Expanded(child: TaskListViewProjectDetail(projectId: projectId)),
           ],
         ),
       },
     );
   }
 
-  Future<void> _showCreateTaskDialog(BuildContext context, WidgetRef ref) async {
-    var title = '';
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Nueva tarea'),
-        content: TextField(
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Título'),
-          onChanged: (value) => title = value,
-          onSubmitted: (value) => Navigator.of(context).pop(value),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(title),
-            child: const Text('Crear'),
-          ),
-        ],
-      ),
+  /// Finishes every task. If only the backup failed, it says both things: what
+  /// was done and what was not.
+  Future<void> _finish(BuildContext context, WidgetRef ref) async {
+    final result = await ref
+        .read(tasksLogicProjectDetailProvider(projectId).notifier)
+        .finish();
+    if (!context.mounted) {
+      return;
+    }
+    result.resolve(
+      onSuccess: (finished, _) {
+        if (!finished.hasBackup) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Las tareas están terminadas, pero no se pudo guardar la copia.',
+              ),
+            ),
+          );
+        }
+      },
+      onFailure: context.showFailure,
     );
-    if (result == null) return;
-    final error = await ref
-        .read(tasksLogicSharedProvider(projectId).notifier)
-        .create(result);
-    if (error != null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+  }
+
+  /// Asks for the title and creates the task.
+  Future<void> _create(BuildContext context, WidgetRef ref) async {
+    final title = await TextDialogShared.open(
+      context,
+      title: 'Nueva tarea',
+      label: 'Título',
+      confirm: 'Crear',
+    );
+    if (title == null) {
+      return;
+    }
+    final failure = await ref
+        .read(tasksLogicProjectDetailProvider(projectId).notifier)
+        .create(title);
+    if (context.mounted) {
+      context.showFailure(failure);
     }
   }
 }
 
-/// Sección de tareas del proyecto (observa la logic global de tareas).
-class _TasksSection extends ConsumerWidget {
-  const _TasksSection({required this.projectId});
-
-  final int projectId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(tasksLogicSharedProvider(projectId));
-    return switch (state) {
-      TasksLogicSharedLoading() => const Center(child: CircularProgressIndicator()),
-      TasksLogicSharedEmpty() => const MessageViewComponentShared(
-        icon: Icons.check_circle_outline,
-        message: 'No hay tareas aún',
-      ),
-      TasksLogicSharedFailure(:final message) => Center(
-        child: Text(message, textAlign: TextAlign.center),
-      ),
-      TasksLogicSharedLoaded(:final tasks) => ListView.builder(
-        itemCount: tasks.length,
-        itemBuilder: (context, index) {
-          final task = tasks[index];
-          return CheckboxListTile(
-            value: task.done,
-            controlAffinity: ListTileControlAffinity.leading,
-            onChanged: (_) async {
-              final error = await ref
-                  .read(tasksLogicSharedProvider(projectId).notifier)
-                  .toggle(task);
-              if (error != null && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(error)),
-                );
-              }
-            },
-            title: Text(
-              task.title,
-              style: task.done
-                  ? const TextStyle(decoration: TextDecoration.lineThrough)
-                  : null,
-            ),
-            secondary: IconButton(
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () async {
-                final error = await ref
-                    .read(tasksLogicSharedProvider(projectId).notifier)
-                    .delete(task.id);
-                if (error != null && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(error)),
-                  );
-                }
-              },
-            ),
-          );
-        },
-      ),
-    };
-  }
-}
+// #endregion page

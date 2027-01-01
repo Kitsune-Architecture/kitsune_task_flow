@@ -1,18 +1,20 @@
 import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 
-/// Contrato del servicio de proyectos. Clase abstracta pura: sin lógica ni
-/// estado. Toda operación retorna `ResponseRule<T>`.
+/// Contract of the service of projects. Pure abstract class: no logic and no
+/// state. Every operation returns `ResponseRule<T>`.
 abstract class ProjectsServiceRule {
-  /// Lista todos los proyectos.
+  /// Lists every project.
   Future<ResponseRule<List<ProjectsDataRule>>> fetchAll();
 
-  /// Obtiene un proyecto por id. Produce un fallo `not_found_` si no existe.
+  /// Gets a project by id. Produces a `not_found_` failure if it does not
+  /// exist.
   Future<ResponseRule<ProjectsDataRule>> fetchById(int id);
 
-  /// Crea un proyecto con el nombre dado.
+  /// Creates a project with the given name.
   Future<ResponseRule<ProjectsDataRule>> create(String name);
 
-  /// Elimina un proyecto por id. No retorna dato: usa `Unit`.
-  Future<ResponseRule<Unit>> delete(int id);
+  /// Deletes a project by id. **It requires its backup** (R48). It returns no
+  /// data: it uses `Unit`.
+  Future<ResponseRule<Unit>> delete(int id, GuardedBackupsDataRule backup);
 }

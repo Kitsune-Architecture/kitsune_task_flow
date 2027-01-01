@@ -1,5 +1,5 @@
 name: kitsune_task_flow
-description: "A new Flutter project."
+description: "Reference app of Kitsune Architecture 3.0: projects and tasks in Flutter."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 3.0.0+1
 
 environment:
   sdk: ^3.12.2
@@ -33,7 +33,7 @@ dependencies:
 
   cupertino_icons: ^1.0.8
 
-  # Estado e inyección de dependencias (interface/shared/logic e injections)
+  # State and dependency injection (the logics and the injections)
   hooks_riverpod: ^3.2.1
   flutter_hooks: ^0.21.3+1
   riverpod_annotation: ^4.0.2
@@ -41,7 +41,7 @@ dependencies:
   # Routing (interface/app/router)
   go_router: ^17.1.0
 
-  # Infraestructura: base de datos (core/infra)
+  # Infrastructure: database (core/infra)
   drift: ^2.31.0
   sqlite3_flutter_libs: ^0.5.41
   path_provider: ^2.1.5
@@ -51,15 +51,27 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+  # Checks the Base of Kitsune (§8.4): a test of test/architecture/ runs it.
+  # It comes from its repository, at its tag: v3.0.x checks Kitsune 3.0.
+  kitsune_check_dart:
+    git:
+      url: https://github.com/Kitsune-Architecture/kitsune_check_dart
+      path: packages/kitsune_check_dart
+      ref: v3.0.0
+
   flutter_lints: ^6.0.0
 
-  # Generación de código (build_runner)
+  # The tests of the coordinators: the data folder, a temporary one
+  path_provider_platform_interface: ^2.1.3
+  plugin_platform_interface: ^2.1.8
+
+  # Code generation (build_runner)
   build_runner: ^2.11.1
   riverpod_generator: ^4.0.3
   drift_dev: ^2.31.0
   go_router_builder: ^4.2.0
 
-  # Lints específicos de Riverpod (opcional, mejora la DX)
+  # Riverpod-specific lints (optional, improves the DX)
  
   riverpod_lint: ^3.1.3
 
