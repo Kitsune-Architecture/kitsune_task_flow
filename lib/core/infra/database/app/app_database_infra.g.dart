@@ -109,13 +109,13 @@ class $ProjectsTable extends Projects with TableInfo<$ProjectsTable, Project> {
 }
 
 class Project extends DataClass implements Insertable<Project> {
-  /// Identificador autoincremental.
+  /// Auto-incremental identifier.
   final int id;
 
-  /// Nombre del proyecto.
+  /// Name of the project.
   final String name;
 
-  /// Fecha de creación.
+  /// Creation date.
   final DateTime createdAt;
   const Project({
     required this.id,
@@ -411,19 +411,19 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
 }
 
 class Task extends DataClass implements Insertable<Task> {
-  /// Identificador autoincremental.
+  /// Auto-incremental identifier.
   final int id;
 
-  /// Proyecto al que pertenece (referencia por id).
+  /// Project it belongs to (reference by id).
   final int projectId;
 
-  /// Título de la tarea.
+  /// Title of the task.
   final String title;
 
-  /// Si está completada.
+  /// Whether it is completed.
   final bool done;
 
-  /// Fecha de creación.
+  /// Creation date.
   final DateTime createdAt;
   const Task({
     required this.id,
@@ -716,13 +716,13 @@ class $BackupsTable extends Backups with TableInfo<$BackupsTable, Backup> {
 }
 
 class Backup extends DataClass implements Insertable<Backup> {
-  /// Identificador autoincremental.
+  /// Auto-incremental identifier.
   final int id;
 
-  /// Proyecto copiado (referencia por id).
+  /// Project backed up (reference by id).
   final int projectId;
 
-  /// Nombre del archivo.
+  /// Name of the file.
   final String file;
   const Backup({required this.id, required this.projectId, required this.file});
   @override

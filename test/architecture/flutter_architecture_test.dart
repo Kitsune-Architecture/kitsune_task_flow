@@ -4,109 +4,101 @@ import 'exceptions_architecture.dart';
 import 'flutter_architecture.dart';
 import 'scan_architecture.dart';
 
-/// **Las reglas que Kitsune para pantallas y Flutter añaden** a las de la
-/// Base, que comprueba su herramienta (`kitsune_architecture_test.dart`). Las seis últimas nacen sin lista de excepciones.
+/// **The rules that Kitsune for screens and Flutter add** to those of the Base,
+/// which its tool checks (`kitsune_architecture_test.dart`). The last six start
+/// without a list of exceptions.
 void main() {
   final files = ScanArchitecture.files();
 
-  test('Dueño · el dueño va en el nombre, al final', () {
-    expectRuleArchitecture('Dueño', FlutterArchitecture.owner(files));
+  test('Owner · the owner goes in the name, at the end', () {
+    expectRuleArchitecture('Owner', FlutterArchitecture.owner(files));
   });
 
-  test('Familia · una clase de una familia de Flutter acaba como ella', () {
-    expectNoFaultsArchitecture('Familia', FlutterArchitecture.family(files));
+  test('Family · a class of a Flutter family ends like it', () {
+    expectNoFaultsArchitecture('Family', FlutterArchitecture.family(files));
   });
 
-  test('Ajena · una pieza de una pantalla solo la usa su pantalla', () {
-    expectRuleArchitecture('Ajena', FlutterArchitecture.foreign(files));
+  test('Foreign · a piece of a screen is only used by its screen', () {
+    expectRuleArchitecture('Foreign', FlutterArchitecture.foreign(files));
   });
 
-  test('Puerta · un layout solo exporta sus páginas, y una página, nada', () {
-    expectRuleArchitecture('Puerta', FlutterArchitecture.door(files));
+  test('Door · a layout only exports its pages, and a page, nothing', () {
+    expectRuleArchitecture('Door', FlutterArchitecture.door(files));
   });
 
-  test('Nivel · lo que devuelve un widget en una vista lleva su nivel', () {
-    expectRuleArchitecture('Nivel', FlutterArchitecture.level(files));
+  test('Level · what returns a widget in a view carries its level', () {
+    expectRuleArchitecture('Level', FlutterArchitecture.level(files));
   });
 
-  test('Pieza · una pieza privada de una vista dice su nivel', () {
-    expectRuleArchitecture('Pieza', FlutterArchitecture.piece(files));
+  test('Piece · a private piece of a view says its level', () {
+    expectRuleArchitecture('Piece', FlutterArchitecture.piece(files));
   });
 
-  test('Componente · las piezas de un componente no llevan nivel', () {
+  test('Component · the pieces of a component carry no level', () {
     expectRuleArchitecture(
-      'Componente',
+      'Component',
       FlutterArchitecture.componentLevel(files),
     );
   });
 
-  test('Principal · un nombre con el tipo de una pieza es el del archivo', () {
-    expectRuleArchitecture('Principal', FlutterArchitecture.principal(files));
+  test('Main · a name with the type of a piece is the one of the file', () {
+    expectRuleArchitecture('Main', FlutterArchitecture.principal(files));
   });
 
-  test('Parte · una parte no lee la lógica', () {
-    expectRuleArchitecture('Parte', FlutterArchitecture.part(files));
+  test('Part · a part does not read the logic', () {
+    expectRuleArchitecture('Part', FlutterArchitecture.part(files));
   });
 
-  test('Independiente · un componente lo recibe todo por parámetros', () {
+  test('Independent · a component receives everything through parameters', () {
     expectNoFaultsArchitecture(
-      'Independiente',
+      'Independent',
       FlutterArchitecture.independent(files),
     );
   });
 
-  test('Ayudante · un ayudante conoce tipos, no lee estado', () {
-    expectNoFaultsArchitecture('Ayudante', FlutterArchitecture.helper(files));
+  test('Helper · a helper knows types, it does not read state', () {
+    expectNoFaultsArchitecture('Helper', FlutterArchitecture.helper(files));
   });
 
-  test('Lógica · una lógica no conoce las piezas', () {
-    expectNoFaultsArchitecture('Lógica', FlutterArchitecture.logic(files));
+  test('Logic · a logic does not know the pieces', () {
+    expectNoFaultsArchitecture('Logic', FlutterArchitecture.logic(files));
   });
 
-  test('Lado · ni una sub-vista pone otra, ni la vista una parte', () {
-    expectNoFaultsArchitecture('Lado', FlutterArchitecture.sideways(files));
+  test('Side · no sub-view places another, nor the view a part', () {
+    expectNoFaultsArchitecture('Side', FlutterArchitecture.sideways(files));
   });
 
-  test('Privada · una pieza que solo usa su archivo es privada', () {
-    expectNoFaultsArchitecture('Privada', FlutterArchitecture.hidden(files));
+  test('Private · a piece only its file uses is private', () {
+    expectNoFaultsArchitecture('Private', FlutterArchitecture.hidden(files));
+  });
+
+  test('Static · a piece has no public statics, except its entry', () {
+    expectNoFaultsArchitecture(
+      'Static',
+      FlutterArchitecture.staticMember(files),
+    );
+  });
+
+  test('Loose · what is loose and public in a view is a piece or an entry', () {
+    expectNoFaultsArchitecture('Loose', FlutterArchitecture.loose(files));
   });
 
   test(
-    'Estático · una pieza no tiene estáticos públicos, salvo su entrada',
+    'View · a view only another one builds is its scope, or the page places it',
     () {
-      expectNoFaultsArchitecture(
-        'Estático',
-        FlutterArchitecture.staticMember(files),
-      );
+      expectNoFaultsArchitecture('View', FlutterArchitecture.builtByOne(files));
     },
   );
 
-  test(
-    'Suelto · lo público suelto de una vista es una pieza o una entrada',
-    () {
-      expectNoFaultsArchitecture('Suelto', FlutterArchitecture.loose(files));
-    },
-  );
-
-  test(
-    'Vista · una vista a la que solo construye otra es su ámbito, o la pone la página',
-    () {
-      expectNoFaultsArchitecture(
-        'Vista',
-        FlutterArchitecture.builtByOne(files),
-      );
-    },
-  );
-
-  test('Mixin · nada se mezcla en las vistas', () {
+  test('Mixin · nothing is mixed into the views', () {
     expectNoFaultsArchitecture('Mixin', FlutterArchitecture.mixin(files));
   });
 
-  test('Las reglas ven lo que tienen que ver', () {
+  test('The rules see what they have to see', () {
     FileArchitecture file(String path, String source) =>
         FileArchitecture(path: path, source: source);
 
-    // Un nombre sin su dueño.
+    // A name without its owner.
     expect(
       FlutterArchitecture.owner([
         file(
@@ -115,10 +107,10 @@ void main() {
         ),
       ]),
       contains(
-        'Dueño · lib/interface/pages/project_detail/views/task_list/task_list_view_project_detail.dart · TaskListView',
+        'Owner · lib/interface/pages/project_detail/views/task_list/task_list_view_project_detail.dart · TaskListView',
       ),
     );
-    // Una función pública solo lleva el orden si devuelve una pieza.
+    // A public function only carries the order if it returns a piece.
     expect(
       FlutterArchitecture.owner([
         file(
@@ -128,9 +120,9 @@ void main() {
               ';',
         ),
       ]),
-      {'Dueño · lib/interface/shared/helpers/x/x_helper_shared.dart · badge'},
+      {'Owner · lib/interface/shared/helpers/x/x_helper_shared.dart · badge'},
     );
-    // Una vista de otra pantalla.
+    // A view of another screen.
     expect(
       FlutterArchitecture.foreign([
         file(
@@ -140,7 +132,7 @@ void main() {
       ]),
       hasLength(1),
     );
-    // El barril de encima, que las deja salir a todos.
+    // The barrel above, which lets them out to everyone.
     expect(
       FlutterArchitecture.foreign([
         file(
@@ -150,11 +142,11 @@ void main() {
         ),
       ]),
       {
-        'Ajena · lib/interface/pages/pages_interface.dart · lib/interface/pages/project_detail/views/views_project_detail.dart',
+        'Foreign · lib/interface/pages/pages_interface.dart · lib/interface/pages/project_detail/views/views_project_detail.dart',
       },
     );
-    // Una página que exporta sus vistas, y un layout que exporta las suyas: de
-    // un layout solo salen sus páginas.
+    // A page that exports its views, and a layout that exports its own: only
+    // its pages leave a layout.
     expect(
       FlutterArchitecture.door([
         file(
@@ -176,12 +168,12 @@ void main() {
         ),
       ]),
       {
-        'Puerta · lib/interface/pages/project_detail/project_detail_page.dart · lib/interface/pages/project_detail/views/views_project_detail.dart',
-        'Puerta · lib/interface/layouts/home/home_layout.dart · lib/interface/layouts/home/views/views_home.dart',
-        'Puerta · lib/interface/layouts/home/pages/projects/projects_page_home.dart · lib/interface/layouts/home/pages/projects/views/views_projects_home.dart',
+        'Door · lib/interface/pages/project_detail/project_detail_page.dart · lib/interface/pages/project_detail/views/views_project_detail.dart',
+        'Door · lib/interface/layouts/home/home_layout.dart · lib/interface/layouts/home/views/views_home.dart',
+        'Door · lib/interface/layouts/home/pages/projects/projects_page_home.dart · lib/interface/layouts/home/pages/projects/views/views_projects_home.dart',
       },
     );
-    // Un método de una vista sin nivel.
+    // A method of a view without a level.
     expect(
       FlutterArchitecture.level([
         file(
@@ -191,7 +183,7 @@ void main() {
       ]),
       hasLength(1),
     );
-    // El estado de una vista no es una pieza; un widget privado sin nivel, sí.
+    // The state of a view is not a piece; a private widget without a level is.
     expect(
       FlutterArchitecture.piece([
         file(
@@ -203,10 +195,10 @@ void main() {
         ),
       ]),
       {
-        'Pieza · lib/interface/pages/project_detail/views/task_list/task_list_view_project_detail.dart · _HeaderView',
+        'Piece · lib/interface/pages/project_detail/views/task_list/task_list_view_project_detail.dart · _HeaderView',
       },
     );
-    // Una pieza de un componente con nombre de nivel; `Viewport` no lo es.
+    // A piece of a component with a level name; `Viewport` is not one.
     expect(
       FlutterArchitecture.componentLevel([
         file(
@@ -217,11 +209,11 @@ void main() {
         ),
       ]),
       {
-        'Componente · lib/interface/shared/components/cover/cover_component_shared.dart · _LazyImageView',
-        'Componente · lib/interface/shared/components/cover/cover_component_shared.dart · _captionSubView',
+        'Component · lib/interface/shared/components/cover/cover_component_shared.dart · _LazyImageView',
+        'Component · lib/interface/shared/components/cover/cover_component_shared.dart · _captionSubView',
       },
     );
-    // Un estado con el tipo de su lógica, y dos lógicas en un archivo.
+    // A state with the type of its logic, and two logics in one file.
     expect(
       FlutterArchitecture.principal([
         file(
@@ -237,12 +229,12 @@ void main() {
         ),
       ]),
       {
-        'Principal · lib/interface/shared/logic/files/files_logic_shared.dart · StateFilesLogicShared',
-        'Principal · lib/interface/pages/editor/logic/catalog/catalog_logic_editor.dart · LabelsCatalogLogicEditor',
-        'Principal · lib/interface/pages/editor/logic/catalog/catalog_logic_editor.dart · CategoriesCatalogLogicEditor',
+        'Main · lib/interface/shared/logic/files/files_logic_shared.dart · StateFilesLogicShared',
+        'Main · lib/interface/pages/editor/logic/catalog/catalog_logic_editor.dart · LabelsCatalogLogicEditor',
+        'Main · lib/interface/pages/editor/logic/catalog/catalog_logic_editor.dart · CategoriesCatalogLogicEditor',
       },
     );
-    // Un dominio que se llama como un tipo: la palabra es el concepto…
+    // A domain named like a type: the word is the concept…
     expect(
       FlutterArchitecture.principal([
         file(
@@ -257,8 +249,8 @@ void main() {
       ]),
       isEmpty,
     );
-    // …pero el archivo propio de una pantalla, que no repite a su dueño, sigue
-    // teniendo un solo principal.
+    // …but a screen's own file, which does not repeat its owner, still has a
+    // single main one.
     expect(
       FlutterArchitecture.principal([
         file(
@@ -275,12 +267,12 @@ void main() {
         ),
       ]),
       {
-        'Principal · lib/interface/pages/editor/editor_page.dart · OtherPage',
-        'Principal · lib/interface/pages/editor/logic/editor/editor_logic.dart · StateEditorLogic',
-        'Principal · lib/interface/layouts/home/pages/detail/detail_page_home.dart · OtherDetailPageHome',
+        'Main · lib/interface/pages/editor/editor_page.dart · OtherPage',
+        'Main · lib/interface/pages/editor/logic/editor/editor_logic.dart · StateEditorLogic',
+        'Main · lib/interface/layouts/home/pages/detail/detail_page_home.dart · OtherDetailPageHome',
       },
     );
-    // La carpeta de un ayudante, y un mixin sin su dueño.
+    // The folder of a helper, and a mixin without its owner.
     expect(
       FlutterArchitecture.owner([
         file(
@@ -293,11 +285,11 @@ void main() {
         ),
       ]),
       {
-        'Dueño · lib/interface/pages/editor/helpers/link/container/address_reason_helper_editor.dart',
-        'Dueño · lib/interface/pages/editor/logic/rail/container/jump_rail_logic_editor.dart · JumpRailLogic',
+        'Owner · lib/interface/pages/editor/helpers/link/container/address_reason_helper_editor.dart',
+        'Owner · lib/interface/pages/editor/logic/rail/container/jump_rail_logic_editor.dart · JumpRailLogic',
       },
     );
-    // Una parte que lee la lógica.
+    // A part that reads the logic.
     expect(
       FlutterArchitecture.part([
         file(
@@ -307,7 +299,7 @@ void main() {
       ]),
       hasLength(1),
     );
-    // Un archivo de un componente que no lleva el nombre de su carpeta.
+    // A file of a component that does not carry the name of its folder.
     expect(
       FlutterArchitecture.owner([
         file(
@@ -320,10 +312,10 @@ void main() {
         ),
       ]),
       {
-        'Dueño · lib/interface/pages/editor/components/notes/container/note_row_component_editor.dart',
+        'Owner · lib/interface/pages/editor/components/notes/container/note_row_component_editor.dart',
       },
     );
-    // En una familia de Flutter, el dueño va antes del sufijo.
+    // In a Flutter family, the owner goes before the suffix.
     final intents = [
       file(
         'lib/interface/pages/editor/editor_page.dart',
@@ -333,17 +325,17 @@ void main() {
       ),
     ];
     expect(FlutterArchitecture.family(intents), {
-      'Familia · lib/interface/pages/editor/editor_page.dart · SaveSummaryIntentEditor · Intent',
+      'Family · lib/interface/pages/editor/editor_page.dart · SaveSummaryIntentEditor · Intent',
     });
     expect(
       FlutterArchitecture.owner(intents),
       isNot(
         contains(
-          'Dueño · lib/interface/pages/editor/editor_page.dart · SaveSummaryEditorIntent',
+          'Owner · lib/interface/pages/editor/editor_page.dart · SaveSummaryEditorIntent',
         ),
       ),
     );
-    // Un componente que importa los textos del proyecto.
+    // A component that imports the texts of the project.
     expect(
       FlutterArchitecture.independent([
         file(
@@ -353,10 +345,10 @@ void main() {
       ]),
       hasLength(1),
     );
-    // Un componente que entra por el barril de `shared/`: usa otro componente,
-    // y eso puede; un ayudante, un injection y un texto, no. Un campo suyo que
-    // se llama como un texto es suyo, y una palabra en una cadena no es un
-    // nombre.
+    // A component that comes in through the barrel of `shared/`: it uses
+    // another component, and that it may; a helper, an injection and a text,
+    // no. A field of its own named like a text is its own, and a word in a
+    // string is not a name.
     expect(
       FlutterArchitecture.independent([
         file(
@@ -391,15 +383,15 @@ void main() {
         ),
       ]),
       {
-        'Independiente · lib/interface/pages/editor/components/x/x_component_editor.dart:7 · helpers · shortDate',
-        'Independiente · lib/interface/pages/editor/components/x/x_component_editor.dart:8 · injections · xInjectionProvider',
-        'Independiente · lib/interface/pages/editor/components/x/x_component_editor.dart:9 · texts · titleTextShared',
+        'Independent · lib/interface/pages/editor/components/x/x_component_editor.dart:7 · helpers · shortDate',
+        'Independent · lib/interface/pages/editor/components/x/x_component_editor.dart:8 · injections · xInjectionProvider',
+        'Independent · lib/interface/pages/editor/components/x/x_component_editor.dart:9 · texts · titleTextShared',
       },
     );
-    // Lo que no hace tampoco lo hace por otro: ni un `of(context)` del
-    // proyecto, ni una extensión que navega o que usa el núcleo. El tema de
-    // Flutter, una extensión que no usa nada de eso y lo que da su propio
-    // componente, sí.
+    // What it does not do it does not do through another either: neither an
+    // `of(context)` of the project, nor an extension that navigates or uses the
+    // core. Flutter's theme, an extension that uses none of that and what its
+    // own component gives, yes.
     expect(
       FlutterArchitecture.independent([
         file(
@@ -447,17 +439,17 @@ void main() {
         ),
       ]),
       {
-        'Independiente · lib/interface/shared/components/x/x_component_shared.dart:4 · FrameComponentShared.of',
-        'Independiente · lib/interface/shared/components/x/x_component_shared.dart:5 · go_router · openAbout',
-        'Independiente · lib/interface/shared/components/x/x_component_shared.dart:6 · core · showFailure',
+        'Independent · lib/interface/shared/components/x/x_component_shared.dart:4 · FrameComponentShared.of',
+        'Independent · lib/interface/shared/components/x/x_component_shared.dart:5 · go_router · openAbout',
+        'Independent · lib/interface/shared/components/x/x_component_shared.dart:6 · core · showFailure',
       },
     );
-    // **Y se sigue la cadena hasta el final**: un `of` que llama a otro, o
-    // que está en otro archivo de su componente; uno que busca un widget, que
-    // da una función o que usa una extensión; una función suelta; un
-    // constructor que recibe el `context`, o una clase que lo guarda; lo que se
-    // hereda; y una extensión, de cualquier tipo que un componente pueda tener,
-    // que llama a un `of`, que busca ella o que usa otra.
+    // **And the chain is followed to the end**: an `of` that calls another, or
+    // that is in another file of its component; one that looks up a widget,
+    // that gives a function or that uses an extension; a loose function; a
+    // constructor that receives the `context`, or a class that keeps it; what
+    // is inherited; and an extension, of any type a component can have, that
+    // calls an `of`, that looks it up itself or that uses another.
     Set<String> used(String code) => {
       for (final fault in FlutterArchitecture.independent([
         file(
@@ -616,7 +608,7 @@ extension ClearExtensionShared on BuildContext {
       ('context.wideFrame', 'FrameComponentShared.of · wideFrame'),
       ('context.tallFrame', 'FrameComponentShared · tallFrame'),
       ('context.clearFailure()', 'core · clearFailure'),
-      // Tampoco si el `context` se llama de otra forma, ni si lo busca él.
+      // Nor if the `context` has another name, nor if it looks it up itself.
       (
         'Builder(builder: (inner) => FrameComponentShared.of(inner))',
         'FrameComponentShared.of',
@@ -625,8 +617,11 @@ extension ClearExtensionShared on BuildContext {
         'context.dependOnInheritedWidgetOfExactType<FrameComponentShared>()',
         'FrameComponentShared',
       ),
-      // Sin el tipo no se sabe qué busca: hay que decirlo.
-      ('context.dependOnInheritedWidgetOfExactType()', 'búsqueda sin su tipo'),
+      // Without the type it is not known what it looks up: it has to be said.
+      (
+        'context.dependOnInheritedWidgetOfExactType()',
+        'lookup without its type',
+      ),
       (
         'InheritedModel.inheritFrom<FrameComponentShared>(context)',
         'FrameComponentShared',
@@ -649,9 +644,9 @@ extension ClearExtensionShared on BuildContext {
     expect(used('class _X extends StateFrameComponentShared<X> {}'), {
       'extends StateFrameComponentShared',
     });
-    // Un `of` que solo da el tema, buscar un widget de Flutter, usar un
-    // componente que lee lo suyo y un nombre que también tiene una extensión de
-    // un tipo del núcleo, sí.
+    // An `of` that only gives the theme, looking up a Flutter widget, using a
+    // component that reads its own and a name that an extension of a type of
+    // the core also has, yes.
     for (final call in const [
       'FrameComponentShared.colorOf(context)',
       'context.findAncestorWidgetOfExactType<EditableText>()',
@@ -664,7 +659,7 @@ extension ClearExtensionShared on BuildContext {
         reason: call,
       );
     }
-    // Un componente que importa el núcleo y lee un provider.
+    // A component that imports the core and reads a provider.
     expect(
       FlutterArchitecture.independent([
         file(
@@ -675,8 +670,8 @@ extension ClearExtensionShared on BuildContext {
       ]),
       hasLength(2),
     );
-    // De una cadena se ve lo que interpola, aunque lleve otra dentro, y nada
-    // más: ni su texto, ni un comentario, ni una cadena `r'…'`.
+    // Of a string, what it interpolates is seen, even if it has another inside,
+    // and nothing else: neither its text, nor a comment, nor an `r'…'` string.
     expect(
       RegExp(r'\w+')
           .allMatches(
@@ -692,7 +687,7 @@ l ${five}
           .map((match) => match.group(0)),
       ['one', 'read', 'map', 'two', 'three', 'four', 'five'],
     );
-    // Un ayudante que lee estado.
+    // A helper that reads state.
     expect(
       FlutterArchitecture.helper([
         file(
@@ -702,8 +697,9 @@ l ${five}
       ]),
       hasLength(2),
     );
-    // Un ayudante no recibe un consumer: recibe una función que da la
-    // decisión, y el consumer lo lee la lógica que lo llama (caso F19).
+    // A helper does not receive a consumer: it receives a function that gives
+    // the decision, and the consumer is read by the logic that calls it (case
+    // F19).
     expect(
       FlutterArchitecture.helper([
         file(
@@ -713,14 +709,14 @@ l ${five}
         ),
       ]),
       {
-        'Ayudante · lib/interface/shared/helpers/x/x_helper_shared.dart:1 · TasksConsumerRule',
+        'Helper · lib/interface/shared/helpers/x/x_helper_shared.dart:1 · TasksConsumerRule',
       },
     );
 
-    // Nada va de lado: el ámbito de la forma pone el texto y sus marcas; en el
-    // archivo de la vista, una sub-vista pone un ámbito, y la vista, una parte.
-    // La vista sí pone sus ámbitos, y cada ámbito, lo suyo. De lo estático,
-    // solo cuenta lo público de una pieza que no la construye.
+    // Nothing goes sideways: the scope of the shape places the text and its
+    // marks; in the file of the view, a sub-view places a scope, and the view,
+    // a part. The view does place its scopes, and each scope, its own. Of what
+    // is static, only what is public in a piece and does not build it counts.
     const format = 'lib/interface/pages/editor/views/format';
     const view = '$format/format_view_editor.dart';
     const text = '$format/text/text_sub_view_format_editor.dart';
@@ -776,29 +772,29 @@ l ${five}
     ];
     const shape = '$format/shape/shape_sub_view_format_editor.dart';
     expect(FlutterArchitecture.sideways(views), {
-      'Lado · $shape · TextSubViewFormatEditor',
-      'Lado · $shape · MarksSubViewTextFormatEditor',
-      'Lado · $view · _r · rowPartViewTextFormatEditor',
-      'Lado · $view · _bodySubViewFormatEditor · ShapeSubViewFormatEditor',
-      // Un método de la vista con nivel es una pieza suya, aunque esté dentro
-      // de la clase; `build` y otro método sin nivel son de la vista, y una
-      // clase de datos o un registro, también.
-      'Lado · $view · _barPartViewFormatEditor · ShapeSubViewFormatEditor',
+      'Side · $shape · TextSubViewFormatEditor',
+      'Side · $shape · MarksSubViewTextFormatEditor',
+      'Side · $view · _r · rowPartViewTextFormatEditor',
+      'Side · $view · _bodySubViewFormatEditor · ShapeSubViewFormatEditor',
+      // A method of the view with a level is a piece of it, even inside the
+      // class; `build` and another method without a level belong to the view,
+      // and so do a data class or a record.
+      'Side · $view · _barPartViewFormatEditor · ShapeSubViewFormatEditor',
     });
     expect(FlutterArchitecture.hidden(views), {
-      'Privada · $text · RulerSubViewTextFormatEditor',
+      'Private · $text · RulerSubViewTextFormatEditor',
     });
     expect(FlutterArchitecture.staticMember(views), {
-      'Estático · $text · MarksSubViewTextFormatEditor.gap',
-      'Estático · $text · MarksSubViewTextFormatEditor.inner',
-      'Estático · $text · MarksSubViewTextFormatEditor.later',
+      'Static · $text · MarksSubViewTextFormatEditor.gap',
+      'Static · $text · MarksSubViewTextFormatEditor.inner',
+      'Static · $text · MarksSubViewTextFormatEditor.later',
     });
 
-    // Lo suelto de una vista: la tabla calcula dónde cae el cursor, mete sus
-    // piezas en la lista de otro, pinta en un `Canvas` y guarda una constante;
-    // nada de eso es una pieza. La capa devuelve un registro con
-    // piezas, y la vista la pone; el diálogo abre su pieza; lo que pinta y
-    // lo privado no cuentan.
+    // What is loose in a view: the table works out where the cursor falls, puts
+    // its pieces in the list of another, paints on a `Canvas` and keeps a
+    // constant; none of that is a piece. The layer returns a record with
+    // pieces, and the view places it; the dialog opens its piece; what paints
+    // and what is private do not count.
     const manuscript = 'lib/interface/pages/editor/views/manuscript';
     const table = '$manuscript/table/table_sub_view_manuscript_editor.dart';
     const layer = '$manuscript/layer/layer_sub_view_manuscript_editor.dart';
@@ -844,15 +840,15 @@ l ${five}
       ),
     ];
     expect(FlutterArchitecture.loose(loose), {
-      'Suelto · $table · spotTableManuscriptEditor',
-      'Suelto · $table · freeTableManuscriptEditor',
-      'Suelto · $table · paintTableManuscriptEditor',
-      'Suelto · $table · gapTableManuscriptEditor',
-      'Suelto · $table · widthSubViewManuscriptEditor',
-      'Suelto · $table · rowsTableManuscriptEditor',
+      'Loose · $table · spotTableManuscriptEditor',
+      'Loose · $table · freeTableManuscriptEditor',
+      'Loose · $table · paintTableManuscriptEditor',
+      'Loose · $table · gapTableManuscriptEditor',
+      'Loose · $table · widthSubViewManuscriptEditor',
+      'Loose · $table · rowsTableManuscriptEditor',
     });
-    // La capa cuenta en *Nada va de lado* por lo que devuelve: la tabla no la
-    // pone.
+    // The layer counts in *Nothing goes sideways* by what it returns: the table
+    // does not place it.
     expect(
       FlutterArchitecture.sideways([
         ...loose,
@@ -862,13 +858,13 @@ l ${five}
         ),
       ]),
       {
-        'Lado · $manuscript/table/container/cell_part_view_table_manuscript_editor.dart · layerManuscriptEditor',
+        'Side · $manuscript/table/container/cell_part_view_table_manuscript_editor.dart · layerManuscriptEditor',
       },
     );
 
-    // Un ámbito se reconoce por su sitio, no por su nombre (caso F20): los del
-    // `container/` se llaman `…_view_…`, y son ámbitos. La vista los pone, y
-    // ninguno pone otro.
+    // A scope is recognized by its place, not by its name (case F20): those of
+    // the `container/` are called `…_view_…`, and they are scopes. The view
+    // places them, and none places another.
     const plans = 'lib/interface/pages/home/views/plans';
     final cloud = file(
       '$plans/container/cloud_plans_view_home.dart',
@@ -892,11 +888,11 @@ l ${five}
         ),
       ]),
       {
-        'Lado · $plans/container/price_plans_view_home.dart · CloudPlansViewHome',
+        'Side · $plans/container/price_plans_view_home.dart · CloudPlansViewHome',
       },
     );
-    // La vista no comparte `container/` con su ámbito: detrás de un barril
-    // normal los dos son vistas, y a una solo la construye la otra.
+    // The view does not share a `container/` with its scope: behind a normal
+    // barrel both are views, and one is only built by the other.
     expect(
       FlutterArchitecture.builtByOne([
         file(
@@ -911,13 +907,13 @@ l ${five}
         cloud,
       ]),
       {
-        'Vista · $plans/container/section_plans_view_home.dart · CloudPlansViewHome · sub-vista de quien la pone, o la pone la página',
+        'View · $plans/container/section_plans_view_home.dart · CloudPlansViewHome · sub-view of who places it, or the page places it',
       },
     );
 
-    // El tipo que da la vista lo usan todas sus sub-vistas (caso F14). Si la
-    // vista no lo usa, dos ámbitos comparten algo sin que ella lo ponga; y si
-    // en su ámbito hay una pieza, es de ese ámbito.
+    // The type the view gives is used by all its sub-views (case F14). If the
+    // view does not use it, two scopes share something without the view placing
+    // it; and if there is a piece in its scope, it belongs to that scope.
     List<FileArchitecture> given({
       String view = 'final _args = ArgsFormatEditor(1);',
       String args = 'final class ArgsFormatEditor {}',
@@ -932,7 +928,7 @@ l ${five}
       ),
     ];
     const taken =
-        'Lado · $format/table/table_format_editor.dart · ArgsFormatEditor';
+        'Side · $format/table/table_format_editor.dart · ArgsFormatEditor';
     expect(FlutterArchitecture.sideways(given()), isEmpty);
     expect(FlutterArchitecture.sideways(given(view: 'final _a = 1;')), {taken});
     expect(
@@ -946,10 +942,11 @@ l ${five}
       {taken},
     );
 
-    // Una vista a la que solo construye otra vista: la cabecera solo la pone el
-    // explorador. El navegador lo pone la página, y el explorador solo usa un
-    // estático suyo; la tarjeta la ponen la página y el explorador, este por un
-    // constructor con nombre. Y el menú, un `mixin` del estado, no es un sitio.
+    // A view that only another view builds: the header is only placed by the
+    // explorer. The navigator is placed by the page, and the explorer only uses
+    // a static of it; the card is placed by the page and the explorer, the
+    // latter through a named constructor. And the menu, a `mixin` of the state,
+    // is not a place.
     const editor = 'lib/interface/pages/editor';
     const explorer = '$editor/views/explorer/explorer_view_editor.dart';
     final built = [
@@ -989,7 +986,7 @@ l ${five}
       ),
     ];
     expect(FlutterArchitecture.builtByOne(built), {
-      'Vista · $explorer · HeaderViewEditor · sub-vista de quien la pone, o la pone la página',
+      'View · $explorer · HeaderViewEditor · sub-view of who places it, or the page places it',
     });
     expect(FlutterArchitecture.mixin(built), {
       'Mixin · $editor/views/node_menu/node_menu_view_editor.dart · NodeMenuViewEditor',

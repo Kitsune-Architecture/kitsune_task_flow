@@ -15,9 +15,9 @@ import 'package:kitsune_task_flow/core/infra/infra_core.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-/// Los services reales, con la base de datos y el disco reales. **Los fallos son
-/// de verdad**: un disparador de SQLite que aborta la escritura, o una carpeta
-/// que no se puede crear. Ningún doble.
+/// The real services, with the real database and the real disk. **The failures
+/// are true ones**: a SQLite trigger that aborts the write, or a folder that
+/// cannot be created. No doubles.
 class _Folder extends PathProviderPlatform with MockPlatformInterfaceMixin {
   _Folder(this.path);
   final String path;
@@ -25,9 +25,9 @@ class _Folder extends PathProviderPlatform with MockPlatformInterfaceMixin {
   Future<String?> getApplicationDocumentsPath() async => path;
 }
 
-/// **Otra conexión al mismo archivo**, para mirar las tablas y provocar los
-/// fallos: `AppDatabaseInfra` solo da sus operaciones, y ninguna es para las
-/// pruebas.
+/// **Another connection to the same file**, to look at the tables and cause the
+/// failures: `AppDatabaseInfra` only gives its operations, and none is for the
+/// tests.
 class _Side extends GeneratedDatabase {
   _Side(super.executor);
   @override
@@ -74,7 +74,7 @@ void main() {
               .getSingle())
           .read<int>('n');
 
-  /// Hace que [operation] sobre [table] falle de verdad.
+  /// Makes [operation] on [table] truly fail.
   Future<void> breakIt(String operation, String table) =>
       database.customStatement(
         'CREATE TRIGGER broken_${operation}_$table BEFORE $operation ON $table '
@@ -96,7 +96,7 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     folder = Directory.systemTemp.createTempSync('coordinadores');
     PathProviderPlatform.instance = _Folder(folder.path);
-    // La primera consulta crea el archivo y sus tablas.
+    // The first query creates the file and its tables.
     await AppDatabaseInfra.instance.allProjects();
     database = _Side(
       NativeDatabase(File('${folder.path}/kitsune_task_flow.sqlite')),
@@ -125,36 +125,45 @@ void main() {
     return id;
   }
 
-  group('1 · el fallo detiene, con comprobante (borrar con copia)', () {
-    test('todo bien: se copia y se borra', () async {
+  group('1 · the failure stops it, with a proof (deleting with a backup)', () {
+    test('all well: it is backed up and deleted', () async {
       final id = await projectWithTasks();
       expect(failureOf(await removal.delete(id)), isNull);
       expect((await rows('projects'), await rows('tasks')), (0, 0));
       expect((await rows('backups'), files()), (1, 1));
     });
-    test('falla la copia: sale su fallo y no se borra nada', () async {
-      final id = await projectWithTasks();
-      File(backupsFolder().path).writeAsStringSync('no es una carpeta');
-      expect(failureOf(await removal.delete(id)), isDown);
-      expect((await rows('projects'), await rows('tasks')), (1, 2));
-    });
-    test('falla el borrado: sale su fallo y la copia se queda', () async {
-      final id = await projectWithTasks();
-      await breakIt('DELETE', 'projects');
-      expect(failureOf(await removal.delete(id)), isDown);
-      expect((await rows('backups'), files()), (1, 1));
-    });
-    test('el fallo que sale es el del service que falló', () async {
-      expect(
-        failureOf(await removal.delete(999)),
-        isA<NotFoundFailuresResponseRule>(),
-      );
-    });
-    test('si el proyecto no está, no deja una copia inútil', () async {
+    test(
+      'the backup fails: its failure comes out and nothing is deleted',
+      () async {
+        final id = await projectWithTasks();
+        File(backupsFolder().path).writeAsStringSync('not a folder');
+        expect(failureOf(await removal.delete(id)), isDown);
+        expect((await rows('projects'), await rows('tasks')), (1, 2));
+      },
+    );
+    test(
+      'the deletion fails: its failure comes out and the backup stays',
+      () async {
+        final id = await projectWithTasks();
+        await breakIt('DELETE', 'projects');
+        expect(failureOf(await removal.delete(id)), isDown);
+        expect((await rows('backups'), files()), (1, 1));
+      },
+    );
+    test(
+      'the failure that comes out is the one of the service that failed',
+      () async {
+        expect(
+          failureOf(await removal.delete(999)),
+          isA<NotFoundFailuresResponseRule>(),
+        );
+      },
+    );
+    test('if the project is not there, it leaves no useless backup', () async {
       await removal.delete(999);
       expect((await rows('backups'), files()), (0, 0));
     });
-    test('una copia de otro proyecto no sirve', () async {
+    test('a backup of another project is not valid', () async {
       final id = await projectWithTasks();
       final other = dataOf(await backups.guard(id + 1));
       expect(
@@ -165,14 +174,17 @@ void main() {
     });
   });
 
-  group('2 · atómico: se deshace lo ya hecho', () {
-    test('las tareas se borran antes, falla el proyecto, y vuelven', () async {
-      final id = await projectWithTasks();
-      await breakIt('DELETE', 'projects');
-      await removal.delete(id);
-      expect((await rows('projects'), await rows('tasks')), (1, 2));
-    });
-    test('dos recursos: si falla la fila, se borra el archivo', () async {
+  group('2 · atomic: what was already done is undone', () {
+    test(
+      'the tasks are deleted first, the project fails, and they come back',
+      () async {
+        final id = await projectWithTasks();
+        await breakIt('DELETE', 'projects');
+        await removal.delete(id);
+        expect((await rows('projects'), await rows('tasks')), (1, 2));
+      },
+    );
+    test('two resources: if the row fails, the file is deleted', () async {
       final id = await projectWithTasks();
       dataOf(await backups.guard(id));
       await breakIt('INSERT', 'backups');
@@ -181,60 +193,74 @@ void main() {
     });
   });
 
-  group('3 · no detiene, y no se dice (abrir quitando copias viejas)', () {
-    test('falla la limpieza y abre igual', () async {
-      final id = await projectWithTasks();
-      for (var i = 0; i < 5; i++) {
-        dataOf(await backups.guard(id));
-      }
-      await breakIt('DELETE', 'backups');
-      expect(failureOf(await backups.prune()), isDown);
-      expect(dataOf(await opening.open(id)).name, 'Casa');
-    });
-    test('fallan las dos: sale el de la principal, no el primero', () async {
-      final id = await projectWithTasks();
-      for (var i = 0; i < 5; i++) {
-        dataOf(await backups.guard(id));
-      }
-      await breakIt('DELETE', 'backups');
-      expect(
-        failureOf(await opening.open(999)),
-        isA<NotFoundFailuresResponseRule>(),
+  group(
+    '3 · it does not stop, and is not told (opening while removing old backups)',
+    () {
+      test('the cleanup fails and it opens all the same', () async {
+        final id = await projectWithTasks();
+        for (var i = 0; i < 5; i++) {
+          dataOf(await backups.guard(id));
+        }
+        await breakIt('DELETE', 'backups');
+        expect(failureOf(await backups.prune()), isDown);
+        expect(dataOf(await opening.open(id)).name, 'Casa');
+      });
+      test(
+        'both fail: the one of the main operation comes out, not the first',
+        () async {
+          final id = await projectWithTasks();
+          for (var i = 0; i < 5; i++) {
+            dataOf(await backups.guard(id));
+          }
+          await breakIt('DELETE', 'backups');
+          expect(
+            failureOf(await opening.open(999)),
+            isA<NotFoundFailuresResponseRule>(),
+          );
+        },
       );
-    });
-  });
+    },
+  );
 
-  group('4 · no detiene, y se dice (terminar las tareas con su copia)', () {
-    Future<int> pending() async =>
-        (await database
-                .customSelect('SELECT COUNT(*) AS n FROM tasks WHERE done = 0')
-                .getSingle())
-            .read<int>('n');
+  group(
+    '4 · it does not stop, and is told (finishing the tasks with their backup)',
+    () {
+      Future<int> pending() async =>
+          (await database
+                  .customSelect(
+                    'SELECT COUNT(*) AS n FROM tasks WHERE done = 0',
+                  )
+                  .getSingle())
+              .read<int>('n');
 
-    test('todo bien', () async {
-      final id = await projectWithTasks();
-      final finished = dataOf(await finishing.finish(id));
-      expect((finished.count, finished.hasBackup), (2, true));
-      expect((await pending(), files()), (0, 1));
-    });
-    test('falla la copia: es un éxito que lo dice', () async {
-      final id = await projectWithTasks();
-      await breakIt('INSERT', 'backups');
-      final finished = dataOf(await finishing.finish(id));
-      expect((finished.count, finished.hasBackup), (2, false));
-      expect((await pending(), files()), (0, 0));
-    });
-    test('fallan las tareas: sale su fallo y no se copia', () async {
-      final id = await projectWithTasks();
-      await breakIt('UPDATE', 'tasks');
-      expect(failureOf(await finishing.finish(id)), isDown);
-      expect((await pending(), files()), (2, 0));
-    });
-    test('solo las de su proyecto', () async {
-      await projectWithTasks();
-      final other = dataOf(await projects.create('Taller')).id;
-      expect(dataOf(await finishing.finish(other)).count, 0);
-      expect(await pending(), 2);
-    });
-  });
+      test('todo bien', () async {
+        final id = await projectWithTasks();
+        final finished = dataOf(await finishing.finish(id));
+        expect((finished.count, finished.hasBackup), (2, true));
+        expect((await pending(), files()), (0, 1));
+      });
+      test('the backup fails: it is a success that says so', () async {
+        final id = await projectWithTasks();
+        await breakIt('INSERT', 'backups');
+        final finished = dataOf(await finishing.finish(id));
+        expect((finished.count, finished.hasBackup), (2, false));
+        expect((await pending(), files()), (0, 0));
+      });
+      test(
+        'the tasks fail: their failure comes out and nothing is backed up',
+        () async {
+          final id = await projectWithTasks();
+          await breakIt('UPDATE', 'tasks');
+          expect(failureOf(await finishing.finish(id)), isDown);
+          expect((await pending(), files()), (2, 0));
+        },
+      );
+      test('only the ones of its project', () async {
+        await projectWithTasks();
+        final other = dataOf(await projects.create('Taller')).id;
+        expect(dataOf(await finishing.finish(other)).count, 0);
+        expect(await pending(), 2);
+      });
+    },
+  );
 }

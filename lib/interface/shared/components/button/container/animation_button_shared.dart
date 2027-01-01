@@ -1,34 +1,35 @@
 part of '../button_component_shared.dart';
 
 // #region animation
-/// Cómo se mueve un [ButtonComponentShared] al pulsarlo.
+/// How a [ButtonComponentShared] moves when pressed.
 ///
-/// Es una clase cerrada: sus variantes son privadas, y fuera del componente
-/// solo se eligen, con sus constructores. **Una animación nueva es una variante
-/// más en este archivo**, y el botón no cambia.
+/// It is a closed class: its variants are private, and outside the component
+/// they are only chosen, with its constructors. **A new animation is one more
+/// variant in this file**, and the button does not change.
 sealed class AnimationButtonShared {
   const AnimationButtonShared._();
 
-  /// La de todos los botones que no eligen otra. **Cambiarla aquí la cambia en
-  /// toda la aplicación.**
+  /// The one of every button that does not choose another. **Changing it here
+  /// changes it in the whole application.**
   const factory AnimationButtonShared.standard() = _ScaleAnimationButtonShared;
 
-  /// Se encoge hasta [scale] veces su tamaño.
+  /// It shrinks to [scale] times its size.
   const factory AnimationButtonShared.scale({double scale}) =
       _ScaleAnimationButtonShared;
 
-  /// Se hunde [depth] píxeles, como una tecla.
+  /// It sinks [depth] pixels, like a key.
   const factory AnimationButtonShared.sink({double depth}) =
       _SinkAnimationButtonShared;
 
-  /// Se atenúa hasta [opacity].
+  /// It fades to [opacity].
   const factory AnimationButtonShared.fade({double opacity}) =
       _FadeAnimationButtonShared;
 
-  /// No se mueve.
+  /// It does not move.
   const factory AnimationButtonShared.none() = _NoneAnimationButtonShared;
 
-  /// [child] con esta animación, según lo pulsado que esté: [press] va de 0 a 1.
+  /// [child] with this animation, according to how pressed it is: [press] goes
+  /// from 0 to 1.
   Widget _around(Animation<double> press, Widget child);
 }
 

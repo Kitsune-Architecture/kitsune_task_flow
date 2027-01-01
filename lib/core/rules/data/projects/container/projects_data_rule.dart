@@ -1,16 +1,16 @@
-/// Modelo de dominio limpio de un proyecto (Data Rule).
+/// Clean domain model of a project (Data Rule).
 ///
-/// Dominio `projects` de la Estructura `data/`. Vive en `container/` junto a los
-/// códigos de sus fallos. Constructor privado, factory semántica y
-/// `copyWith`. Sin lógica de negocio, sin acceso a `infra/`, sin frameworks.
+/// Domain `projects` of the structure `data/`. It lives in `container/` next to
+/// the codes of its failures. Private constructor, semantic factory and
+/// `copyWith`. No business logic, no access to `infra/`, no frameworks.
 class ProjectsDataRule {
-  /// Identificador.
+  /// Identifier.
   final int id;
 
-  /// Nombre del proyecto.
+  /// Name of the project.
   final String name;
 
-  /// Fecha de creación.
+  /// Creation date.
   final DateTime createdAt;
 
   const ProjectsDataRule._({
@@ -19,14 +19,14 @@ class ProjectsDataRule {
     required this.createdAt,
   });
 
-  /// Construye un `ProjectsDataRule` a partir de sus partes ya transformadas.
+  /// Builds a `ProjectsDataRule` from its parts, already transformed.
   factory ProjectsDataRule.fromParts({
     required int id,
     required String name,
     required DateTime createdAt,
   }) => ProjectsDataRule._(id: id, name: name, createdAt: createdAt);
 
-  /// Copia con cambios.
+  /// Copy with changes.
   ProjectsDataRule copyWith({int? id, String? name, DateTime? createdAt}) =>
       ProjectsDataRule._(
         id: id ?? this.id,

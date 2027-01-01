@@ -4,26 +4,26 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitsune_task_flow/configs/configs.dart';
 
-/// **Una versión, dicha en varios sitios, tiene que decir lo mismo**: la del
-/// ejemplo en `pubspec.yaml` y en la constante que enseña la app, y la de
-/// Kitsune que sigue (la de la Base y la de Kitsune para pantallas) en
-/// `kitsune.json` y en los dos README.
+/// **A version, said in several places, has to say the same**: that of the
+/// example in `pubspec.yaml` and in the constant the app shows, and that of the
+/// Kitsune it follows (the one of the Base and the one of Kitsune for screens)
+/// in `kitsune.json` and in the two READMEs.
 void main() {
   final pubspec = File('pubspec.yaml').readAsStringSync();
 
   String field(String pattern) =>
       RegExp(pattern, multiLine: true).firstMatch(pubspec)!.group(1)!;
 
-  test('la versión de la app es la de pubspec.yaml', () {
+  test('the version of the app is the one in pubspec.yaml', () {
     expect(
       AppConstantConfig.applicationVersion,
       field(r'^version:\s*([\d.]+)'),
     );
   });
 
-  test('los README dicen las versiones de Kitsune de kitsune.json', () {
-    // La de la Base, en `base`; la de pantallas, que es una forma
-    // recomendada, en la nota de interface/.
+  test('the READMEs say the versions of Kitsune in kitsune.json', () {
+    // That of the Base, in `base`; that of screens, which is a recommended
+    // form, in the note of interface/.
     final kitsune =
         jsonDecode(File('kitsune.json').readAsStringSync())
             as Map<String, Object?>;
@@ -42,12 +42,12 @@ void main() {
       expect(
         text,
         contains('Kitsune Architecture $spec</b>'),
-        reason: '$readme no dice la versión $spec',
+        reason: '$readme does not say the version $spec',
       );
       expect(
         text,
         contains('$implementation $screens</b>'),
-        reason: '$readme no dice $implementation $screens',
+        reason: '$readme does not say $implementation $screens',
       );
     }
   });

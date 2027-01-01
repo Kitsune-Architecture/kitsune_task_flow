@@ -1,8 +1,9 @@
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 import 'package:kitsune_task_flow/core/rules/services/services_rules.dart';
 
-/// **El fallo detiene.** Borrar un proyecto exige su copia: sin ella no se
-/// borra. Si lo que falla es el borrado, la copia **se queda hecha**.
+/// **The failure stops it.** Deleting a project requires its backup: without
+/// it, it is not deleted. If what fails is the deletion, the backup **stays
+/// made**.
 class RemovalProjectsConsumerRule {
   /// Constructor.
   const RemovalProjectsConsumerRule({
@@ -14,8 +15,9 @@ class RemovalProjectsConsumerRule {
   final ProjectsServiceRule _projects;
   final BackupsServiceRule _backups;
 
-  /// Copia el proyecto y lo borra. **Antes comprueba que está**: lo que un paso
-  /// ya hizo se queda, así que lo que puede fallar sin dejar nada va primero.
+  /// Backs up the project and deletes it. **It first checks that it is there**:
+  /// what a step has already done stays done, so what can fail without leaving
+  /// anything behind goes first.
   Future<ResponseRule<Unit>> delete(int id) async =>
       (await _projects.fetchById(id)).andThen(
         (_) async => (await _backups.guard(

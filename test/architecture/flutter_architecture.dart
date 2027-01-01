@@ -1,15 +1,15 @@
 import 'scan_architecture.dart';
 
-/// **Las reglas de la interfaz de Flutter**, traducidas a lo que se lee en el
-/// texto (Kitsune para pantallas, *Las pruebas de arquitectura de la interfaz*).
+/// **The rules of the Flutter interface**, translated into what is read in the
+/// text (Kitsune for screens, *The architecture tests of the interface*).
 ///
-/// Cada una devuelve sus faltas como `'<regla> · <archivo>[:<línea>] · <qué>'`.
+/// Each one returns its faults as `'<rule> · <file>[:<line>] · <what>'`.
 abstract final class FlutterArchitecture {
-  /// **El dueño va en el nombre, al final**: el de cada archivo y cada nombre
-  /// público de un layout, una página o `shared/` lleva la cadena de su ruta
-  /// hasta el primer nivel, con la carpeta de su componente si la tiene. El dueño
-  /// no se nombra a sí mismo, y en una clase de una familia de Flutter va
-  /// antes de su sufijo (`SaveSummaryEditorIntent`).
+  /// **The owner goes in the name, at the end**: that of each file and each
+  /// public name of a layout, a page or `shared/` carries the chain of its path
+  /// up to the first level, with the folder of its component if it has one. The
+  /// owner does not name itself, and in a class of a Flutter family it goes
+  /// before its suffix (`SaveSummaryEditorIntent`).
   static Set<String> owner(List<FileArchitecture> files) {
     final found = <String>{};
 
@@ -24,11 +24,11 @@ abstract final class FlutterArchitecture {
       final types = _kinds.join('|');
       final snakeTypes = _snakeTypes.join('|');
 
-      // `<Concepto><Tipo><Dueño>`: el nombre acaba en la cadena de dueños…
+      // `<Concept><Type><Owner>`: the name ends in the chain of owners…
       final suffix = RegExp(
         '${_pascal(head)}(?:$types)?${tail.map(_pascal).join()}\$',
       );
-      // …o es el del propio dueño, que no se nombra a sí mismo.
+      // …or it is that of the owner itself, which does not name itself.
       final own = RegExp(
         '^${_pascal(head)}(?:$types)${tail.map(_pascal).join()}\$',
       );
@@ -41,14 +41,14 @@ abstract final class FlutterArchitecture {
         '^${head}_(?:$snakeTypes)${tail.map((owner) => '_$owner').join()}\$',
       );
       if (!snakeSuffix.hasMatch(base) && !ownFile.hasMatch(base)) {
-        found.add('Dueño · ${file.path}');
+        found.add('Owner · ${file.path}');
       }
 
       for (final name in publicNames(file)) {
         final bare = _withoutFamily(file, name);
         final pascal = bare[0].toUpperCase() + bare.substring(1);
         if (!suffix.hasMatch(pascal) && !own.hasMatch(pascal)) {
-          found.add('Dueño · ${file.path} · $name');
+          found.add('Owner · ${file.path} · $name');
         }
       }
     }
@@ -56,31 +56,31 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Una clase de una familia que Flutter nombra siempre igual acaba como
-  /// ella** (§6.5): `_SaveSummaryIntent`, no `_IntentSaveSummary`.
+  /// **A class of a family that Flutter always names the same ends like it**
+  /// (§6.5): `_SaveSummaryIntent`, not `_IntentSaveSummary`.
   static Set<String> family(List<FileArchitecture> files) => {
     for (final file in files)
       if (file.layer == 'interface')
         for (final MapEntry(:key, :value) in _familyOf(file).entries)
-          if (!key.endsWith(value)) 'Familia · ${file.path} · $key · $value',
+          if (!key.endsWith(value)) 'Family · ${file.path} · $key · $value',
   };
 
-  /// **Una pieza de una pantalla solo la usa su pantalla**: nada de fuera de
-  /// un layout o de una página importa lo que hay dentro, salvo su puerta (el
-  /// archivo de la pantalla y, en un layout, sus páginas). **Tampoco lo
-  /// exporta**: por el barril de encima, `pages.dart`, saldría a todos.
+  /// **A piece of a screen is only used by its screen**: nothing outside a
+  /// layout or a page imports what is inside, except its door (the file of the
+  /// screen and, in a layout, its pages). **Nor exports it**: through the
+  /// barrel above, `pages.dart`, it would go out to everyone.
   static Set<String> foreign(List<FileArchitecture> files) => {
     for (final file in files)
       for (final target in file.ownReferences)
         if (_rootOf(target) case final root?
             when root != _rootOf(file.path) && !_opens(target, root))
-          'Ajena · ${file.path} · $target',
+          'Foreign · ${file.path} · $target',
   };
 
-  /// **La puerta de una pantalla solo deja salir sus páginas**: un layout
-  /// exporta sus páginas, porque el router tiene que nombrarlas, y una página
-  /// no exporta nada suyo. Lo que exportara se alcanzaría por su barril desde
-  /// cualquier sitio, y [foreign] no lo vería.
+  /// **The door of a screen only lets its pages out**: a layout exports its
+  /// pages, because the router has to name them, and a page exports nothing of
+  /// its own. What it exported would be reached through its barrel from
+  /// anywhere, and [foreign] would not see it.
   static Set<String> door(List<FileArchitecture> files) {
     final found = <String>{};
 
@@ -96,7 +96,7 @@ abstract final class FlutterArchitecture {
         if (page ||
             !target.startsWith('${root}pages/') ||
             !_opens(target, root)) {
-          found.add('Puerta · ${file.path} · $target');
+          found.add('Door · ${file.path} · $target');
         }
       }
     }
@@ -104,8 +104,8 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Todo método o función privada de una vista o un diálogo que devuelve
-  /// un widget lleva el nombre de su nivel** (`SubView`, `PartView`).
+  /// **Every private method or function of a view or a dialog that returns a
+  /// widget carries the name of its level** (`SubView`, `PartView`).
   static Set<String> level(List<FileArchitecture> files) => {
     for (final file in _views(files))
       for (final match in RegExp(
@@ -114,14 +114,14 @@ abstract final class FlutterArchitecture {
         multiLine: true,
       ).allMatches(file.code))
         if (!_leveled.hasMatch(match.group(1)!))
-          'Nivel · ${file.path} · ${match.group(1)}',
+          'Level · ${file.path} · ${match.group(1)}',
   };
 
-  /// **Toda clase privada de una vista que sea un widget dice su nivel**, por
-  /// su superclase y no por si su nombre dice «View». El nombre solo es la red
-  /// para un widget que hereda de otro archivo, donde la superclase no se ve.
-  /// **El estado de un widget no es una pieza**: `_<Widget>State` es la otra
-  /// mitad de su widget, y hereda de `State<…>`.
+  /// **Every private class of a view that is a widget says its level**, by its
+  /// superclass and not by whether its name says "View". The name is only the
+  /// net for a widget that inherits from another file, where the superclass is
+  /// not seen. **The state of a widget is not a piece**: `_<Widget>State` is
+  /// the other half of its widget, and inherits from `State<…>`.
   static Set<String> piece(List<FileArchitecture> files) {
     final found = <String>{};
 
@@ -133,7 +133,7 @@ abstract final class FlutterArchitecture {
             !_states.contains(parents[name]) &&
             (widgets.contains(name) || name.contains('View')) &&
             !_leveled.hasMatch(name)) {
-          found.add('Pieza · ${file.path} · $name');
+          found.add('Piece · ${file.path} · $name');
         }
       }
     }
@@ -141,8 +141,8 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Las piezas de dentro de un componente no llevan nivel**: se nombran por
-  /// su papel, y ninguna clase ni función privada dice `View`, `SubView` ni
+  /// **The pieces inside a component carry no level**: they are named by their
+  /// role, and no private class or function says `View`, `SubView` or
   /// `PartView`.
   static Set<String> componentLevel(List<FileArchitecture> files) => {
     for (final file in files.where(
@@ -158,17 +158,17 @@ abstract final class FlutterArchitecture {
           match.group(1)!,
       })
         if (name.startsWith('_') && _anyLevel.hasMatch(name))
-          'Componente · ${file.path} · $name',
+          'Component · ${file.path} · $name',
   };
 
-  /// **Un nombre con el tipo de una pieza es el principal de su archivo**
-  /// (§6.3): en `interface/`, un tipo público que dice ser una lógica, un
-  /// componente, una vista… es el que se llama como el archivo, y solo hay
-  /// uno. El estado de `TasksLogicShared` es `StateTasksShared`.
+  /// **A name with the type of a piece is the main one of its file** (§6.3): in
+  /// `interface/`, a public type that says it is a logic, a component, a view…
+  /// is the one named like the file, and there is only one. The state of
+  /// `TasksLogicShared` is `StateTasksShared`.
   ///
-  /// **Si el concepto del archivo se llama como un tipo, esa palabra es el
-  /// concepto**: `EdgeLayoutEditor`, de `layout_logic_editor.dart`, no dice
-  /// ser un layout.
+  /// **If the concept of the file is named like a type, that word is the
+  /// concept**: `EdgeLayoutEditor`, from `layout_logic_editor.dart`, does not
+  /// say it is a layout.
   static Set<String> principal(List<FileArchitecture> files) {
     final found = <String>{};
 
@@ -190,7 +190,7 @@ abstract final class FlutterArchitecture {
         }
         final bare = _withoutFamily(file, name);
         if (bare != main && claims.hasMatch(bare)) {
-          found.add('Principal · ${file.path} · $name');
+          found.add('Main · ${file.path} · $name');
         }
       }
     }
@@ -198,10 +198,10 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Las palabras del concepto de un archivo**: su nombre sin el tipo y la
-  /// cadena del final. El elemento de un dominio no la repite entera
-  /// (`layout_logic_editor.dart`), ni el archivo propio de una pantalla
-  /// (`editor_page.dart`): tras el tipo puede faltar el primero.
+  /// **The words of the concept of a file**: its name without the type and the
+  /// chain at the end. The element of a domain does not repeat it whole
+  /// (`layout_logic_editor.dart`), nor does a screen's own file
+  /// (`editor_page.dart`): after the type the first one may be missing.
   static Set<String> _conceptOf(String path, List<String> chain) {
     final owners = chain.map((owner) => '_$owner');
     return path
@@ -219,27 +219,28 @@ abstract final class FlutterArchitecture {
         .toSet();
   }
 
-  /// **Ninguna parte lee la lógica**: si la necesita, es una sub-vista.
+  /// **No part reads the logic**: if it needs it, it is a sub-view.
   static Set<String> part(List<FileArchitecture> files) => {
     for (final file in files)
       for (final match in RegExp(
         r'class\s+(_?\w*PartView\w*)\s+extends\s+(?:Hook)?Consumer',
       ).allMatches(file.code))
-        'Parte · ${file.path} · ${match.group(1)}',
+        'Part · ${file.path} · ${match.group(1)}',
   };
 
-  /// **Un componente es independiente**: no usa el núcleo, una lógica, un
-  /// injection, un ayudante, un diálogo, una vista, los textos del proyecto,
-  /// el paquete del estado ni uno que actúe fuera; y no es un `Consumer` ni
-  /// recibe un `ref`. **Tampoco por otro**: no llama a un `of(context)` del
-  /// proyecto ni a una extensión, sea del tipo que sea, que use algo de eso; no
-  /// crea ni hereda algo de otra pieza que lea el `context`; y no busca él
-  /// mismo lo que da otra: una búsqueda dice siempre su tipo.
-  /// El `of(context)` de su propio componente es suyo.
+  /// **A component is independent**: it does not use the core, a logic, an
+  /// injection, a helper, a dialog, a view, the texts of the project, the
+  /// package of the state or one that acts outside; and it is not a `Consumer`
+  /// nor receives a `ref`. **Nor through another**: it does not call an
+  /// `of(context)` of the project nor an extension, of whatever type, that uses
+  /// any of that; it does not create or inherit something of another piece that
+  /// reads the `context`; and it does not itself look up what another gives: a
+  /// lookup always says its type. The `of(context)` of its own component is its
+  /// own.
   ///
-  /// **Se miran los nombres que usa, no el barril por el que entra**: un
-  /// componente entra a `shared/` por `shared_interface.dart`, como todos
-  /// (§3.3), y ese barril trae también lo que no puede usar.
+  /// **What is looked at is the names it uses, not the barrel it comes in
+  /// through**: a component enters `shared/` through `shared_interface.dart`,
+  /// like everyone (§3.3), and that barrel also brings what it cannot use.
   static Set<String> independent(List<FileArchitecture> files) {
     final found = <String>{};
     final foreign = {
@@ -252,7 +253,7 @@ abstract final class FlutterArchitecture {
     final declaredIn = {
       for (final file in files)
         if (file.layer == 'interface')
-          // Lo privado solo se busca desde su archivo.
+          // What is private is only looked up from its file.
           for (final name in file.declaredTypes)
             if (!name.startsWith('_')) name: file.path,
     };
@@ -262,11 +263,12 @@ abstract final class FlutterArchitecture {
     )) {
       for (final (line, raw) in file.importLines) {
         if (_forbiddenImport(file, raw) case final what?) {
-          found.add('Independiente · ${file.path}:$line · $what');
+          found.add('Independent · ${file.path}:$line · $what');
         }
       }
       final code = file.codeWithoutText;
-      // Lo de su propio componente es suyo, y una función que declara, también.
+      // What belongs to its own component is its own, and so is a function it
+      // declares.
       final declared = {
         for (final reader in _contextReaders(file))
           if (reader.owner == null) reader.name,
@@ -276,24 +278,25 @@ abstract final class FlutterArchitecture {
         if (readers[call] case final path?
             when !isOwn(path) && !declared.contains(call)) {
           found.add(
-            'Independiente · ${file.path}:${ScanArchitecture.lineAt(code, at)} · $call',
+            'Independent · ${file.path}:${ScanArchitecture.lineAt(code, at)} · $call',
           );
         }
       }
       for (final (name, at) in _membersUsed(code)) {
         if (members[name] case (:final what, :final path) when !isOwn(path)) {
           found.add(
-            'Independiente · ${file.path}:${ScanArchitecture.lineAt(code, at)} · $what · $name',
+            'Independent · ${file.path}:${ScanArchitecture.lineAt(code, at)} · $what · $name',
           );
         }
       }
       for (final match in _lookup.allMatches(code)) {
         final name = match.group(1);
         final path = declaredIn[name];
-        // Sin el tipo no se sabe qué busca, así que tiene que decirlo.
+        // Without the type it is not known what it looks up, so it has to say
+        // it.
         if (name == null || path != null && !isOwn(path)) {
           found.add(
-            'Independiente · ${file.path}:${ScanArchitecture.lineAt(code, match.start)} · ${name ?? 'búsqueda sin su tipo'}',
+            'Independent · ${file.path}:${ScanArchitecture.lineAt(code, match.start)} · ${name ?? 'lookup without its type'}',
           );
         }
       }
@@ -301,14 +304,14 @@ abstract final class FlutterArchitecture {
         final name = match.group(0)!;
         if (foreign[name] case final what? when !_declares(code, name)) {
           found.add(
-            'Independiente · ${file.path}:${ScanArchitecture.lineAt(code, match.start)} · $what · $name',
+            'Independent · ${file.path}:${ScanArchitecture.lineAt(code, match.start)} · $what · $name',
           );
         }
       }
       for (final (pattern, what) in _forbiddenCode) {
         for (final match in pattern.allMatches(file.code)) {
           found.add(
-            'Independiente · ${file.path}:${ScanArchitecture.lineAt(file.code, match.start)} · $what',
+            'Independent · ${file.path}:${ScanArchitecture.lineAt(file.code, match.start)} · $what',
           );
         }
       }
@@ -317,21 +320,21 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Un ayudante es puro: conoce tipos, no lee estado** (ni un `WidgetRef`,
-  /// ni un provider, ni un consumer). Si necesita una decisión del núcleo a
-  /// mitad de su trabajo, recibe una función que la da, y el consumer lo lee
-  /// la lógica que lo llama (caso F19).
+  /// **A helper is pure: it knows types, it does not read state** (neither a
+  /// `WidgetRef`, nor a provider, nor a consumer). If it needs a decision of
+  /// the core halfway through its work, it receives a function that gives it,
+  /// and the consumer is read by the logic that calls it (case F19).
   static Set<String> helper(List<FileArchitecture> files) => {
     for (final file in files)
       if (file.layer == 'interface' && file.path.contains('/helpers/'))
         for (final match in RegExp(
           r'\bWidgetRef\b|\b[a-z]\w*Provider\b|\b\w+ConsumerRule\b',
         ).allMatches(file.code))
-          'Ayudante · ${file.path}:${ScanArchitecture.lineAt(file.code, match.start)} · ${match.group(0)}',
+          'Helper · ${file.path}:${ScanArchitecture.lineAt(file.code, match.start)} · ${match.group(0)}',
   };
 
-  /// **Una lógica no conoce las piezas**: no importa vistas, componentes ni
-  /// diálogos, ni los nombra.
+  /// **A logic does not know the pieces**: it imports no views, components or
+  /// dialogs, nor names them.
   static Set<String> logic(List<FileArchitecture> files) {
     final found = <String>{};
     final pieces = RegExp(r'/(?:views|components|dialogs)/');
@@ -348,7 +351,7 @@ abstract final class FlutterArchitecture {
       for (final (line, raw) in file.importLines) {
         final target = file.resolve(raw);
         if (target != null && pieces.hasMatch(target)) {
-          found.add('Lógica · ${file.path}:$line · $target');
+          found.add('Logic · ${file.path}:$line · $target');
         }
       }
       if (names.isEmpty) {
@@ -356,7 +359,7 @@ abstract final class FlutterArchitecture {
       }
       for (final match in named.allMatches(file.code)) {
         found.add(
-          'Lógica · ${file.path}:${ScanArchitecture.lineAt(file.code, match.start)} · ${match.group(1)}',
+          'Logic · ${file.path}:${ScanArchitecture.lineAt(file.code, match.start)} · ${match.group(1)}',
         );
       }
     }
@@ -364,13 +367,13 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Nada va de lado** (caso F14): una pieza pública de un ámbito de una
-  /// vista —la carpeta de una sub-vista, o su archivo en el `container/` de
-  /// la vista— solo la usan ese ámbito y el archivo de su vista. Una sub-vista
-  /// no pone otra, ni siquiera su principal: lo que pintan dos es un
-  /// componente, y lo que comparten, de la lógica. **En el archivo de la vista,
-  /// compone la vista**: no una de sus sub-vistas, que también viven ahí. **Y
-  /// la vista pone sub-vistas, no partes**: una parte es de su sub-vista.
+  /// **Nothing goes sideways** (case F14): a public piece of a scope of a view
+  /// (the folder of a sub-view, or its file in the `container/` of the view) is
+  /// only used by that scope and the file of its view. A sub-view does not
+  /// place another, not even its main one: what two paint is a component, and
+  /// what they share comes from the logic. **In the file of the view, the view
+  /// composes**: not one of its sub-views, which also live there. **And the
+  /// view places sub-views, not parts**: a part belongs to its sub-view.
   static Set<String> sideways(List<FileArchitecture> files) {
     final found = <String>{};
     final viewFiles = _viewFiles(files);
@@ -394,15 +397,15 @@ abstract final class FlutterArchitecture {
         for (final name in names) {
           for (final use in RegExp('\\b$name\\b').allMatches(other.code)) {
             if (!view) {
-              found.add('Lado · ${other.path} · $name');
+              found.add('Side · ${other.path} · $name');
               break;
             }
             final owner = _ownerAt(other, use.start);
             if (name.contains('PartView') || _leveled.hasMatch(owner)) {
               found.add(
                 owner.isEmpty
-                    ? 'Lado · ${other.path} · $name'
-                    : 'Lado · ${other.path} · $owner · $name',
+                    ? 'Side · ${other.path} · $name'
+                    : 'Side · ${other.path} · $owner · $name',
               );
             }
           }
@@ -413,13 +416,13 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Quién contiene la posición [at] de [file]**: la última pieza declarada
-  /// antes. Una función que devuelve un widget, al principio de una línea, es
-  /// ella. En una clase que es un widget, el método que devuelve uno y lleva
-  /// nivel, si es el último miembro antes; si no —`build`, un campo, otro
-  /// método—, la clase. El estado de un widget cuenta como su widget:
-  /// `_FooState` es `_Foo`. **Lo que se declara sin ser una pieza** —una clase
-  /// de datos, un `typedef`, un registro— es de la vista: `''`.
+  /// **Who contains the position [at] of [file]**: the last piece declared
+  /// before. A function that returns a widget, at the start of a line, is it.
+  /// In a class that is a widget, the method that returns one and carries a
+  /// level, if it is the last member before; if not (`build`, a field, another
+  /// method), the class. The state of a widget counts as its widget:
+  /// `_FooState` is `_Foo`. **What is declared without being a piece** (a data
+  /// class, a `typedef`, a record) belongs to the view: `''`.
   static String _ownerAt(FileArchitecture file, int at) {
     final before = file.code.substring(0, at);
     final top = RegExp(
@@ -462,17 +465,17 @@ abstract final class FlutterArchitecture {
     return name.replaceFirst(RegExp(r'State$'), '');
   }
 
-  /// Lo que devuelve una pieza: un `Widget`, también si puede ser nulo, una
-  /// lista de ellos o un `PreferredSizeWidget`.
+  /// What returns a piece: a `Widget`, also if it can be null, a list of them
+  /// or a `PreferredSizeWidget`.
   static const String _widgetReturn =
       r'(?:Widget\??|PreferredSizeWidget\??|(?:List|Iterable)<Widget\??>\??)';
 
-  /// **Una vista a la que solo construye otra vista es un ámbito de esa otra,
-  /// o un destino que pone la página** (caso F8). Se cuenta quién la construye
-  /// en todo `lib/`, páginas y layouts incluidos, por su nombre o por un
-  /// constructor con nombre que declara; un miembro estático, un tipo o un
-  /// `with` no la construyen. Si es un solo archivo, y es de otra vista, falla:
-  /// la vista de la pantalla (caso F2) la ponen dos o más.
+  /// **A view that only another view builds is a scope of that other one, or a
+  /// destination that the page places** (case F8). Who builds it is counted in
+  /// the whole of `lib/`, pages and layouts included, by its name or by a named
+  /// constructor it declares; a static member, a type or a `with` do not build
+  /// it. If it is a single file, and it is of another view, it fails: the view
+  /// of the screen (case F2) is placed by two or more.
   static Set<String> builtByOne(List<FileArchitecture> files) {
     final viewFiles = _viewFiles(files);
     final found = <String>{};
@@ -517,7 +520,7 @@ abstract final class FlutterArchitecture {
             builder.startsWith('${file.folder}/');
         if (inViews && !ownScope) {
           found.add(
-            'Vista · $builder · $name · sub-vista de quien la pone, o la pone la página',
+            'View · $builder · $name · sub-view of who places it, or the page places it',
           );
         }
       }
@@ -526,9 +529,9 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Nada se mezcla** (caso F16): en `views/` y `dialogs/` no se declara
-  /// ningún `mixin`. Lo que repiten los estados de dos vistas va a la lógica,
-  /// a un componente o a cada una.
+  /// **Nothing is mixed in** (case F16): in `views/` and `dialogs/` no `mixin`
+  /// is declared. What the states of two views repeat goes to the logic, to a
+  /// component or to each of them.
   static Set<String> mixin(List<FileArchitecture> files) => {
     for (final file in _views(files))
       for (final match in RegExp(
@@ -538,10 +541,10 @@ abstract final class FlutterArchitecture {
         'Mixin · ${file.path} · ${match.group(1)}',
   };
 
-  /// **Una pieza pública de una vista la usa otro archivo** (caso F15): la que
-  /// solo usa el suyo es privada, con `_`. Que la nombre una prueba no la
-  /// hace pública: si una prueba necesita ver una pieza sola, esa pieza es un
-  /// ámbito, con su archivo.
+  /// **A public piece of a view is used by another file** (case F15): the one
+  /// only its own file uses is private, with `_`. A test naming it does not
+  /// make it public: if a test needs to see a piece on its own, that piece is a
+  /// scope, with its file.
   static Set<String> hidden(List<FileArchitecture> files) {
     final found = <String>{};
 
@@ -560,7 +563,7 @@ abstract final class FlutterArchitecture {
               (other) =>
                   other != file && RegExp('\\b$name\\b').hasMatch(other.code),
             )) {
-          found.add('Privada · ${file.path} · $name');
+          found.add('Private · ${file.path} · $name');
         }
       }
     }
@@ -568,13 +571,12 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Una pieza de una vista no tiene miembros estáticos públicos, salvo su
-  /// entrada** (caso F15). Lo que otros usan sin ser una pieza —un nombre, una
-  /// lista, una constante— es un ayudante de su pantalla (caso F1), o de la
-  /// lógica si es una acción; lo que solo usa ella, privado; y que lo use una
-  /// prueba no lo hace público. **Su entrada** es lo que construye la propia
-  /// pieza, también por un constructor con nombre, como el `open` de un
-  /// diálogo que lo enseña.
+  /// **A piece of a view has no public static members, except its entry** (case
+  /// F15). What others use without being a piece (a name, a list, a constant)
+  /// is a helper of its screen (case F1), or belongs to the logic if it is an
+  /// action; what only it uses, private; and a test using it does not make it
+  /// public. **Its entry** is what builds the piece itself, also through a
+  /// named constructor, like the `open` of a dialog that shows it.
   static Set<String> staticMember(List<FileArchitecture> files) {
     final found = <String>{};
 
@@ -603,7 +605,7 @@ abstract final class FlutterArchitecture {
             block: brace >= 0 && (arrow < 0 || brace < arrow),
           );
           if (!RegExp('\\b$piece(?:\\.\\w+)?\\s*[(<]').hasMatch(member)) {
-            found.add('Estático · ${file.path} · $piece.${match.group(1)}');
+            found.add('Static · ${file.path} · $piece.${match.group(1)}');
           }
         }
       }
@@ -612,15 +614,16 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Lo que se declara suelto en una vista y es público es una pieza o una
-  /// entrada** (caso F17): una función que devuelve un widget, o un grupo de
-  /// valores con widgets dentro, o **la entrada de un diálogo**: la función que lo abre construyendo una pieza de su archivo.
-  /// Una función de una vista que construye sus piezas para meterlas en la
-  /// lista de otro no es una entrada: ahí compone quien compone. **Lo demás
-  /// tiene su sitio fuera**: un cálculo, en un ayudante; lo que lee la lógica,
-  /// en ella; lo que pone piezas en la lista de otro, en quien compone; y lo
-  /// que solo usa su archivo —también lo que pinta en un `Canvas`—, privado. Se
-  /// mira lo que declara, no quién lo usa, como en [staticMember].
+  /// **What is declared loose in a view and is public is a piece or an entry**
+  /// (case F17): a function that returns a widget, or a group of values with
+  /// widgets inside, or **the entry of a dialog**: the function that opens it
+  /// by building a piece of its file. A function of a view that builds its
+  /// pieces to put them in the list of another is not an entry: there, whoever
+  /// composes composes. **The rest has its place outside**: a calculation, in a
+  /// helper; what reads the logic, in it; what puts pieces in the list of
+  /// another, in whoever composes; and what only its file uses (also what it
+  /// paints on a `Canvas`), private. What is looked at is what it declares, not
+  /// who uses it, as in [staticMember].
   static Set<String> loose(List<FileArchitecture> files) {
     final found = <String>{};
 
@@ -642,7 +645,7 @@ abstract final class FlutterArchitecture {
                   RegExp('\\b$piece(?:\\.\\w+)?\\s*[(<]').hasMatch(member),
             );
         if (!entry) {
-          found.add('Suelto · ${file.path} · $name');
+          found.add('Loose · ${file.path} · $name');
         }
       }
     }
@@ -650,12 +653,12 @@ abstract final class FlutterArchitecture {
     return found;
   }
 
-  /// **Lo público que [file] declara suelto**, fuera de un tipo: sus
-  /// funciones, sus getters y sus variables, con dónde empieza su nombre. Se
-  /// lee cada línea que empieza en la primera columna y no abre un tipo, una
-  /// directiva ni un comentario: el nombre es el último antes del primer `(`,
-  /// `=` o `;`, sin sus genéricos. Así un tipo de vuelta que ocupa varias
-  /// líneas, como un registro, deja el nombre al principio de la suya.
+  /// **What [file] declares loose and public**, outside a type: its functions,
+  /// its getters and its variables, with where its name starts. Each line that
+  /// starts in the first column and does not open a type, a directive or a
+  /// comment is read: the name is the last one before the first `(`, `=` or
+  /// `;`, without its generics. This way a return type that takes several
+  /// lines, like a record, leaves the name at the start of its own.
   static List<(String, int)> _looseNames(FileArchitecture file) => [
     for (final line in RegExp(
       r'^(?![\s/@})\]]|(?:import|export|part|library|class|mixin|extension|'
@@ -671,17 +674,17 @@ abstract final class FlutterArchitecture {
         (name.group(1)!, line.start + name.start),
   ];
 
-  /// **El archivo de una vista o de un diálogo**, por su nivel:
-  /// `task_list_view_project_detail.dart`, `text_dialog_shared.dart`. Uno de
-  /// una sub-vista o de una parte, no.
+  /// **The file of a view or of a dialog**, by its level:
+  /// `task_list_view_project_detail.dart`, `text_dialog_shared.dart`. One of a
+  /// sub-view or of a part, no.
   static final RegExp _viewFile = RegExp(
     r'^(?!.*_(?:sub|part)_view_)\w+_(?:view|dialog)_\w+\.dart$',
   );
 
-  /// **Los archivos de las vistas y de los diálogos.** Un ámbito se reconoce por
-  /// su sitio, no por su nombre (F20): en el `container/` de la carpeta de una
-  /// vista también lleva `_view_`, y es un ámbito. Un barril normal no es una
-  /// vista, y lo que agrupa su `container/` son varias vistas.
+  /// **The files of the views and of the dialogs.** A scope is recognized by
+  /// its place, not by its name (F20): in the `container/` of the folder of a
+  /// view it also carries `_view_`, and it is a scope. A normal barrel is not a
+  /// view, and what its `container/` groups are several views.
   static Set<String> _viewFiles(List<FileArchitecture> files) {
     final named = {
       for (final file in _views(files))
@@ -700,9 +703,9 @@ abstract final class FlutterArchitecture {
   static String _folderOf(String path) =>
       path.substring(0, path.lastIndexOf('/'));
 
-  /// **Si la función suelta que se llama en [start] devuelve piezas**, solas o
-  /// dentro de otra cosa, como un registro con las de una capa (F17). Lo dice lo
-  /// que devuelve, no su nombre.
+  /// **Whether the loose function called at [start] returns pieces**, alone or
+  /// inside something else, like a record with those of a layer (F17). What it
+  /// returns says so, not its name.
   static bool _givesPieces(String code, int start) {
     final function = RegExp(r'\w+\s*(?:<[^()=;]*>)?\s*\(');
     if (function.matchAsPrefix(code, start) == null) {
@@ -718,8 +721,8 @@ abstract final class FlutterArchitecture {
     ).hasMatch(before.substring(previous?.end ?? 0));
   }
 
-  /// **Si el ámbito [place] es solo el tipo con que la vista pasa datos a sus
-  /// sub-vistas**: no declara ninguna pieza, y el archivo de la vista lo usa.
+  /// **Whether the scope [place] is only the type the view passes data to its
+  /// sub-views with**: it declares no piece, and the file of the view uses it.
   static bool _isGiven(
     ({String view, String scope}) place,
     List<FileArchitecture> files,
@@ -742,10 +745,10 @@ abstract final class FlutterArchitecture {
         );
   }
 
-  /// **La vista y el ámbito de un archivo de una sub-vista**: la vista es la
-  /// carpeta más cercana que tiene el archivo de una vista; el ámbito, la
-  /// carpeta que cuelga de ella o, en su `container/`, el archivo mismo.
-  /// `null` si es el archivo de una vista, o si no es de una.
+  /// **The view and the scope of a file of a sub-view**: the view is the
+  /// closest folder that has the file of a view; the scope, the folder that
+  /// hangs from it or, in its `container/`, the file itself. `null` if it is
+  /// the file of a view, or if it does not belong to one.
   static ({String view, String scope})? _placeOf(
     String path,
     Set<String> viewFiles,
@@ -770,10 +773,10 @@ abstract final class FlutterArchitecture {
     return null;
   }
 
-  /// Los nombres públicos de [file] que pinta o que son una pieza: los de
-  /// [publicNames], sin sus extensiones, que no se usan por su nombre, **y las
-  /// funciones sueltas que devuelven piezas** dentro de otra cosa, como
-  /// un registro con los widgets de una capa (caso F17).
+  /// The public names of [file] that it paints or that are a piece: those of
+  /// [publicNames], without its extensions, which are not used by their name,
+  /// **and the loose functions that return pieces** inside something else, like
+  /// a record with the widgets of a layer (case F17).
   static Set<String> _shown(FileArchitecture file) => {
     ...publicNames(file).difference({
       for (final match in RegExp(
@@ -786,21 +789,20 @@ abstract final class FlutterArchitecture {
       if (_givesPieces(file.code, start)) name,
   };
 
-  /// **La cadena de dueños de un archivo**, del más cercano al primer nivel:
-  /// `[task_list, project_detail]` para una vista de `project_detail`,
-  /// `[message, shared]` para lo de un componente compartido, `[dates, home]`
-  /// para un ayudante de `helpers/dates/` del layout `home`, o `null` si el
-  /// archivo no es de una pantalla ni de `shared/`. **Las carpetas de dominio
-  /// cuentan en cualquier estructura** (R39), no solo en las vistas y los
-  /// componentes.
+  /// **The chain of owners of a file**, from the closest to the first level:
+  /// `[task_list, project_detail]` for a view of `project_detail`, `[message,
+  /// shared]` for what belongs to a shared component, `[dates, home]` for a
+  /// helper in `helpers/dates/` of the `home` layout, or `null` if the file
+  /// belongs neither to a screen nor to `shared/`. **The domain folders count
+  /// in any structure** (R39), not only in the views and the components.
   static List<String>? chainOf(String path) {
     final owners = ownersOf(path);
     final root = _ownersRootOf(path);
     if (owners == null || root == null) {
       return null;
     }
-    // `<estructura>/<dominio>/…/<archivo>`: lo que hay entre la estructura y
-    // el archivo son sus dominios.
+    // `<structure>/<domain>/…/<file>`: what is between the structure and the
+    // file are its domains.
     final rest = path.substring(root.length).split('/');
     if (rest.length < 3) {
       return owners;
@@ -813,16 +815,16 @@ abstract final class FlutterArchitecture {
           .reversed,
       ...owners,
     ];
-    // El dueño no se nombra a sí mismo: la lógica propia de una página vive
-    // en `logic/<página>/`, y su nombre no repite la página.
+    // The owner does not name itself: a page's own logic lives in
+    // `logic/<page>/`, and its name does not repeat the page.
     return [
       for (var i = 0; i < chain.length; i++)
         if (i == 0 || chain[i] != chain[i - 1]) chain[i],
     ];
   }
 
-  /// **Los dueños de una pantalla**: la página y su layout, la pantalla sola,
-  /// o `shared`.
+  /// **The owners of a screen**: the page and its layout, the screen alone, or
+  /// `shared`.
   static List<String>? ownersOf(String path) {
     if (path.startsWith('lib/interface/shared/')) {
       return const ['shared'];
@@ -839,16 +841,15 @@ abstract final class FlutterArchitecture {
     return screen == null ? null : [screen.group(1)!];
   }
 
-  /// La carpeta de los dueños de [path]: la de su página, la de su pantalla o
-  /// `shared/`. Lo que cuelga de ella son sus estructuras.
+  /// The folder of the owners of [path]: that of its page, that of its screen
+  /// or `shared/`. What hangs from it are its structures.
   static String? _ownersRootOf(String path) => RegExp(
     r'^lib/interface/(?:shared/|layouts/\w+/pages/\w+/|(?:pages|layouts)/\w+/)',
   ).firstMatch(path)?.group(0);
 
-  /// **Los nombres públicos de un archivo**: sus tipos, sus `mixin`, sus
-  /// extensiones y las funciones que devuelven una pieza. Las demás hacen
-  /// algo o calculan un valor, y se nombran como se dice en el idioma del
-  /// código (§6.4).
+  /// **The public names of a file**: its types, its `mixin`s, its extensions
+  /// and the functions that return a piece. The others do something or work out
+  /// a value, and are named as it is said in the language of the code (§6.4).
   static Set<String> publicNames(FileArchitecture file) => {
     ..._types(file).where((name) => !name.startsWith('_')),
     for (final match in RegExp(
@@ -864,8 +865,8 @@ abstract final class FlutterArchitecture {
       match.group(1)!,
   };
 
-  /// Los tipos que declara [file], **con sus `mixin`**: un mixin también es un
-  /// nombre que se hereda, y lleva su orden como una clase.
+  /// The types that [file] declares, **with its `mixin`s**: a mixin is also a
+  /// name that is inherited, and carries its order like a class.
   static Set<String> _types(FileArchitecture file) => {
     ...file.declaredTypes,
     for (final match in RegExp(
@@ -903,8 +904,8 @@ abstract final class FlutterArchitecture {
     'injection',
   ];
 
-  /// Las familias de Flutter que se respetan y cómo acaban las suyas (Kitsune
-  /// para Flutter, *Los nombres que pone la tecnología*). Es una lista cerrada.
+  /// The Flutter families that are respected and how theirs end (Kitsune for
+  /// Flutter, *The names the technology gives*). It is a closed list.
   static final Map<RegExp, String> _families = {
     RegExp(r'^Intent$'): 'Intent',
     RegExp(r'^(?:Context)?Action$'): 'Action',
@@ -916,7 +917,7 @@ abstract final class FlutterArchitecture {
     RegExp(r'TextInputFormatter$'): 'Formatter',
   };
 
-  /// Las clases de [file] que son de una familia, con su sufijo.
+  /// The classes of [file] that are of a family, with its suffix.
   static Map<String, String> _familyOf(FileArchitecture file) => {
     for (final match in RegExp(
       r'class\s+(\w+)(?:<[^{]*?>)?\s+extends\s+(\w+)',
@@ -925,7 +926,7 @@ abstract final class FlutterArchitecture {
         if (key.hasMatch(match.group(2)!)) match.group(1)!: value,
   };
 
-  /// [name] sin el sufijo de su familia: lo que nombra el proyecto.
+  /// [name] without the suffix of its family: what the project names.
   static String _withoutFamily(FileArchitecture file, String name) {
     final suffix = _familyOf(file)[name];
     return suffix != null && name.endsWith(suffix) && name != suffix
@@ -957,7 +958,7 @@ abstract final class FlutterArchitecture {
 
   static final RegExp _word = RegExp(r'\b[A-Za-z]\w*\b');
 
-  /// Una búsqueda hacia arriba de Flutter, con el tipo que busca, si lo dice.
+  /// An upward lookup of Flutter, with the type it looks for, if it says it.
   static final RegExp _lookup = RegExp(
     r'\b(?:(?:dependOn|get|getElementFor)InheritedWidgetOfExactType'
     r'|find(?:Root)?Ancestor(?:State|Widget|RenderObject)Of(?:Exact)?Type'
@@ -965,15 +966,15 @@ abstract final class FlutterArchitecture {
     r'(?:\s*<\s*(?:\w+\.)?(\w+))?',
   );
 
-  /// Una extensión: lo que amplía y su cuerpo.
+  /// An extension: what it extends and its body.
   static final RegExp _extension = RegExp(
     r'^extension\s+(?:\w+\s*(?:<[^{]*?>)?\s+)?on\s+(\w+)[^{]*\{([\s\S]*?)^\}',
     multiLine: true,
   );
 
-  /// Lo que [code] nombra: `Clase.método` y su `Clase`, una función suelta, y
-  /// `extends Clase` si la hereda. **No importa qué le pasa**: en un `builder`,
-  /// el `context` se llama de otra forma.
+  /// What [code] names: `Class.method` and its `Class`, a loose function, and
+  /// `extends Class` if it inherits it. **It does not matter what it is
+  /// passed**: in a `builder`, the `context` has another name.
   static Iterable<(String, int)> _calls(String code) => [
     for (final match in RegExp(
       r'(?<![\w.])(?:(_?[A-Z]\w*)(?:\.[a-z_]\w*)?|[a-z_]\w*)\b',
@@ -986,8 +987,8 @@ abstract final class FlutterArchitecture {
       ('extends ${match.group(1)}', match.start),
   ];
 
-  /// Los miembros que usa [code]: `context.showFailure(…)` y, dentro de una
-  /// extensión, también `showFailure(…)`.
+  /// The members that [code] uses: `context.showFailure(…)` and, inside an
+  /// extension, also `showFailure(…)`.
   static Iterable<(String, int)> _membersUsed(String code) => [
     for (final match in RegExp(r'\.(\w+)\b').allMatches(code))
       (match.group(1)!, match.start),
@@ -998,24 +999,25 @@ abstract final class FlutterArchitecture {
         (match.group(0)!, body.start + match.start),
   ];
 
-  /// La carpeta del componente de [path], o `null` si no es de ninguno.
+  /// The folder of the component of [path], or `null` if it belongs to none.
   static String? _componentOf(String path) =>
       RegExp(r'^.*/components/[^/]+/').stringMatch(path);
 
-  /// **Lo que un componente no puede alcanzar por el `context`**:
+  /// **What a component cannot reach through the `context`**:
   ///
-  /// - `readers`: los `of(context)` del proyecto, cada uno con su archivo
-  ///   ([_contextReaders]), si buscan en él lo que da una pieza del proyecto.
-  /// - `members`: los miembros de las extensiones que dependen del núcleo, de un
-  ///   paquete que actúa fuera o de un nombre de [foreign]. **De cualquier tipo
-  ///   que un componente pueda tener**: `BuildContext`, `String`…; las de un
-  ///   tipo del núcleo o de una vista no, porque no le llega ninguno. Se mide el archivo entero
-  ///   de la extensión, así que una que puede y otra que no van en archivos
-  ///   distintos.
+  /// - `readers`: the `of(context)` of the project, each one with its file
+  ///   ([_contextReaders]), if they look up in it what a piece of the project
+  ///   gives.
+  /// - `members`: the members of the extensions that depend on the core, on a
+  ///   package that acts outside or on a name of [foreign]. **Of any type a
+  ///   component can have**: `BuildContext`, `String`…; those of a type of the
+  ///   core or of a view do not, because none reaches it. The whole file of the
+  ///   extension is measured, so one that may and another that may not go in
+  ///   different files.
   ///
-  /// **Los dos siguen la cadena hasta el final**: también lo es lo que usa otro
-  /// que ya lo es, sea un `of` o un miembro. Por eso se cuentan juntos, y se
-  /// repite hasta que no sale ninguno nuevo.
+  /// **Both follow the chain to the end**: what uses another that already is
+  /// one is one too, whether an `of` or a member. That is why they are counted
+  /// together, and it repeats until no new one comes out.
   static ({
     Map<String, String> readers,
     Map<String, ({String what, String path})> members,
@@ -1028,11 +1030,11 @@ abstract final class FlutterArchitecture {
         if (file.layer == 'interface') ...file.declaredTypes,
     };
 
-    // Lo que hace que [code], de la clase [owner], dependa: lo que busca, un
-    // `of` o un miembro que ya dependen.
+    // What makes [code], of the class [owner], depend: what it looks up, an
+    // `of` or a member that already depend.
     String? reason(String code, String path, {String? owner}) {
       for (final match in _lookup.allMatches(code)) {
-        // Lo que da un widget de Flutter no es del proyecto.
+        // What a Flutter widget gives does not belong to the project.
         if (match.group(1) case final name
             when name == null || declared.contains(name)) {
           return name ?? 'context';
@@ -1106,18 +1108,18 @@ abstract final class FlutterArchitecture {
     return (readers: readers, members: members);
   }
 
-  /// Lo privado solo existe en su archivo.
+  /// What is private only exists in its file.
   static String _private(String name, String path) =>
       RegExp(r'(?:^|\s)_').hasMatch(name) ? '$path $name' : name;
 
-  /// **Lo de [file] que puede leer el `context` por otro**, con el código que lo
-  /// diría:
+  /// **What of [file] can read the `context` for another**, with the code that
+  /// would say it:
   ///
-  /// - un método estático, una función suelta o un constructor que reciben un
-  ///   `BuildContext`, como `Clase.método`, `función` o `Clase`;
-  /// - una clase que lo guarda en un campo, como `Clase`;
-  /// - lo que se hereda: un mixin, como `Mixin`, y una clase, como
-  ///   `extends Clase`. Usar un widget que lee lo suyo no es heredarlo.
+  /// - a static method, a loose function or a constructor that receive a
+  ///   `BuildContext`, as `Class.method`, `function` or `Class`;
+  /// - a class that keeps it in a field, as `Class`;
+  /// - what is inherited: a mixin, as `Mixin`, and a class, as `extends Class`.
+  ///   Using a widget that reads its own is not inheriting it.
   static Iterable<({String path, String? owner, String name, String body})>
   _contextReaders(FileArchitecture file) sync* {
     final code = file.codeWithoutText;
@@ -1150,7 +1152,7 @@ abstract final class FlutterArchitecture {
     }
     for (final match in type.allMatches(code)) {
       final (kind, name) = (match.group(1)!, match.group(2)!);
-      // Con su cabecera: lo que hereda también lo lee.
+      // With its header: what it inherits also reads it.
       final body = _bodyAt(code, match.start, block: true);
       final constructor = RegExp(
         '^ +(?:(?:const|factory)\\s+)*($name(?:\\.\\w+)?)\\s*$context$group',
@@ -1174,8 +1176,8 @@ abstract final class FlutterArchitecture {
     }
   }
 
-  /// El cuerpo que empieza en [start]: hasta su `;` o, si es un [block], hasta la
-  /// llave que lo cierra.
+  /// The body that starts at [start]: up to its `;` or, if it is a [block], up
+  /// to the brace that closes it.
   static String _bodyAt(String code, int start, {bool? block}) {
     block ??=
         RegExp(r'\s*(?:async\*?|sync\*)?\s*\{').matchAsPrefix(code, start) !=
@@ -1195,8 +1197,8 @@ abstract final class FlutterArchitecture {
     return code.substring(start);
   }
 
-  /// Los miembros de las extensiones de [file] sobre un tipo que un componente
-  /// puede tener: ninguno de [unreachable].
+  /// The members of the extensions of [file] on a type a component can have:
+  /// none of [unreachable].
   static List<String> _extensionMembers(
     FileArchitecture file,
     Set<String> unreachable,
@@ -1227,8 +1229,9 @@ abstract final class FlutterArchitecture {
     return _foreignToComponent(target);
   }
 
-  /// **La carpeta de [path], si un componente no puede usar lo que guarda**, o
-  /// `null`. Lo de otro componente sí, se llame como se llame su carpeta.
+  /// **The folder of [path], if a component cannot use what it keeps**, or
+  /// `null`. What belongs to another component it can, whatever its folder is
+  /// called.
   static String? _foreignToComponent(String path) {
     if (path.contains('/components/')) {
       return null;
@@ -1248,8 +1251,8 @@ abstract final class FlutterArchitecture {
     return null;
   }
 
-  /// Si [code] declara [name] como un campo, un parámetro o una variable suya:
-  /// entonces el nombre es suyo, y no el de fuera.
+  /// Whether [code] declares [name] as a field, a parameter or a variable of
+  /// its own: then the name is its own, and not the one from outside.
   static bool _declares(String code, String name) => RegExp(
     '\\bthis\\.$name\\b'
     '|\\b(?:final|const|late|var)\\s+(?:[\\w<>?, ]+\\s+)?$name\\s*[;=]',
@@ -1262,7 +1265,7 @@ abstract final class FlutterArchitecture {
             (file.path.contains('/views/') || file.path.contains('/dialogs/')),
       );
 
-  /// La superclase de cada clase de [file], si la dice.
+  /// The superclass of each class of [file], if it says it.
   static Map<String, String> _parentsOf(FileArchitecture file) => {
     for (final match in RegExp(
       r'class\s+(\w+)(?:<[^{]*?>)?\s+extends\s+(\w+)',
@@ -1270,11 +1273,11 @@ abstract final class FlutterArchitecture {
       match.group(1)!: match.group(2)!,
   };
 
-  /// Las superclases del estado de un widget, de Flutter y de Riverpod.
+  /// The superclasses of the state of a widget, of Flutter and of Riverpod.
   static const Set<String> _states = {'State', 'ConsumerState'};
 
-  /// Un nombre de nivel como segmento, no dentro de otra palabra: `_ImageView`
-  /// sí, `_ViewportFrame` no.
+  /// A level name as a segment, not inside another word: `_ImageView` yes,
+  /// `_ViewportFrame` no.
   static final RegExp _anyLevel = RegExp(r'View(?![a-z])');
 
   static Set<String> _widgetClasses(FileArchitecture file) {
@@ -1298,7 +1301,7 @@ abstract final class FlutterArchitecture {
     r'^lib/interface/(?:pages|layouts)/\w+/',
   ).firstMatch(path)?.group(0);
 
-  /// La puerta de una pantalla: su archivo, y en un layout, sus páginas.
+  /// The door of a screen: its file, and in a layout, its pages.
   static bool _opens(String target, String root) {
     final rest = target.substring(root.length);
     return !rest.contains('/') ||

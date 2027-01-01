@@ -1,4 +1,4 @@
-/// Barrel de la Estructura `pages/` (páginas independientes, no atadas a un layout).
+/// Barrel of the structure `pages/` (standalone pages, not tied to a layout).
 library;
 
 export 'project_detail/project_detail_page.dart';

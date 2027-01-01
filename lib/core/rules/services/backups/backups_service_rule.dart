@@ -1,11 +1,11 @@
 import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 
-/// Contrato de las copias de seguridad.
+/// Contract of the backups.
 abstract class BackupsServiceRule {
-  /// Hace la copia de un proyecto y da su comprobante.
+  /// Makes the backup of a project and gives its proof.
   Future<ResponseRule<GuardedBackupsDataRule>> guard(int projectId);
 
-  /// Quita las que sobran. Dice cuántas.
+  /// Removes the ones left over. Says how many.
   Future<ResponseRule<int>> prune();
 }

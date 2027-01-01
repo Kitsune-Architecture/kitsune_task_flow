@@ -1,4 +1,4 @@
-/// Barrel de `rules/`.
+/// Barrel of `rules/`.
 library;
 
 export 'responses/responses_rules.dart';

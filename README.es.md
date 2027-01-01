@@ -22,7 +22,8 @@ Una app pequeña pero completa que gestiona **proyectos y sus tareas**, guardado
 en una base de datos local. El producto no es lo importante: existe para enseñar
 **Kitsune Architecture en un proyecto Flutter real**. Cada carpeta, cada barril
 y cada nombre siguen la especificación, y los comentarios explican por qué cada
-archivo vive donde vive.
+archivo vive donde vive. Están en inglés, el idioma que declara `kitsune.json`;
+los textos de la app, en español.
 
 El tutorial de Flutter de Kitsune toma su código y sus capturas de este
 repositorio, en la etiqueta de su versión (`v3.0.0`).

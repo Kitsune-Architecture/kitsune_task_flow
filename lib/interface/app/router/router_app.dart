@@ -5,9 +5,9 @@ import 'package:kitsune_task_flow/interface/app/router/pages/pages_router_app.da
     show pagesRouter;
 import 'package:kitsune_task_flow/interface/layouts/layouts_interface.dart';
 
-/// Router de la aplicación: combina las rutas del layout `home` con las de las
-/// páginas independientes. Las rutas se declaran tipadas, pero las pantallas
-/// las navegan **por nombre**, para no importar `app/router/`.
+/// Router of the application: combines the routes of the `home` layout with the
+/// ones of the standalone pages. The routes are declared typed, but the screens
+/// navigate them **by name**, so as not to import `app/router/`.
 final GoRouter appRouter = GoRouter(
   initialLocation: ProjectsPageHome.path,
   routes: [...homeRouter, ...pagesRouter],

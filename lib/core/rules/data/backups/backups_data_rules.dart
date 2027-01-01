@@ -1,4 +1,4 @@
-/// Barrel del dominio `backups/`.
+/// Barrel of the domain `backups/`.
 library;
 
 export 'container/backups_data_rule.dart';

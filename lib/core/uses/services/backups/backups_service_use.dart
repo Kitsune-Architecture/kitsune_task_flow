@@ -3,14 +3,14 @@ import 'package:kitsune_task_flow/core/rules/rules_core.dart';
 import 'package:kitsune_task_flow/core/uses/adapters/adapters_uses.dart';
 import 'package:kitsune_task_flow/core/uses/origins/origins_uses.dart';
 
-/// Las copias: un archivo y su fila.
+/// The backups: a file and its row.
 class BackupsServiceUse implements BackupsServiceRule {
   final AppDatabaseInfra _database = AppDatabaseInfra.instance;
   final BackupsFilesInfra _files = BackupsFilesInfra.instance;
   final LogConsoleInfra _log = LogConsoleInfra.instance;
 
-  /// **Cruza dos recursos, así que compensa** (§5.9): si la fila no se puede
-  /// guardar, borra el archivo que acaba de escribir.
+  /// **It crosses two resources, so it compensates** (§5.9): if the row cannot
+  /// be kept, it deletes the file it has just written.
   @override
   Future<ResponseRule<GuardedBackupsDataRule>> guard(int projectId) =>
       _boundary(() async {

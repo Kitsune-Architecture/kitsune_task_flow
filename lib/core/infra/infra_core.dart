@@ -1,4 +1,4 @@
-/// Barrel de `infra/`.
+/// Barrel of `infra/`.
 library;
 
 export 'console/console_infra.dart';

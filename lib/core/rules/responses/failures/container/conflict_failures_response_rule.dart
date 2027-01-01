@@ -1,11 +1,11 @@
 part of '../failures_responses_rules.dart';
 
-/// Fallo: conflicto con el estado actual (por ejemplo, un duplicado).
+/// Failure: conflict with the current state (for example, a duplicate).
 final class ConflictFailuresResponseRule extends FailuresResponseRule {
-  /// El fallo con solo su tipo, o con un [message] técnico para el registro.
+  /// The failure with only its type, or with a technical [message] for the log.
   const ConflictFailuresResponseRule([super.message]);
 
-  /// El fallo con **el código de su dominio** que dice por qué ([key]).
+  /// The failure with **the code of its domain** that says why ([key]).
   const ConflictFailuresResponseRule.keyed(super.key, [super.message])
     : super.keyed();
 }

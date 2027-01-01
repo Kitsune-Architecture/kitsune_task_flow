@@ -1,11 +1,11 @@
 import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 
-/// Las reglas puras de las copias.
+/// The pure rules of the backups.
 abstract final class BackupsPolicyRule {
-  /// Cuántas se guardan.
+  /// How many are kept.
   static const int kept = 3;
 
-  /// Las que sobran, de [all], ordenadas de la más vieja a la más nueva.
+  /// The ones left over, out of [all], sorted from oldest to newest.
   static List<BackupsDataRule> expired(List<BackupsDataRule> all) =>
       all.length <= kept ? const [] : all.sublist(0, all.length - kept);
 }

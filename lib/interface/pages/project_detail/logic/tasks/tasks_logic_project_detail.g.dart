@@ -8,31 +8,31 @@ part of 'tasks_logic_project_detail.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Las tareas de un proyecto, en tiempo real (§5.6).
+/// The tasks of a project, in real time (§5.6).
 ///
-/// Se suscribe a una **operación continua** (`watchByProject`): cada emisión es
-/// un `ResponseRule<T>`, y la suscripción se cancela al descartar la lógica.
-/// Las mutaciones no recargan a mano: la operación continua vuelve a emitir
-/// ante cada cambio.
+/// It subscribes to a **continuous operation** (`watchByProject`): each
+/// emission is a `ResponseRule<T>`, and the subscription is cancelled when the
+/// logic is disposed. The mutations do not reload by hand: the continuous
+/// operation emits again on every change.
 
 @ProviderFor(TasksLogicProjectDetail)
 final tasksLogicProjectDetailProvider = TasksLogicProjectDetailFamily._();
 
-/// Las tareas de un proyecto, en tiempo real (§5.6).
+/// The tasks of a project, in real time (§5.6).
 ///
-/// Se suscribe a una **operación continua** (`watchByProject`): cada emisión es
-/// un `ResponseRule<T>`, y la suscripción se cancela al descartar la lógica.
-/// Las mutaciones no recargan a mano: la operación continua vuelve a emitir
-/// ante cada cambio.
+/// It subscribes to a **continuous operation** (`watchByProject`): each
+/// emission is a `ResponseRule<T>`, and the subscription is cancelled when the
+/// logic is disposed. The mutations do not reload by hand: the continuous
+/// operation emits again on every change.
 final class TasksLogicProjectDetailProvider
     extends
         $NotifierProvider<TasksLogicProjectDetail, StateTasksProjectDetail> {
-  /// Las tareas de un proyecto, en tiempo real (§5.6).
+  /// The tasks of a project, in real time (§5.6).
   ///
-  /// Se suscribe a una **operación continua** (`watchByProject`): cada emisión es
-  /// un `ResponseRule<T>`, y la suscripción se cancela al descartar la lógica.
-  /// Las mutaciones no recargan a mano: la operación continua vuelve a emitir
-  /// ante cada cambio.
+  /// It subscribes to a **continuous operation** (`watchByProject`): each
+  /// emission is a `ResponseRule<T>`, and the subscription is cancelled when the
+  /// logic is disposed. The mutations do not reload by hand: the continuous
+  /// operation emits again on every change.
   TasksLogicProjectDetailProvider._({
     required TasksLogicProjectDetailFamily super.from,
     required int super.argument,
@@ -81,12 +81,12 @@ final class TasksLogicProjectDetailProvider
 String _$tasksLogicProjectDetailHash() =>
     r'ce1482337c6386ffe8574acc12e7c48a8754c134';
 
-/// Las tareas de un proyecto, en tiempo real (§5.6).
+/// The tasks of a project, in real time (§5.6).
 ///
-/// Se suscribe a una **operación continua** (`watchByProject`): cada emisión es
-/// un `ResponseRule<T>`, y la suscripción se cancela al descartar la lógica.
-/// Las mutaciones no recargan a mano: la operación continua vuelve a emitir
-/// ante cada cambio.
+/// It subscribes to a **continuous operation** (`watchByProject`): each
+/// emission is a `ResponseRule<T>`, and the subscription is cancelled when the
+/// logic is disposed. The mutations do not reload by hand: the continuous
+/// operation emits again on every change.
 
 final class TasksLogicProjectDetailFamily extends $Family
     with
@@ -106,12 +106,12 @@ final class TasksLogicProjectDetailFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Las tareas de un proyecto, en tiempo real (§5.6).
+  /// The tasks of a project, in real time (§5.6).
   ///
-  /// Se suscribe a una **operación continua** (`watchByProject`): cada emisión es
-  /// un `ResponseRule<T>`, y la suscripción se cancela al descartar la lógica.
-  /// Las mutaciones no recargan a mano: la operación continua vuelve a emitir
-  /// ante cada cambio.
+  /// It subscribes to a **continuous operation** (`watchByProject`): each
+  /// emission is a `ResponseRule<T>`, and the subscription is cancelled when the
+  /// logic is disposed. The mutations do not reload by hand: the continuous
+  /// operation emits again on every change.
 
   TasksLogicProjectDetailProvider call(int projectId) =>
       TasksLogicProjectDetailProvider._(argument: projectId, from: this);
@@ -120,12 +120,12 @@ final class TasksLogicProjectDetailFamily extends $Family
   String toString() => r'tasksLogicProjectDetailProvider';
 }
 
-/// Las tareas de un proyecto, en tiempo real (§5.6).
+/// The tasks of a project, in real time (§5.6).
 ///
-/// Se suscribe a una **operación continua** (`watchByProject`): cada emisión es
-/// un `ResponseRule<T>`, y la suscripción se cancela al descartar la lógica.
-/// Las mutaciones no recargan a mano: la operación continua vuelve a emitir
-/// ante cada cambio.
+/// It subscribes to a **continuous operation** (`watchByProject`): each
+/// emission is a `ResponseRule<T>`, and the subscription is cancelled when the
+/// logic is disposed. The mutations do not reload by hand: the continuous
+/// operation emits again on every change.
 
 abstract class _$TasksLogicProjectDetail
     extends $Notifier<StateTasksProjectDetail> {

@@ -38,8 +38,8 @@ works but bends a rule is a wrong change here.
   convenient, no "just this once".
 - **In the structure, Kitsune wins**, also over Flutter's or a package's own
   guides.
-- **The comments say why each file lives where it lives**, in Spanish like the
-  rest of the code's comments. A new file comes with its comment.
+- **The comments say why each file lives where it lives**, in English, the
+  `language` of `kitsune.json` (§8.5). A new file comes with its comment.
 
 ## The architecture tests
 

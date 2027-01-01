@@ -1,8 +1,8 @@
-/// Barrel compuesto de la Estructura `responses/`.
+/// Composite barrel of the structure `responses/`.
 ///
-/// Contiene el tipo algebraico de respuesta universal del sistema
-/// (`ResponseRule<T>`, `SuccessResponseRule`, `FailureResponseRule`, `Unit`) y
-/// re-exporta la taxonomía de fallos tipados del Dominio `failures/`.
+/// It holds the algebraic type of the universal response of the system
+/// (`ResponseRule<T>`, `SuccessResponseRule`, `FailureResponseRule`, `Unit`)
+/// and re-exports the taxonomy of typed failures of the domain `failures/`.
 library;
 
 import 'failures/failures_responses_rules.dart';
@@ -10,42 +10,42 @@ import 'failures/failures_responses_rules.dart';
 export 'failures/failures_responses_rules.dart';
 
 // #region response
-/// Tipo algebraico de respuesta del sistema. Es el único tipo de retorno de
-/// todo `Service Use`: se resuelve siempre con `.resolve()`.
+/// Algebraic type of the system's response. It is the only return type of every
+/// `Service Use`: it is always resolved with `.resolve()`.
 sealed class ResponseRule<T> {
-  /// Constructor base.
+  /// Base constructor.
   const ResponseRule();
 
-  /// `true` si la operación fue exitosa.
+  /// `true` if the operation succeeded.
   bool get isSuccess;
 
-  /// `true` si la operación falló.
+  /// `true` if the operation failed.
   bool get isFailure => !isSuccess;
 
-  /// Resuelve la respuesta por sus dos ramas. Única forma autorizada de
-  /// consumir un `ResponseRule<T>` (no se usa pattern matching nativo).
+  /// Resolves the response through its two branches. The only authorized way to
+  /// consume a `ResponseRule<T>` (native pattern matching is not used).
   R resolve<R>({
     required R Function(T data, String? message) onSuccess,
     required R Function(FailuresResponseRule failure) onFailure,
   });
 
-  /// Pide la operación siguiente **solo si esta salió bien**; si no, su fallo
-  /// pasa tal cual y la siguiente no se llama.
+  /// Asks for the next operation **only if this one went well**; otherwise its
+  /// failure passes through as it is and the next one is not called.
   Future<ResponseRule<R>> andThen<R>(
     Future<ResponseRule<R>> Function(T data) next,
   );
 
-  /// La misma respuesta con otro dato; un fallo queda igual.
+  /// The same response with other data; a failure stays the same.
   ResponseRule<R> map<R>(R Function(T data) convert);
 }
 // #endregion response
 
-/// Operación exitosa: transporta el dato y un mensaje opcional.
+/// Successful operation: carries the data and an optional message.
 final class SuccessResponseRule<T> extends ResponseRule<T> {
-  /// Dato resultado.
+  /// Resulting data.
   final T data;
 
-  /// Mensaje opcional.
+  /// Optional message.
   final String? message;
 
   /// Constructor.
@@ -70,9 +70,9 @@ final class SuccessResponseRule<T> extends ResponseRule<T> {
       SuccessResponseRule(data: convert(data), message: message);
 }
 
-/// Operación fallida: envuelve un fallo tipado de la taxonomía.
+/// Failed operation: wraps a typed failure of the taxonomy.
 final class FailureResponseRule<T> extends ResponseRule<T> {
-  /// Fallo tipado.
+  /// Typed failure.
   final FailuresResponseRule failure;
 
   /// Constructor.
@@ -98,12 +98,13 @@ final class FailureResponseRule<T> extends ResponseRule<T> {
 }
 
 // #region unit
-/// Tipo centinela sin payload. Se usa como `ResponseRule<Unit>` en operaciones
-/// que no retornan datos (eliminar, actualizar sin retorno). Reemplaza a `void`.
+/// Sentinel type with no payload. It is used as `ResponseRule<Unit>` in
+/// operations that return no data (deleting, updating with no return). It
+/// replaces `void`.
 final class Unit {
   const Unit._();
 }
 
-/// Instancia única de [Unit].
+/// Single instance of [Unit].
 const unit = Unit._();
 // #endregion unit

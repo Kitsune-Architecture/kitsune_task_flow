@@ -1,17 +1,17 @@
-/// **Las tareas que se terminaron de una vez, y si quedó su copia.** La copia
-/// puede fallar sin deshacer lo demás, y este dato lo dice (§5.8.2).
+/// **The tasks finished all at once, and whether their backup was made.** The
+/// backup can fail without undoing the rest, and this data says so (§5.8.2).
 class FinishedTasksDataRule {
   const FinishedTasksDataRule._({required this.count, required this.hasBackup});
 
-  /// Desde sus partes.
+  /// From its parts.
   factory FinishedTasksDataRule.fromParts({
     required int count,
     required bool hasBackup,
   }) => FinishedTasksDataRule._(count: count, hasBackup: hasBackup);
 
-  /// Cuántas estaban pendientes y se terminaron.
+  /// How many were pending and were finished.
   final int count;
 
-  /// Si se guardó la copia.
+  /// Whether the backup was kept.
   final bool hasBackup;
 }

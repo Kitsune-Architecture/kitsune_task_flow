@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// La cabecera del detalle: el nombre del proyecto y cuándo se creó.
+/// The header of the detail: the name of the project and when it was created.
 class HeaderViewProjectDetail extends StatelessWidget {
   /// Constructor.
   const HeaderViewProjectDetail({
@@ -9,10 +9,10 @@ class HeaderViewProjectDetail extends StatelessWidget {
     super.key,
   });
 
-  /// Nombre del proyecto.
+  /// Name of the project.
   final String name;
 
-  /// Fecha de creación, ya escrita.
+  /// Creation date, already written.
   final String created;
 
   @override

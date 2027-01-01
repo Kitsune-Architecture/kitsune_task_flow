@@ -1,13 +1,13 @@
-/// **Los archivos de `interface/` que enseñan un archivo del disco con
-/// Flutter** (`Image.file`, `FileImage`, `ImmutableBuffer.fromFilePath`),
-/// cada uno con su porqué. Es un recorrido entero cuya salida es de la
-/// interfaz (§4.5): **la ruta la da siempre `core/`**.
+/// **The files of `interface/` that show a file of the disk with Flutter**
+/// (`Image.file`, `FileImage`, `ImmutableBuffer.fromFilePath`), each one with
+/// its reason. It is a whole journey whose output belongs to the interface
+/// (§4.5): **the path is always given by `core/`**.
 ///
-/// Es una lista de Flutter, no de la Base: la capa de cada paquete de fuera la
-/// declara `kitsune.json` (`packages`), y la comprueba la herramienta.
+/// It is a list of Flutter, not of the Base: the layer of each outside package
+/// is declared by `kitsune.json` (`packages`), and checked by the tool.
 ///
-/// El ejemplo no enseña archivos del disco: la lista nace vacía.
+/// The example shows no files of the disk: the list starts empty.
 library;
 
-/// El archivo → por qué enseña un archivo del disco.
+/// The file → why it shows a file of the disk.
 const Map<String, String> fileReadersArchitecture = {};

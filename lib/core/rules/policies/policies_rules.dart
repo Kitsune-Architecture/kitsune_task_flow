@@ -1,7 +1,7 @@
-/// Barrel de la Estructura `policies/`.
+/// Barrel of the structure `policies/`.
 ///
-/// Cada Dominio tiene un único archivo real, que actúa como su barrel
-/// compuesto: esta Estructura los exporta directamente.
+/// Each domain has a single real file, which acts as its composite barrel: this
+/// structure exports them directly.
 library;
 
 export 'backups/backups_policy_rule.dart';

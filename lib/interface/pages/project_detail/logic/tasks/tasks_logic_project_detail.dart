@@ -4,48 +4,48 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'tasks_logic_project_detail.g.dart';
 
-/// Estado de las tareas de un proyecto.
+/// State of the tasks of a project.
 sealed class StateTasksProjectDetail {
   const StateTasksProjectDetail();
 }
 
-/// Cargando.
+/// Loading.
 final class LoadingTasksProjectDetail extends StateTasksProjectDetail {
   /// Constructor.
   const LoadingTasksProjectDetail();
 }
 
-/// Sin tareas.
+/// No tasks.
 final class EmptyTasksProjectDetail extends StateTasksProjectDetail {
   /// Constructor.
   const EmptyTasksProjectDetail();
 }
 
-/// Con tareas.
+/// With tasks.
 final class LoadedTasksProjectDetail extends StateTasksProjectDetail {
   /// Constructor.
   const LoadedTasksProjectDetail({required this.tasks});
 
-  /// Tareas del proyecto.
+  /// Tasks of the project.
   final List<TasksDataRule> tasks;
 }
 
-/// Las tareas no se pudieron cargar.
+/// The tasks could not be loaded.
 final class FailureTasksProjectDetail extends StateTasksProjectDetail {
   /// Constructor.
   const FailureTasksProjectDetail({required this.failure});
 
-  /// Fallo.
+  /// Failure.
   final FailuresResponseRule failure;
 }
 
 // #region logic
-/// Las tareas de un proyecto, en tiempo real (§5.6).
+/// The tasks of a project, in real time (§5.6).
 ///
-/// Se suscribe a una **operación continua** (`watchByProject`): cada emisión es
-/// un `ResponseRule<T>`, y la suscripción se cancela al descartar la lógica.
-/// Las mutaciones no recargan a mano: la operación continua vuelve a emitir
-/// ante cada cambio.
+/// It subscribes to a **continuous operation** (`watchByProject`): each
+/// emission is a `ResponseRule<T>`, and the subscription is cancelled when the
+/// logic is disposed. The mutations do not reload by hand: the continuous
+/// operation emits again on every change.
 @riverpod
 class TasksLogicProjectDetail extends _$TasksLogicProjectDetail {
   TasksConsumerRule get _consumer => ref.read(tasksInjectionProvider);
@@ -64,20 +64,20 @@ class TasksLogicProjectDetail extends _$TasksLogicProjectDetail {
     return const LoadingTasksProjectDetail();
   }
 
-  /// Crea una tarea. Devuelve el fallo, o `null` si salió bien.
+  /// Creates a task. Returns the failure, or `null` if it went well.
   Future<FailuresResponseRule?> create(String title) async =>
       _failureOf(await _consumer.create(projectId, title));
 
-  /// Marca o desmarca una tarea. Devuelve el fallo, o `null`.
+  /// Marks or unmarks a task. Returns the failure, or `null`.
   Future<FailuresResponseRule?> toggle(TasksDataRule task) async =>
       _failureOf(await _consumer.setDone(task.id, done: !task.done));
 
-  /// Termina todas las pendientes. Devuelve la respuesta entera: se pueden
-  /// haber terminado sin que quede la copia, y el dato lo dice.
+  /// Finishes all the pending ones. Returns the whole response: they may have
+  /// been finished without the backup being made, and the data says so.
   Future<ResponseRule<FinishedTasksDataRule>> finish() =>
       ref.read(finishingTasksInjectionProvider).finish(projectId);
 
-  /// Elimina una tarea. Devuelve el fallo, o `null`.
+  /// Deletes a task. Returns the failure, or `null`.
   Future<FailuresResponseRule?> delete(int id) async =>
       _failureOf(await _consumer.delete(id));
 

@@ -2,22 +2,23 @@ import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 import 'package:kitsune_task_flow/core/rules/services/services_rules.dart';
 
-/// Interfaz pública de `core/` hacia `interface/` para el dominio de proyectos.
+/// Public interface of `core/` towards `interface/` for the domain of projects.
 ///
-/// Recibe su `ProjectsServiceRule` por inyección (nunca lo instancia) y delega
-/// en él. Es la frontera estable entre `interface/` y `core/`.
+/// It receives its `ProjectsServiceRule` by injection (it never instantiates
+/// it) and delegates to it. It is the stable boundary between `interface/` and
+/// `core/`.
 class ProjectsConsumerRule {
   final ProjectsServiceRule _service;
 
-  /// Constructor: recibe el service rule vía injection.
+  /// Constructor: receives the service rule through an injection.
   const ProjectsConsumerRule({required ProjectsServiceRule service})
     : _service = service;
 
-  /// Lista todos los proyectos.
+  /// Lists every project.
   Future<ResponseRule<List<ProjectsDataRule>>> fetchAll() =>
       _service.fetchAll();
 
-  /// Crea un proyecto.
+  /// Creates a project.
   Future<ResponseRule<ProjectsDataRule>> create(String name) =>
       _service.create(name);
 }

@@ -1,17 +1,17 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:kitsune_task_flow/core/core.dart';
 
-/// Inyección del dominio de proyectos (composition root).
+/// Injection of the domain of projects (composition root).
 ///
-/// Único lugar de `interface/` donde se decide la implementación concreta del
-/// service: crea el `ProjectsConsumerRule` con su `ProjectsServiceUse` (R14).
-/// El día que el service local se cambie por uno en línea, cambia este archivo
-/// y ninguna pantalla se entera.
+/// The only place of `interface/` where the concrete implementation of the
+/// service is decided: it creates the `ProjectsConsumerRule` with its
+/// `ProjectsServiceUse` (R14). The day the local service is swapped for an
+/// online one, this file changes and no screen notices.
 final projectsInjectionProvider = Provider<ProjectsConsumerRule>((ref) {
   return ProjectsConsumerRule(service: ProjectsServiceUse());
 });
 
-/// Abrir un proyecto, quitando antes las copias que sobran.
+/// Opening a project, first removing the backups that are left over.
 final openingProjectsInjectionProvider = Provider<OpeningProjectsConsumerRule>((
   ref,
 ) {
@@ -21,7 +21,7 @@ final openingProjectsInjectionProvider = Provider<OpeningProjectsConsumerRule>((
   );
 });
 
-/// Borrar un proyecto, con su copia.
+/// Deleting a project, with its backup.
 final removalProjectsInjectionProvider = Provider<RemovalProjectsConsumerRule>((
   ref,
 ) {

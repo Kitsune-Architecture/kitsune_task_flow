@@ -4,15 +4,15 @@ import 'package:kitsune_task_flow/interface/layouts/home/pages/projects/logic/lo
 import 'package:kitsune_task_flow/interface/layouts/home/pages/projects/views/views_projects_home.dart';
 import 'package:kitsune_task_flow/interface/shared/shared_interface.dart';
 
-/// Página de proyectos del layout `home`: la lista y el botón de crear.
+/// Projects page of the `home` layout: the list and the button to create.
 class ProjectsPageHome extends ConsumerWidget {
   /// Constructor.
   const ProjectsPageHome({super.key});
 
-  /// Ruta.
+  /// Route.
   static const String path = '/projects';
 
-  /// Nombre de la ruta.
+  /// Name of the route.
   static const String name = 'projects';
 
   @override
@@ -29,8 +29,8 @@ class ProjectsPageHome extends ConsumerWidget {
   }
 
   // #region create
-  /// Pide el nombre y crea el proyecto. **Qué falló lo dice el ayudante de los
-  /// fallos**, a partir del tipo y la clave que da `core/`.
+  /// Asks for the name and creates the project. **What failed is told by the
+  /// helper of the failures**, from the type and the key `core/` gives.
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final name = await TextDialogShared.open(
       context,

@@ -8,24 +8,27 @@ part of 'projects_logic_home.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Coordinación y estado de la lista de proyectos.
+/// Coordination and state of the list of projects.
 ///
-/// Consume el `ProjectsConsumerRule` por su injection y traduce la respuesta
-/// universal a estados con `.resolve()`. No decide negocio: eso vive en `core/`.
+/// It consumes the `ProjectsConsumerRule` through its injection and translates
+/// the universal response into states with `.resolve()`. It decides no
+/// business: that lives in `core/`.
 
 @ProviderFor(ProjectsLogicHome)
 final projectsLogicHomeProvider = ProjectsLogicHomeProvider._();
 
-/// Coordinación y estado de la lista de proyectos.
+/// Coordination and state of the list of projects.
 ///
-/// Consume el `ProjectsConsumerRule` por su injection y traduce la respuesta
-/// universal a estados con `.resolve()`. No decide negocio: eso vive en `core/`.
+/// It consumes the `ProjectsConsumerRule` through its injection and translates
+/// the universal response into states with `.resolve()`. It decides no
+/// business: that lives in `core/`.
 final class ProjectsLogicHomeProvider
     extends $NotifierProvider<ProjectsLogicHome, StateProjectsHome> {
-  /// Coordinación y estado de la lista de proyectos.
+  /// Coordination and state of the list of projects.
   ///
-  /// Consume el `ProjectsConsumerRule` por su injection y traduce la respuesta
-  /// universal a estados con `.resolve()`. No decide negocio: eso vive en `core/`.
+  /// It consumes the `ProjectsConsumerRule` through its injection and translates
+  /// the universal response into states with `.resolve()`. It decides no
+  /// business: that lives in `core/`.
   ProjectsLogicHomeProvider._()
     : super(
         from: null,
@@ -55,10 +58,11 @@ final class ProjectsLogicHomeProvider
 
 String _$projectsLogicHomeHash() => r'44337b2e5e94259787ce6a6f393a5ca9417b6c46';
 
-/// Coordinación y estado de la lista de proyectos.
+/// Coordination and state of the list of projects.
 ///
-/// Consume el `ProjectsConsumerRule` por su injection y traduce la respuesta
-/// universal a estados con `.resolve()`. No decide negocio: eso vive en `core/`.
+/// It consumes the `ProjectsConsumerRule` through its injection and translates
+/// the universal response into states with `.resolve()`. It decides no
+/// business: that lives in `core/`.
 
 abstract class _$ProjectsLogicHome extends $Notifier<StateProjectsHome> {
   StateProjectsHome build();

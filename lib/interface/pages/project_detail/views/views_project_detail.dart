@@ -1,4 +1,4 @@
-/// Barrel de las vistas del detalle de un proyecto.
+/// Barrel of the views of the detail of a project.
 library;
 
 export 'header/header_view_project_detail.dart';

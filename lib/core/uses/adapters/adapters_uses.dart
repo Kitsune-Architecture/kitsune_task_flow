@@ -1,4 +1,4 @@
-/// Barrel de la Estructura `adapters/`.
+/// Barrel of the structure `adapters/`.
 library;
 
 export 'backups/backups_adapter_use.dart';

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// La navegación del layout `home`: un raíl en ancho y una barra en angosto.
+/// The navigation of the `home` layout: a rail when wide and a bar when narrow.
 ///
-/// No lee nada: el layout le dice qué pestaña está activa y qué hacer al
-/// elegir otra.
+/// It reads nothing: the layout tells it which tab is active and what to do
+/// when another is chosen.
 class NavigationViewHome extends StatelessWidget {
   /// Constructor.
   const NavigationViewHome({
@@ -13,13 +13,13 @@ class NavigationViewHome extends StatelessWidget {
     super.key,
   });
 
-  /// Índice de la pestaña activa.
+  /// Index of the active tab.
   final int selected;
 
-  /// Qué hacer al elegir una pestaña.
+  /// What to do when a tab is chosen.
   final ValueChanged<int> onSelect;
 
-  /// Si hay sitio para el raíl.
+  /// Whether there is room for the rail.
   final bool wide;
 
   @override

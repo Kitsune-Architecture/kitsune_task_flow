@@ -1,4 +1,4 @@
-/// Barrel de la Estructura `injections/`.
+/// Barrel of the structure `injections/`.
 library;
 
 export 'projects/projects_injection_shared.dart';

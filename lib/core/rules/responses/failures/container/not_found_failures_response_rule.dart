@@ -1,11 +1,11 @@
 part of '../failures_responses_rules.dart';
 
-/// Fallo: la entidad solicitada no existe.
+/// Failure: the requested entity does not exist.
 final class NotFoundFailuresResponseRule extends FailuresResponseRule {
-  /// El fallo con solo su tipo, o con un [message] técnico para el registro.
+  /// The failure with only its type, or with a technical [message] for the log.
   const NotFoundFailuresResponseRule([super.message]);
 
-  /// El fallo con **el código de su dominio** que dice por qué ([key]).
+  /// The failure with **the code of its domain** that says why ([key]).
   const NotFoundFailuresResponseRule.keyed(super.key, [super.message])
     : super.keyed();
 }

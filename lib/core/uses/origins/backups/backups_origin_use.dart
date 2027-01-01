@@ -1,6 +1,6 @@
 import 'package:kitsune_task_flow/core/infra/infra_core.dart';
 
-/// La fila de una copia, sin transformar.
+/// The row of a backup, untransformed.
 class BackupsOriginUse {
   /// Constructor.
   const BackupsOriginUse({
@@ -9,16 +9,16 @@ class BackupsOriginUse {
     required this.file,
   });
 
-  /// De la fila.
+  /// From the row.
   factory BackupsOriginUse.fromRow(Backup row) =>
       BackupsOriginUse(id: row.id, projectId: row.projectId, file: row.file);
 
-  /// Identificador.
+  /// Identifier.
   final int id;
 
-  /// Proyecto copiado.
+  /// Project backed up.
   final int projectId;
 
-  /// Archivo.
+  /// File.
   final String file;
 }

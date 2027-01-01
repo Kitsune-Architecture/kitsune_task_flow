@@ -1,12 +1,12 @@
 part of '../failures_responses_rules.dart';
 
-/// Fallo: un texto supera su largo máximo.
+/// Failure: a text exceeds its maximum length.
 ///
-/// **Es una validación, no un sexto tipo** (§4.3): refina
-/// [ValidationFailuresResponseRule], así que quien resuelve por los cinco tipos
-/// lo sigue viendo como una validación, y quien necesita más lo distingue por
-/// su tipo. **Lleva el dato, no la frase**: el [limit] con que la interfaz
-/// escribe la suya, y una [key] que dice qué texto era.
+/// **It is a validation, not a sixth type** (§4.3): it refines
+/// [ValidationFailuresResponseRule], so whoever resolves by the five types
+/// still sees it as a validation, and whoever needs more tells it apart by its
+/// type. **It carries the data, not the sentence**: the [limit] the interface
+/// writes its own with, and a [key] that says which text it was.
 final class TooLongValidationFailuresResponseRule
     extends ValidationFailuresResponseRule {
   /// Constructor.
@@ -15,6 +15,6 @@ final class TooLongValidationFailuresResponseRule
     required this.limit,
   }) : super._refined();
 
-  /// El largo máximo, en caracteres.
+  /// The maximum length, in characters.
   final int limit;
 }

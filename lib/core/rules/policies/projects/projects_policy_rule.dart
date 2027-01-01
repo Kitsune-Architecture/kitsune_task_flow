@@ -1,26 +1,25 @@
 import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 
-/// Las reglas de negocio puras del dominio de proyectos (R41).
+/// The pure business rules of the domain of projects (R41).
 ///
-/// Sin estado, sin `infra/` y sin la respuesta universal: recibe valores
-/// simples y devuelve valores simples y data rules de su dominio. Solo la
-/// consulta el service use (R42), que decide qué respuesta sale de lo que la
-/// policy calculó.
+/// No state, no `infra/` and no universal response: it receives simple values
+/// and returns simple values and data rules of its domain. Only the service use
+/// consults it (R42), and decides which response comes out of what the policy
+/// worked out.
 abstract final class ProjectsPolicyRule {
-  /// Largo máximo del nombre de un proyecto.
+  /// Maximum length of the name of a project.
   ///
-  /// La tabla también lo limita, pero allí un nombre largo sería un fallo de
-  /// infraestructura. Decidirlo aquí lo convierte en una validación con su
-  /// propia clave.
+  /// The table limits it too, but there a long name would be an infrastructure
+  /// failure. Deciding it here makes it a validation with its own key.
   static const int nameMaxLength = 120;
 
-  /// El nombre tal como se guarda: sin espacios alrededor.
+  /// The name as it is kept: no spaces around it.
   static String normalizedName(String name) => name.trim();
 
-  /// Por qué un nombre ya normalizado no se puede usar, o `null` si se puede.
+  /// Why an already normalized name cannot be used, or `null` if it can.
   ///
-  /// Devuelve **la clave**, nunca una frase: lo que se le dice a la persona lo
-  /// decide la interfaz (§5.3).
+  /// It returns **the key**, never a sentence: what the person is told is
+  /// decided by the interface (§5.3).
   static KeyProjectsDataRule? nameProblem(String name) {
     if (name.isEmpty) {
       return KeyProjectsDataRule.nameEmpty;
@@ -31,6 +30,6 @@ abstract final class ProjectsPolicyRule {
     return null;
   }
 
-  /// Si la copia es la de este proyecto.
+  /// Whether the backup is the one of this project.
   static bool isBackupOf(int id, {required int copied}) => copied == id;
 }

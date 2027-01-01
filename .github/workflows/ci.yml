@@ -1,6 +1,6 @@
-# Comprueba el ejemplo en cada cambio: el código generado al día, el formato,
-# el análisis y las pruebas (las de arquitectura incluidas). La versión de
-# Flutter es la de `.fvmrc`: si cambia allí, cambia aquí.
+# Checks the example on every change: the generated code up to date, the format,
+# the analysis and the tests (the architecture ones included). The Flutter
+# version is the one in `.fvmrc`: if it changes there, it changes here.
 name: CI
 
 on:
@@ -19,7 +19,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.44.7  # la de .fvmrc
+          flutter-version: 3.44.7  # the one in .fvmrc
           channel: stable
           cache: true
 

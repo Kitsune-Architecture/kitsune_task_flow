@@ -3,14 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'file_readers_architecture.dart';
 import 'scan_architecture.dart';
 
-/// **interface/ enseña un archivo del disco solo donde lo declara** (§4.5): una
-/// prueba de Flutter. Que cada paquete de fuera se use en la capa de su trabajo
-/// lo comprueba la herramienta de la Base (`kitsune_architecture_test.dart`).
+/// **interface/ shows a file of the disk only where it declares it** (§4.5): a
+/// test of Flutter. That each outside package is used in the layer of its work
+/// is checked by the tool of the Base (`kitsune_architecture_test.dart`).
 void main() {
   final files = ScanArchitecture.files();
 
-  test('§4.5 · interface/ enseña un archivo del disco solo en un archivo '
-      'declarado', () {
+  test('§4.5 · interface/ shows a file of the disk only in a declared '
+      'file', () {
     final reads = RegExp(
       r'\b(Image\.file|FileImage|ImmutableBuffer\.fromFilePath)\b',
     );
@@ -24,16 +24,16 @@ void main() {
       readers.difference(fileReadersArchitecture.keys.toSet()).toList()..sort(),
       isEmpty,
       reason:
-          'Enseñan un archivo del disco sin estar declarados: la ruta la da '
-          'core/, y el archivo se declara en fileReadersArchitecture con su '
-          'porqué.',
+          'They show a file of the disk without being declared: the path is given by '
+          'core/, and the file is declared in fileReadersArchitecture with its '
+          'reason.',
     );
     expect(
       fileReadersArchitecture.keys.toSet().difference(readers).toList()..sort(),
       isEmpty,
       reason:
-          'Declarados en fileReadersArchitecture que ya no enseñan un '
-          'archivo: bórralos.',
+          'Declared in fileReadersArchitecture and no longer showing a '
+          'file: delete them.',
     );
   });
 }

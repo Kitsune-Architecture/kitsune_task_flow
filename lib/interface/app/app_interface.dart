@@ -4,11 +4,11 @@ import 'package:kitsune_task_flow/interface/app/router/router_app.dart';
 
 export 'router/router_app.dart';
 
-/// Widget raíz de la aplicación (barrel compuesto `app/`).
+/// Root widget of the application (composite barrel `app/`).
 ///
-/// Usa `MaterialApp.router` y delega la navegación en `app/router/`.
+/// It uses `MaterialApp.router` and delegates navigation to `app/router/`.
 class AppInterface extends StatelessWidget {
-  /// Crea el widget raíz.
+  /// Creates the root widget.
   const AppInterface({super.key});
 
   @override

@@ -1,20 +1,21 @@
 import 'package:drift/drift.dart';
 
-/// Tabla `Tasks` (Drift). Guarda `projectId` como referencia por identificador
-/// al proyecto (no hay embebido; el aislamiento entre dominios es a nivel de dato).
+/// `Tasks` table (Drift). It keeps `projectId` as a reference by identifier to
+/// the project (nothing is embedded; the isolation between domains is at the
+/// level of the data).
 class Tasks extends Table {
-  /// Identificador autoincremental.
+  /// Auto-incremental identifier.
   IntColumn get id => integer().autoIncrement()();
 
-  /// Proyecto al que pertenece (referencia por id).
+  /// Project it belongs to (reference by id).
   IntColumn get projectId => integer()();
 
-  /// Título de la tarea.
+  /// Title of the task.
   TextColumn get title => text().withLength(min: 1, max: 200)();
 
-  /// Si está completada.
+  /// Whether it is completed.
   BoolColumn get done => boolean().withDefault(const Constant(false))();
 
-  /// Fecha de creación.
+  /// Creation date.
   DateTimeColumn get createdAt => dateTime()();
 }

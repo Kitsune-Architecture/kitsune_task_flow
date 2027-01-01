@@ -1,8 +1,8 @@
-/// Barrel del Dominio `tables/`.
+/// Barrel of the domain `tables/`.
 ///
-/// Ahora hay más de una tabla real, así que viven en `container/` y este barrel
-/// (normal) las re-exporta. (Antes, con una sola tabla, el archivo era su propio
-/// barrel compuesto.)
+/// There is more than one real table now, so they live in `container/` and this
+/// (normal) barrel re-exports them. (Before, with a single table, the file was
+/// its own composite barrel.)
 library;
 
 export 'container/backups_tables_database_infra.dart';

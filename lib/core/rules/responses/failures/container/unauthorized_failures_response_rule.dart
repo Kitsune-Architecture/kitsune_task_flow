@@ -1,12 +1,12 @@
 part of '../failures_responses_rules.dart';
 
-/// Fallo: no autorizado. Presente en la taxonomía de la Base; esta app local
-/// no lo usa (aplica a contextos con autenticación).
+/// Failure: not authorized. Part of the taxonomy of the Base; this local app
+/// does not use it (it applies to contexts with authentication).
 final class UnauthorizedFailuresResponseRule extends FailuresResponseRule {
-  /// El fallo con solo su tipo, o con un [message] técnico para el registro.
+  /// The failure with only its type, or with a technical [message] for the log.
   const UnauthorizedFailuresResponseRule([super.message]);
 
-  /// El fallo con **el código de su dominio** que dice por qué ([key]).
+  /// The failure with **the code of its domain** that says why ([key]).
   const UnauthorizedFailuresResponseRule.keyed(super.key, [super.message])
     : super.keyed();
 }

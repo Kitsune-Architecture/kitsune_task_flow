@@ -3,15 +3,15 @@ import 'package:kitsune_task_flow/core/core.dart';
 
 void main() {
   group('ProjectsPolicyRule', () {
-    test('quita los espacios alrededor del nombre', () {
+    test('removes the spaces around the name', () {
       expect(ProjectsPolicyRule.normalizedName('  Casa  '), 'Casa');
     });
 
-    test('un nombre vacío no vale, y lo dice con su clave', () {
+    test('an empty name is not valid, and it says so with its key', () {
       expect(ProjectsPolicyRule.nameProblem(''), KeyProjectsDataRule.nameEmpty);
     });
 
-    test('un nombre más largo que el máximo no vale', () {
+    test('a name longer than the maximum is not valid', () {
       final name = 'a' * (ProjectsPolicyRule.nameMaxLength + 1);
       expect(
         ProjectsPolicyRule.nameProblem(name),
@@ -19,7 +19,7 @@ void main() {
       );
     });
 
-    test('un nombre normal vale', () {
+    test('an ordinary name is valid', () {
       expect(ProjectsPolicyRule.nameProblem('Casa'), isNull);
     });
   });

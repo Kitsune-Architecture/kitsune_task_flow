@@ -1,7 +1,7 @@
-/// Barrel de la Estructura `database/`.
+/// Barrel of the structure `database/`.
 ///
-/// Expone la base de datos (`app/`), que es la cara pública del recurso. La
-/// definición de tablas es interna y no se re-exporta.
+/// It exposes the database (`app/`), which is the public face of the resource.
+/// The definition of the tables is internal and is not re-exported.
 library;
 
 export 'app/app_database_infra.dart';

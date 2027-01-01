@@ -1,6 +1,7 @@
 {
   "$schema": "https://kitsune-architecture.github.io/kitsune-architecture/schemas/kitsune-3.0.json",
   "base": "3.0",
+  "language": "en",
   "note": "This project follows Kitsune Architecture 3.0. This file gives a first look at its three layers; the full rules are in the Kitsune documentation.",
   "configs": {
     "note": "Technical configuration: what the system needs to start, such as constants, environments or logs. The Base fixes its form: every container directly in configs/ groups one kind of configuration, and its domains hang from it (R2). The tool already knows how it is built and named; this map only says what each container keeps.",

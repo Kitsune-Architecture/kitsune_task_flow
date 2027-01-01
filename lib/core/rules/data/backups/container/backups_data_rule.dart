@@ -1,4 +1,4 @@
-/// Una copia de seguridad guardada.
+/// A backup that has been kept.
 class BackupsDataRule {
   const BackupsDataRule._({
     required this.id,
@@ -6,19 +6,19 @@ class BackupsDataRule {
     required this.file,
   });
 
-  /// Desde sus partes.
+  /// From its parts.
   factory BackupsDataRule.fromParts({
     required int id,
     required int projectId,
     required String file,
   }) => BackupsDataRule._(id: id, projectId: projectId, file: file);
 
-  /// Identificador.
+  /// Identifier.
   final int id;
 
-  /// Proyecto copiado.
+  /// Project backed up.
   final int projectId;
 
-  /// Su archivo.
+  /// Its file.
   final String file;
 }

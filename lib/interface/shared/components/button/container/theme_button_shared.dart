@@ -1,13 +1,13 @@
 part of '../button_component_shared.dart';
 
 // #region theme
-/// Los colores de un [ButtonComponentShared], por lo que pesa en su pantalla.
-/// Salen del tema de la aplicación: aquí solo se dice cuáles.
+/// The colours of a [ButtonComponentShared], by its weight on its screen. They
+/// come from the theme of the application: here it is only said which ones.
 final class ThemeButtonShared {
-  /// La acción principal: el fondo, con el color de la aplicación.
+  /// The main action: the background, with the colour of the application.
   const ThemeButtonShared.filled() : _quiet = false;
 
-  /// La acción que acompaña a otra: sin fondo.
+  /// The action that goes with another: no background.
   const ThemeButtonShared.quiet() : _quiet = true;
 
   final bool _quiet;

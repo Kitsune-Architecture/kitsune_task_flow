@@ -2,12 +2,13 @@ import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 import 'package:kitsune_task_flow/core/rules/services/services_rules.dart';
 
-/// Termina todas las tareas de un proyecto, y guarda después una copia.
+/// Finishes every task of a project, and keeps a backup afterwards.
 ///
-/// **Si la copia falla, no detiene, y se dice** (§5.8.2): las tareas ya están
-/// terminadas y no se deshacen por ella, pero la persona cuenta con la copia.
+/// **If the backup fails, it does not stop, and it is told** (§5.8.2): the
+/// tasks are already finished and are not undone because of it, but the person
+/// counts on the backup.
 class FinishingTasksConsumerRule {
-  /// Constructor: los services de los dos dominios, vía injection.
+  /// Constructor: the services of the two domains, through an injection.
   const FinishingTasksConsumerRule({
     required TasksServiceRule tasks,
     required BackupsServiceRule backups,
@@ -17,7 +18,7 @@ class FinishingTasksConsumerRule {
   final TasksServiceRule _tasks;
   final BackupsServiceRule _backups;
 
-  /// Termina las tareas pendientes, y dice si quedó la copia.
+  /// Finishes the pending tasks, and says whether the backup was made.
   Future<ResponseRule<FinishedTasksDataRule>> finish(int projectId) async {
     final finished = await _tasks.finishAll(projectId);
     return finished.andThen((_) async {

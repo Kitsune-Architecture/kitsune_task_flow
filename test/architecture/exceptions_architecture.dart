@@ -1,17 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 
-/// **Los incumplimientos conocidos** de las reglas de arquitectura (§8.4).
+/// **The known breaches** of the architecture rules (§8.4).
 ///
-/// Cada entrada es `'<regla> · <archivo> · <qué>'`, **con el trabajo que la
-/// resolverá escrito al lado**, en un comentario. Un proyecto que adopta
-/// Kitsune con código previo nace con esta lista llena; **solo puede
-/// vaciarse**: una falta nueva hace fallar la prueba, y una excepción que ya no
-/// se cumple, también, para que se borre.
+/// Each entry is `'<rule> · <file> · <what>'`, **with the work that will solve
+/// it written beside it**, in a comment. A project that adopts Kitsune with
+/// existing code starts with this list full; **it can only be emptied**: a new
+/// fault makes the test fail, and so does an exception that no longer holds, so
+/// that it is deleted.
 ///
-/// El ejemplo nace con ella vacía: no tiene nada que declarar.
+/// The example starts with it empty: it has nothing to declare.
 const Set<String> exceptionsArchitecture = {};
 
-/// Compara lo que encontró una regla con lo que la lista declara para ella.
+/// Compares what a rule found with what the list declares for it.
 void expectRuleArchitecture(String rule, Set<String> found) {
   final declared = {
     for (final entry in exceptionsArchitecture)
@@ -24,9 +24,9 @@ void expectRuleArchitecture(String rule, Set<String> found) {
     isEmpty,
     reason: listedArchitecture(
       fresh,
-      'Faltas NUEVAS de $rule: se corrigen en este trabajo, o, si no cabe en '
-      'él, se declaran en exceptionsArchitecture con el trabajo que las '
-      'resolverá.',
+      'NEW faults of $rule: they are fixed in this work, or, if they do not '
+      'fit in it, declared in exceptionsArchitecture with the work that will '
+      'solve them.',
     ),
   );
   final gone = declared.difference(found).toList()..sort();
@@ -35,27 +35,27 @@ void expectRuleArchitecture(String rule, Set<String> found) {
     isEmpty,
     reason: listedArchitecture(
       gone,
-      'Excepciones de $rule que ya no se dan: están corregidas. Bórralas de '
-      'exceptionsArchitecture: la lista solo puede vaciarse.',
+      'Exceptions of $rule that no longer hold: they are fixed. Delete them from '
+      'exceptionsArchitecture: the list can only be emptied.',
     ),
   );
 }
 
-/// Para las reglas que **nacen sin lista**: cualquier falta es un incumplimiento.
+/// For the rules that **start without a list**: any fault is a breach.
 void expectNoFaultsArchitecture(String rule, Set<String> found) =>
     expectNoneArchitecture(
       found,
-      'Faltas de $rule: esta regla no admite excepciones.',
+      'Faults of $rule: this rule accepts no exceptions.',
     );
 
-/// **Que [found] esté vacío**, y si no, el [message] con la lista entera.
+/// **That [found] is empty**, and if not, the [message] with the whole list.
 void expectNoneArchitecture(Iterable<String> found, String message) {
   final list = found.toList()..sort();
   expect(list, isEmpty, reason: listedArchitecture(list, message));
 }
 
-/// **El mensaje, con la lista entera**: al enseñar lo que encontró, la prueba
-/// solo escribe los 24 primeros de una lista larga, y el resto se ve como
-/// `...`. En el mensaje van todos, con cuántos son.
+/// **The message, with the whole list**: when showing what it found, the test
+/// only writes the first 24 of a long list, and the rest is seen as `...`. In
+/// the message they all go, with how many there are.
 String listedArchitecture(List<String> found, String message) =>
-    '$message\n${found.length} en total:\n${found.join('\n')}';
+    '$message\n${found.length} in total:\n${found.join('\n')}';

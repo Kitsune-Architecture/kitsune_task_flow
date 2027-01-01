@@ -1,9 +1,9 @@
 part of '../failures_responses_rules.dart';
 
-/// Lo que implementa el código de un dominio para ser la clave de un fallo.
+/// What the code of a domain implements to be the key of a failure.
 ///
-/// Cada dominio declara sus códigos como un `enum` en su `rules/data/`
-/// (`KeyProjectsDataRule`, `KeyTasksDataRule`), porque **por qué falló algo en
-/// un dominio lo sabe ese dominio**. La taxonomía solo declara la forma, así que
-/// sigue siendo global y no conoce a ninguno.
+/// Each domain declares its codes as an `enum` in its `rules/data/`
+/// (`KeyProjectsDataRule`, `KeyTasksDataRule`), because **why something failed
+/// in a domain is known by that domain**. The taxonomy only declares the shape,
+/// so it stays global and knows none of them.
 abstract interface class KeyFailuresResponseRule {}

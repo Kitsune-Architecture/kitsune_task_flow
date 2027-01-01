@@ -1,18 +1,18 @@
 import 'dart:developer' as developer;
 
-/// El registro de fallos: lo que la frontera de error de un service captura se
-/// guarda aquí y **no viaja** en el fallo (§5.3, §7.6).
+/// The log of failures: what the error boundary of a service catches is kept
+/// here and **does not travel** in the failure (§5.3, §7.6).
 ///
-/// Dominio `log` de la Estructura `console/`: escribe en el registro del
-/// proceso (`dart:developer`), que se lee en la consola de depuración. Un
-/// proyecto que necesite guardarlo en disco cambia solo este archivo.
+/// Domain `log` of the structure `console/`: it writes to the log of the
+/// process (`dart:developer`), which is read in the debug console. A project
+/// that needs to keep it on disk changes only this file.
 class LogConsoleInfra {
   LogConsoleInfra._();
 
-  /// Instancia única.
+  /// Single instance.
   static final LogConsoleInfra instance = LogConsoleInfra._();
 
-  /// Registra un error capturado en la frontera de error de [domain].
+  /// Logs an error caught at the error boundary of [domain].
   void error(String domain, Object error, StackTrace stack) => developer.log(
     '$error',
     name: 'kitsune_task_flow.$domain',

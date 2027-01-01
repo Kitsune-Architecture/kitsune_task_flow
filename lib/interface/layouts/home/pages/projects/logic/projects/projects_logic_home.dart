@@ -6,47 +6,48 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'projects_logic_home.g.dart';
 
-/// Estado de la lista de proyectos. Sellado: la vista lo resuelve entero.
+/// State of the list of projects. Sealed: the view resolves it whole.
 sealed class StateProjectsHome {
   const StateProjectsHome();
 }
 
-/// Cargando.
+/// Loading.
 final class LoadingProjectsHome extends StateProjectsHome {
   /// Constructor.
   const LoadingProjectsHome();
 }
 
-/// Sin proyectos.
+/// No projects.
 final class EmptyProjectsHome extends StateProjectsHome {
   /// Constructor.
   const EmptyProjectsHome();
 }
 
-/// Con proyectos.
+/// With projects.
 final class LoadedProjectsHome extends StateProjectsHome {
   /// Constructor.
   const LoadedProjectsHome({required this.projects});
 
-  /// Proyectos.
+  /// Projects.
   final List<ProjectsDataRule> projects;
 }
 
-/// La lista no se pudo cargar. Lleva **el fallo, no una frase**: la frase la
-/// escribe quien pinta, con el ayudante de los fallos.
+/// The list could not be loaded. It carries **the failure, not a sentence**:
+/// the sentence is written by whoever paints, with the helper of the failures.
 final class FailureProjectsHome extends StateProjectsHome {
   /// Constructor.
   const FailureProjectsHome({required this.failure});
 
-  /// Fallo.
+  /// Failure.
   final FailuresResponseRule failure;
 }
 
 // #region logic
-/// Coordinación y estado de la lista de proyectos.
+/// Coordination and state of the list of projects.
 ///
-/// Consume el `ProjectsConsumerRule` por su injection y traduce la respuesta
-/// universal a estados con `.resolve()`. No decide negocio: eso vive en `core/`.
+/// It consumes the `ProjectsConsumerRule` through its injection and translates
+/// the universal response into states with `.resolve()`. It decides no
+/// business: that lives in `core/`.
 @riverpod
 class ProjectsLogicHome extends _$ProjectsLogicHome {
   ProjectsConsumerRule get _consumer => ref.read(projectsInjectionProvider);
@@ -57,7 +58,7 @@ class ProjectsLogicHome extends _$ProjectsLogicHome {
     return const LoadingProjectsHome();
   }
 
-  /// Carga todos los proyectos.
+  /// Loads every project.
   Future<void> fetchAll() async {
     final result = await _consumer.fetchAll();
     if (!ref.mounted) {
@@ -71,16 +72,16 @@ class ProjectsLogicHome extends _$ProjectsLogicHome {
     );
   }
 
-  /// Crea un proyecto. Devuelve el fallo, o `null` si salió bien.
+  /// Creates a project. Returns the failure, or `null` if it went well.
   Future<FailuresResponseRule?> create(String name) async =>
       _refreshing(await _consumer.create(name));
 
-  /// Elimina un proyecto y sus tareas, con su copia hecha. Devuelve el fallo, o
-  /// `null`.
+  /// Deletes a project and its tasks, with its backup made. Returns the
+  /// failure, or `null`.
   Future<FailuresResponseRule?> delete(int id) async =>
       _refreshing(await ref.read(removalProjectsInjectionProvider).delete(id));
 
-  /// Si salió bien, vuelve a cargar la lista.
+  /// If it went well, loads the list again.
   Future<FailuresResponseRule?> _refreshing<T>(ResponseRule<T> result) =>
       result.resolve<Future<FailuresResponseRule?>>(
         onSuccess: (_, _) async {

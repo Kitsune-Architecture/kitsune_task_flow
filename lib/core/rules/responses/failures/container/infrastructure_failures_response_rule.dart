@@ -1,12 +1,12 @@
 part of '../failures_responses_rules.dart';
 
-/// Fallo: la infraestructura no pudo responder. Lo capturado se registra en la
-/// frontera de error del service y no viaja en el fallo (§5.3).
+/// Failure: the infrastructure could not respond. What is caught is logged at
+/// the error boundary of the service and does not travel in the failure (§5.3).
 final class InfrastructureFailuresResponseRule extends FailuresResponseRule {
-  /// El fallo con solo su tipo, o con un [message] técnico para el registro.
+  /// The failure with only its type, or with a technical [message] for the log.
   const InfrastructureFailuresResponseRule([super.message]);
 
-  /// El fallo con **el código de su dominio** que dice por qué ([key]).
+  /// The failure with **the code of its domain** that says why ([key]).
   const InfrastructureFailuresResponseRule.keyed(super.key, [super.message])
     : super.keyed();
 }

@@ -1,4 +1,4 @@
-/// Barrel de la Estructura `origins/`.
+/// Barrel of the structure `origins/`.
 library;
 
 export 'backups/backups_origin_use.dart';

@@ -1,14 +1,14 @@
-/// Barrel del Dominio `failures/`.
+/// Barrel of the domain `failures/`.
 ///
-/// Define la base sellada de la taxonomía de fallos y compone los tipos
-/// concretos del contenedor Genérico mediante `part`. Se usa `part`/`part of`
-/// porque Dart exige que los subtipos de una clase `sealed` vivan en la misma
-/// librería (así se conserva la resolución exhaustiva).
+/// It defines the sealed base of the taxonomy of failures and composes the
+/// concrete types of the generic container through `part`. `part`/`part of` is
+/// used because Dart requires the subtypes of a `sealed` class to live in the
+/// same library (this is how exhaustive resolution is kept).
 ///
-/// Son los cinco tipos de la Base. Un fallo que necesite decir algo más que su
-/// tipo lleva **una clave** (§5.3): un código de su dominio
-/// ([KeyFailuresResponseRule]), o un tipo propio que refina uno de los cinco y
-/// vive aquí, junto a ellos (§4.3).
+/// They are the five types of the Base. A failure that needs to say more than
+/// its type carries **a key** (§5.3): a code of its domain
+/// ([KeyFailuresResponseRule]), or a type of its own that refines one of the
+/// five and lives here, next to them (§4.3).
 library;
 
 part 'container/not_found_failures_response_rule.dart';
@@ -20,35 +20,37 @@ part 'container/infrastructure_failures_response_rule.dart';
 part 'container/key_failures_response_rule.dart';
 
 // #region taxonomy
-/// Base de la taxonomía de fallos. Sellada para permitir resolución exhaustiva.
+/// Base of the taxonomy of failures. Sealed to allow exhaustive resolution.
 ///
-/// **Un fallo no lleva frases para personas** (§5.3): `core/` decide **por qué**
-/// falló, y la interfaz decide **cómo decirlo**. La clave entra por un
-/// constructor con nombre (`.keyed`) porque Dart no deja mezclar parámetros
-/// opcionales posicionales con nombrados, y el mensaje de la 2.0 era posicional.
+/// **A failure carries no sentences for people** (§5.3): `core/` decides
+/// **why** it failed, and the interface decides **how to say it**. The key
+/// comes in through a named constructor (`.keyed`) because Dart does not allow
+/// mixing optional positional parameters with named ones, and the message of
+/// 2.0 was positional.
 sealed class FailuresResponseRule {
-  /// Un fallo que solo dice su tipo, o la forma de la 2.0 con su [message].
+  /// A failure that only says its type, or the 2.0 form with its [message].
   const FailuresResponseRule([this.message = '']) : key = null;
 
-  /// Un fallo con **el código de su dominio**, que dice por qué ocurrió.
+  /// A failure with **the code of its domain**, which says why it happened.
   const FailuresResponseRule.keyed(
     KeyFailuresResponseRule this.key, [
     this.message = '',
   ]);
 
-  /// Para un tipo refinado (§4.3), cuyos campos ya dicen por qué: la [key]
-  /// dice en qué operación de su dominio ocurrió.
+  /// For a refined type (§4.3), whose fields already say why: the [key] says in
+  /// which operation of its domain it happened.
   const FailuresResponseRule._refined(this.key) : message = '';
 
-  /// **Técnico, para el registro; nunca se muestra.** Vacío, salvo que le añada
-  /// algo al registro, que ya guarda la excepción.
+  /// **Technical, for the log; never shown.** Empty, unless it adds something
+  /// to the log, which already keeps the exception.
   final String message;
 
-  /// El código del dominio que dice por qué falló, o `null` si basta el tipo.
+  /// The code of the domain that says why it failed, or `null` if the type is
+  /// enough.
   final KeyFailuresResponseRule? key;
 
-  /// Técnico, para el registro: el tipo, la clave y el mensaje. Nunca una frase
-  /// para una persona.
+  /// Technical, for the log: the type, the key and the message. Never a
+  /// sentence for a person.
   @override
   String toString() => [
     '$runtimeType',

@@ -2,8 +2,9 @@ import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 import 'package:kitsune_task_flow/core/rules/services/services_rules.dart';
 
-/// **El fallo no detiene, y no se dice.** Quitar las copias que sobran va antes
-/// de abrir, y que falle no impide abrir: su service ya lo registró.
+/// **The failure does not stop it, and is not told.** Removing the backups that
+/// are left over goes before opening, and its failing does not prevent opening:
+/// its service already logged it.
 class OpeningProjectsConsumerRule {
   /// Constructor.
   const OpeningProjectsConsumerRule({
@@ -15,7 +16,7 @@ class OpeningProjectsConsumerRule {
   final ProjectsServiceRule _projects;
   final BackupsServiceRule _backups;
 
-  /// Abre el proyecto.
+  /// Opens the project.
   Future<ResponseRule<ProjectsDataRule>> open(int id) async {
     await _backups.prune();
     return _projects.fetchById(id);

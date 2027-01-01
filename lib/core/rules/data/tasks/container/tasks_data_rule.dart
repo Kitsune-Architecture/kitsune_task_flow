@@ -1,21 +1,21 @@
-/// Modelo de dominio limpio de una tarea (Data Rule).
+/// Clean domain model of a task (Data Rule).
 ///
-/// Referencia a su proyecto por identificador (`projectId`): nunca embebe el
-/// `ProjectsDataRule`. Es la regla de aislamiento entre dominios (§5.10).
+/// It references its project by identifier (`projectId`): it never embeds the
+/// `ProjectsDataRule`. It is the rule of isolation between domains (§5.10).
 class TasksDataRule {
-  /// Identificador de la tarea.
+  /// Identifier of the task.
   final int id;
 
-  /// Identificador del proyecto al que pertenece (referencia por id).
+  /// Identifier of the project it belongs to (reference by id).
   final int projectId;
 
-  /// Título de la tarea.
+  /// Title of the task.
   final String title;
 
-  /// Si está completada.
+  /// Whether it is completed.
   final bool done;
 
-  /// Fecha de creación.
+  /// Creation date.
   final DateTime createdAt;
 
   const TasksDataRule._({
@@ -26,7 +26,7 @@ class TasksDataRule {
     required this.createdAt,
   });
 
-  /// Construye un `TasksDataRule` a partir de sus partes.
+  /// Builds a `TasksDataRule` from its parts.
   factory TasksDataRule.fromParts({
     required int id,
     required int projectId,
@@ -41,7 +41,7 @@ class TasksDataRule {
     createdAt: createdAt,
   );
 
-  /// Copia con cambios.
+  /// Copy with changes.
   TasksDataRule copyWith({bool? done}) => TasksDataRule._(
     id: id,
     projectId: projectId,

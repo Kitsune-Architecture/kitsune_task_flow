@@ -1,4 +1,5 @@
-/// Barrel del dominio `projects/`: su consumer uno a uno y sus coordinadores.
+/// Barrel of the domain `projects/`: its one-to-one consumer and its
+/// coordinators.
 library;
 
 export 'container/opening_projects_consumer_rule.dart';

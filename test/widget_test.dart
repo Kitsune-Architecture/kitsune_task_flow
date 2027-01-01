@@ -7,8 +7,8 @@ import 'package:kitsune_task_flow/interface/interface.dart';
 import 'doubles/services_double.dart';
 
 // #region app
-/// La app entera, con los dobles de los services en lugar de los reales: la
-/// interfaz se prueba sin tocar la base de datos (§8.3).
+/// The whole app, with the doubles of the services in place of the real ones:
+/// the interface is tested without touching the database (§8.3).
 Widget _app(
   ProjectsServiceDouble projects, {
   List<TasksDataRule> withTasks = const [],
@@ -40,7 +40,7 @@ Widget _app(
 // #endregion app
 
 void main() {
-  testWidgets('Muestra la lista de proyectos vacía', (tester) async {
+  testWidgets('Shows the empty list of projects', (tester) async {
     await tester.pumpWidget(_app(ProjectsServiceDouble()));
     await tester.pumpAndSettle();
 
@@ -48,9 +48,7 @@ void main() {
     expect(find.text('No hay proyectos aún'), findsOneWidget);
   });
 
-  testWidgets('Dice por qué no se puede crear un proyecto repetido', (
-    tester,
-  ) async {
+  testWidgets('Says why a repeated project cannot be created', (tester) async {
     await tester.pumpWidget(
       _app(
         ProjectsServiceDouble([
@@ -70,11 +68,11 @@ void main() {
     await tester.tap(find.text('Crear'));
     await tester.pumpAndSettle();
 
-    // La frase la escribe la interfaz, a partir de la clave del fallo.
+    // The sentence is written by the interface, from the key of the failure.
     expect(find.text('Ya hay un proyecto con ese nombre.'), findsOneWidget);
   });
 
-  testWidgets('Termina las tareas aunque la copia falle, y lo dice', (
+  testWidgets('Finishes the tasks even if the backup fails, and says so', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -115,7 +113,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Abre un proyecto y lo borra', (tester) async {
+  testWidgets('Opens a project and deletes it', (tester) async {
     await tester.pumpWidget(
       _app(
         ProjectsServiceDouble([

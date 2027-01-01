@@ -1,5 +1,5 @@
 name: kitsune_task_flow
-description: "App de referencia de Kitsune Architecture 3.0: proyectos y tareas en Flutter."
+description: "Reference app of Kitsune Architecture 3.0: projects and tasks in Flutter."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -33,7 +33,7 @@ dependencies:
 
   cupertino_icons: ^1.0.8
 
-  # Estado e inyección de dependencias (las lógicas y los injections)
+  # State and dependency injection (the logics and the injections)
   hooks_riverpod: ^3.2.1
   flutter_hooks: ^0.21.3+1
   riverpod_annotation: ^4.0.2
@@ -41,7 +41,7 @@ dependencies:
   # Routing (interface/app/router)
   go_router: ^17.1.0
 
-  # Infraestructura: base de datos (core/infra)
+  # Infrastructure: database (core/infra)
   drift: ^2.31.0
   sqlite3_flutter_libs: ^0.5.41
   path_provider: ^2.1.5
@@ -51,25 +51,25 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  # Comprueba la Base de Kitsune (§8.4): la corre una prueba de
-  # test/architecture/. En local, por su carpeta; después, desde el
-  # repositorio de la organización y, al final, desde pub.dev.
+  # Checks the Base of Kitsune (§8.4): a test of test/architecture/ runs it.
+  # Locally, by its folder; later, from the repository of the organization and,
+  # in the end, from pub.dev.
   kitsune_check_dart:
     path: ../../kitsune_check_dart/packages/kitsune_check_dart
 
   flutter_lints: ^6.0.0
 
-  # Las pruebas de los coordinadores: la carpeta de datos, una temporal
+  # The tests of the coordinators: the data folder, a temporary one
   path_provider_platform_interface: ^2.1.3
   plugin_platform_interface: ^2.1.8
 
-  # Generación de código (build_runner)
+  # Code generation (build_runner)
   build_runner: ^2.11.1
   riverpod_generator: ^4.0.3
   drift_dev: ^2.31.0
   go_router_builder: ^4.2.0
 
-  # Lints específicos de Riverpod (opcional, mejora la DX)
+  # Riverpod-specific lints (optional, improves the DX)
  
   riverpod_lint: ^3.1.3
 

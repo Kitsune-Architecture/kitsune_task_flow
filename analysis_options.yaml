@@ -21,13 +21,13 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
-    # El consumer de Kitsune recibe su service rule en un campo privado (`_service`)
-    # vía un parámetro con nombre. Los parámetros con nombre no pueden empezar con
-    # `_`, así que no puede usarse un initializing formal (`this._service`): hay que
-    # asignar explícitamente en el constructor. Por eso se desactiva esta regla.
+    # Kitsune's consumer receives its service rule in a private field
+    # (`_service`) through a named parameter. Named parameters cannot start with
+    # `_`, so an initializing formal (`this._service`) cannot be used: it has to
+    # be assigned explicitly in the constructor. That is why this rule is off.
     prefer_initializing_formals: false
-    # En `core/`, todo valor tiene un tipo conocido (R51, §5.2.4): esta regla ve lo
-    # que no se escribe.
+    # In `core/`, every value has a known type (R51, §5.2.4): this rule sees
+    # what is left unwritten.
     avoid_dynamic_calls: true
 
 analyzer:
@@ -36,7 +36,7 @@ analyzer:
   errors:
     avoid_dynamic_calls: error
   exclude:
-    - "**/*.g.dart" # código generado (Drift, Riverpod, go_router)
+    - "**/*.g.dart" # generated code (Drift, Riverpod, go_router)
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

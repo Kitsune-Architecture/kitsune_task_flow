@@ -7,8 +7,8 @@ import 'package:kitsune_task_flow/interface/pages/pages_interface.dart';
 import 'package:kitsune_task_flow/interface/shared/shared_interface.dart';
 
 // #region view
-/// La lista de proyectos. **Lee la lógica** y pinta su estado; sus filas
-/// reciben lo que enseñan.
+/// The list of projects. **It reads the logic** and paints its state; its rows
+/// receive what they show.
 class ProjectListViewProjectsHome extends ConsumerWidget {
   /// Constructor.
   const ProjectListViewProjectsHome({super.key});
@@ -33,7 +33,7 @@ class ProjectListViewProjectsHome extends ConsumerWidget {
   };
 }
 
-/// El fallo de la carga, con su frase y la opción de reintentar.
+/// The failure of the loading, with its sentence and the option to retry.
 Widget _failureSubViewProjectList(
   WidgetRef ref,
   FailuresResponseRule failure,
@@ -47,7 +47,7 @@ Widget _failureSubViewProjectList(
   ),
 );
 
-/// La lista: una fila por proyecto.
+/// The list: one row per project.
 Widget _listSubViewProjectList(
   WidgetRef ref,
   List<ProjectsDataRule> projects,
@@ -74,8 +74,8 @@ Widget _listSubViewProjectList(
   },
 );
 
-/// Una fila de la lista: se repite, así que es una parte. No lee la lógica:
-/// recibe lo que enseña y avisa de lo que se pulsa.
+/// A row of the list: it repeats, so it is a part. It does not read the logic:
+/// it receives what it shows and reports what is pressed.
 class _RowPartViewList extends StatelessWidget {
   const _RowPartViewList({
     required this.name,

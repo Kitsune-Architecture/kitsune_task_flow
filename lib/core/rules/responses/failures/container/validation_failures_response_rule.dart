@@ -1,14 +1,14 @@
 part of '../failures_responses_rules.dart';
 
-/// Fallo: los datos de entrada no cumplen una regla del dominio.
+/// Failure: the input data does not meet a rule of the domain.
 final class ValidationFailuresResponseRule extends FailuresResponseRule {
-  /// El fallo con solo su tipo, o con un [message] técnico para el registro.
+  /// The failure with only its type, or with a technical [message] for the log.
   const ValidationFailuresResponseRule([super.message]);
 
-  /// El fallo con **el código de su dominio** que dice por qué ([key]).
+  /// The failure with **the code of its domain** that says why ([key]).
   const ValidationFailuresResponseRule.keyed(super.key, [super.message])
     : super.keyed();
 
-  /// Para un tipo que refina este (§4.3), con sus propios campos.
+  /// For a type that refines this one (§4.3), with its own fields.
   const ValidationFailuresResponseRule._refined(super.key) : super._refined();
 }

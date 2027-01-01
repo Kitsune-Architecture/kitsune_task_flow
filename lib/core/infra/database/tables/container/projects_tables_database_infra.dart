@@ -1,14 +1,15 @@
 import 'package:drift/drift.dart';
 
-/// Tabla `Projects` (Drift). Vive en el `container/` del Dominio `tables/`, junto a
-/// la de las tareas: por eso su archivo lleva el nombre del Dominio.
+/// `Projects` table (Drift). It lives in the `container/` of the domain
+/// `tables/`, next to the one of the tasks: that is why its file carries the
+/// name of the domain.
 class Projects extends Table {
-  /// Identificador autoincremental.
+  /// Auto-incremental identifier.
   IntColumn get id => integer().autoIncrement()();
 
-  /// Nombre del proyecto.
+  /// Name of the project.
   TextColumn get name => text().withLength(min: 1, max: 120)();
 
-  /// Fecha de creación.
+  /// Creation date.
   DateTimeColumn get createdAt => dateTime()();
 }

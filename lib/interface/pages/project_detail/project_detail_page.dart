@@ -5,22 +5,22 @@ import 'package:kitsune_task_flow/interface/pages/project_detail/views/views_pro
 import 'package:kitsune_task_flow/interface/shared/shared_interface.dart';
 
 // #region page
-/// Detalle de un proyecto: página independiente, a pantalla completa.
+/// Detail of a project: standalone page, full screen.
 ///
-/// Junta dos dominios, cada uno con su lógica: el proyecto
-/// (`ProjectDetailLogic`) y sus tareas (`TasksLogicProjectDetail`). La página
-/// es la única entrada a sus vistas.
+/// It brings together two domains, each with its logic: the project
+/// (`ProjectDetailLogic`) and its tasks (`TasksLogicProjectDetail`). The page
+/// is the only entry to its views.
 class ProjectDetailPage extends ConsumerWidget {
   /// Constructor.
   const ProjectDetailPage({required this.projectId, super.key});
 
-  /// Id del proyecto.
+  /// Id of the project.
   final int projectId;
 
-  /// Plantilla de ruta (con el parámetro del id).
+  /// Route template (with the parameter of the id).
   static const String path = '/project/:projectId';
 
-  /// Nombre de la ruta.
+  /// Name of the route.
   static const String name = 'project_detail';
 
   @override
@@ -64,8 +64,8 @@ class ProjectDetailPage extends ConsumerWidget {
     );
   }
 
-  /// Termina todas las tareas. Si solo falló la copia, dice las dos cosas: lo
-  /// que se hizo y lo que no.
+  /// Finishes every task. If only the backup failed, it says both things: what
+  /// was done and what was not.
   Future<void> _finish(BuildContext context, WidgetRef ref) async {
     final result = await ref
         .read(tasksLogicProjectDetailProvider(projectId).notifier)
@@ -89,7 +89,7 @@ class ProjectDetailPage extends ConsumerWidget {
     );
   }
 
-  /// Pide el título y crea la tarea.
+  /// Asks for the title and creates the task.
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final title = await TextDialogShared.open(
       context,

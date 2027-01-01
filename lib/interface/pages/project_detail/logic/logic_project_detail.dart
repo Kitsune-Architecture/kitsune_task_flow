@@ -1,4 +1,4 @@
-/// Barrel de las lógicas del detalle de un proyecto.
+/// Barrel of the logics of the detail of a project.
 library;
 
 export 'project_detail/project_detail_logic.dart';

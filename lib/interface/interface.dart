@@ -1,8 +1,8 @@
-/// Barrel de la capa `interface/`.
+/// Barrel of the `interface/` layer.
 ///
-/// Expone lo que necesita quien está fuera de la capa (§3.3): la aplicación,
-/// para `main.dart`; `shared/`, para las pruebas, que cambian los injections
-/// por dobles; y `layouts/`, para las capturas, que pintan una página sola.
+/// It exposes what whoever is outside the layer needs (§3.3): the application,
+/// for `main.dart`; `shared/`, for the tests, which swap the injections for
+/// doubles; and `layouts/`, for the screenshots, which paint a page on its own.
 library;
 
 export 'app/app_interface.dart';

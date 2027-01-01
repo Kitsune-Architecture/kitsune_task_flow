@@ -1,7 +1,7 @@
-/// Barrel del Dominio `tasks/` de la Estructura `data/`.
+/// Barrel of the domain `tasks/` of the structure `data/`.
 ///
-/// El Dominio tiene más de un archivo real (sus data rules y los códigos de sus
-/// fallos), así que viven en `container/` y este barrel los re-exporta.
+/// The domain has more than one real file (its data rules and the codes of its
+/// failures), so they live in `container/` and this barrel re-exports them.
 library;
 
 export 'container/finished_tasks_data_rule.dart';

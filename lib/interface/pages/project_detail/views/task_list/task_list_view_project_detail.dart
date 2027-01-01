@@ -5,12 +5,13 @@ import 'package:kitsune_task_flow/interface/pages/project_detail/logic/logic_pro
 import 'package:kitsune_task_flow/interface/shared/shared_interface.dart';
 
 // #region view
-/// Las tareas del proyecto. **Lee la lógica de las tareas** y pinta su estado.
+/// The tasks of the project. **It reads the logic of the tasks** and paints its
+/// state.
 class TaskListViewProjectDetail extends ConsumerWidget {
   /// Constructor.
   const TaskListViewProjectDetail({required this.projectId, super.key});
 
-  /// Id del proyecto.
+  /// Id of the project.
   final int projectId;
 
   @override
@@ -43,8 +44,8 @@ class TaskListViewProjectDetail extends ConsumerWidget {
     ],
   );
 
-  /// La lista: una fila por tarea. Es un método porque usa el [projectId] de
-  /// su vista.
+  /// The list: one row per task. It is a method because it uses the [projectId]
+  /// of its view.
   Widget _listSubViewTaskList(WidgetRef ref, List<TasksDataRule> tasks) {
     final logic = ref.read(tasksLogicProjectDetailProvider(projectId).notifier);
     return ListView.builder(
@@ -70,8 +71,8 @@ class TaskListViewProjectDetail extends ConsumerWidget {
   }
 }
 
-/// Una tarea de la lista: se repite, así que es una parte. Recibe lo que
-/// enseña y avisa de lo que se pulsa.
+/// A task of the list: it repeats, so it is a part. It receives what it shows
+/// and reports what is pressed.
 class _RowPartViewList extends StatelessWidget {
   const _RowPartViewList({
     required this.title,

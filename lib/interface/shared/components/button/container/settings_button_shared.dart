@@ -1,7 +1,7 @@
 part of '../button_component_shared.dart';
 
 // #region settings
-/// Cómo se comporta un [ButtonComponentShared].
+/// How a [ButtonComponentShared] behaves.
 final class SettingsButtonShared {
   /// Constructor.
   const SettingsButtonShared({
@@ -9,11 +9,12 @@ final class SettingsButtonShared {
     this.duration = const Duration(milliseconds: 120),
   });
 
-  /// Si espera a que termine lo que hace: mientras tanto enseña el progreso y no
-  /// se puede volver a pulsar.
+  /// Whether it waits for what it does to finish: meanwhile it shows the
+  /// progress and cannot be pressed again.
   final bool waits;
 
-  /// Cuánto tarda la animación en la ida, y otro tanto en la vuelta.
+  /// How long the animation takes on the way in, and as long again on the way
+  /// back.
   final Duration duration;
 }
 

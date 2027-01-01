@@ -1,7 +1,7 @@
-/// Barrel del Dominio `projects/` de la Estructura `data/`.
+/// Barrel of the domain `projects/` of the structure `data/`.
 ///
-/// El Dominio tiene más de un archivo real (el data rule y los códigos de sus
-/// fallos), así que viven en `container/` y este barrel los re-exporta.
+/// The domain has more than one real file (the data rule and the codes of its
+/// failures), so they live in `container/` and this barrel re-exports them.
 library;
 
 export 'container/key_projects_data_rule.dart';

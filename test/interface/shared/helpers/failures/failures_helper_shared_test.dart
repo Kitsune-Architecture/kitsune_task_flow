@@ -4,14 +4,14 @@ import 'package:kitsune_task_flow/interface/shared/helpers/failures/failures_hel
 
 void main() {
   group('FailuresHelperShared', () {
-    test('un fallo sin clave dice la frase general de su tipo', () {
+    test('a failure without a key says the general sentence of its type', () {
       expect(
         FailuresHelperShared.sentence(const NotFoundFailuresResponseRule()),
         'Lo que se busca ya no está.',
       );
     });
 
-    test('un fallo con clave dice la frase de su código', () {
+    test('a failure with a key says the sentence of its code', () {
       expect(
         FailuresHelperShared.sentence(
           const ConflictFailuresResponseRule.keyed(
@@ -22,7 +22,7 @@ void main() {
       );
     });
 
-    test('un tipo refinado escribe su frase con sus datos', () {
+    test('a refined type writes its sentence with its data', () {
       expect(
         FailuresHelperShared.sentence(
           const TooLongValidationFailuresResponseRule(
@@ -34,7 +34,7 @@ void main() {
       );
     });
 
-    test('nunca lee el mensaje técnico', () {
+    test('never reads the technical message', () {
       expect(
         FailuresHelperShared.sentence(
           const InfrastructureFailuresResponseRule('SqliteException(5)'),

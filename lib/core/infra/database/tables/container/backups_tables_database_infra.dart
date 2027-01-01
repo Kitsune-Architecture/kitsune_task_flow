@@ -1,13 +1,13 @@
 import 'package:drift/drift.dart';
 
-/// Tabla de las copias de seguridad: de qué proyecto es cada una y su archivo.
+/// Table of the backups: which project each one belongs to, and its file.
 class Backups extends Table {
-  /// Identificador autoincremental.
+  /// Auto-incremental identifier.
   IntColumn get id => integer().autoIncrement()();
 
-  /// Proyecto copiado (referencia por id).
+  /// Project backed up (reference by id).
   IntColumn get projectId => integer()();
 
-  /// Nombre del archivo.
+  /// Name of the file.
   TextColumn get file => text()();
 }

@@ -1,17 +1,18 @@
 import 'package:kitsune_task_flow/core/core.dart';
 
 // #region helper
-/// **La frase de un fallo**, escrita por la interfaz (§5.3).
+/// **The sentence of a failure**, written by the interface (§5.3).
 ///
-/// `core/` dice **por qué** falló: con el tipo del fallo (uno refinado lleva sus
-/// datos en sus campos) o con **el código de su dominio**. Aquí se resuelve
-/// **primero por el tipo refinado, después por el código y al final por la frase
-/// general de cada uno de los cinco tipos**, que es lo que dice un fallo sin
-/// clave. Los `switch` son exhaustivos: un código nuevo sin su frase no compila.
+/// `core/` says **why** it failed: with the type of the failure (a refined one
+/// carries its data in its fields) or with **the code of its domain**. Here it
+/// is resolved **first by the refined type, then by the code and last by the
+/// general sentence of each of the five types**, which is what a failure
+/// without a key says. The `switch`es are exhaustive: a new code without its
+/// sentence does not compile.
 ///
-/// **Nunca se lee `message`**: es técnico, para el registro.
+/// **`message` is never read**: it is technical, for the log.
 abstract final class FailuresHelperShared {
-  /// Lo que se le dice a la persona de [failure].
+  /// What the person is told about [failure].
   static String sentence(FailuresResponseRule failure) {
     if (_withData(failure) case final said?) {
       return said;
@@ -24,14 +25,14 @@ abstract final class FailuresHelperShared {
     return general(failure);
   }
 
-  /// La frase de [key], o `null` si ningún dominio la declara.
+  /// The sentence of [key], or `null` if no domain declares it.
   static String? ofKey(KeyFailuresResponseRule key) => switch (key) {
     KeyProjectsDataRule() => _projects(key),
     KeyTasksDataRule() => _tasks(key),
     _ => null,
   };
 
-  /// La frase general de cada tipo: lo que dice un fallo sin clave.
+  /// The general sentence of each type: what a failure without a key says.
   static String general(FailuresResponseRule failure) => switch (failure) {
     NotFoundFailuresResponseRule() => 'Lo que se busca ya no está.',
     ValidationFailuresResponseRule() => 'Hay un dato que no es válido.',
@@ -41,7 +42,7 @@ abstract final class FailuresHelperShared {
       'No se pudieron leer o guardar los datos.',
   };
 
-  /// Las frases de los tipos refinados, que llevan datos.
+  /// The sentences of the refined types, which carry data.
   static String? _withData(FailuresResponseRule failure) => switch (failure) {
     TooLongValidationFailuresResponseRule(:final key, :final limit) =>
       switch (key) {

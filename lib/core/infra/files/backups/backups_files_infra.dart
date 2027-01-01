@@ -4,18 +4,18 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Los archivos de las copias de seguridad. Lanza si el disco falla.
+/// The files of the backups. It throws if the disk fails.
 class BackupsFilesInfra {
   BackupsFilesInfra._();
 
-  /// Instancia única.
+  /// Single instance.
   static final BackupsFilesInfra instance = BackupsFilesInfra._();
 
   Future<File> _file(String name) async => File(
     p.join((await getApplicationDocumentsDirectory()).path, 'backups', name),
   );
 
-  /// Escribe una copia en un archivo nuevo, y devuelve su nombre.
+  /// Writes a backup to a new file, and returns its name.
   Future<String> write(int projectId, Map<String, Object?> content) async {
     final name = '$projectId-${DateTime.now().microsecondsSinceEpoch}.json';
     final file = await _file(name);
@@ -24,7 +24,7 @@ class BackupsFilesInfra {
     return name;
   }
 
-  /// Borra una copia, si está.
+  /// Deletes a backup, if it is there.
   Future<void> remove(String name) async {
     final file = await _file(name);
     if (await file.exists()) {

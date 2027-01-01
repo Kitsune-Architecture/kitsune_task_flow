@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:kitsune_task_flow/core/core.dart';
 
-/// **Dobles de los services** (§8.3): implementan el contrato, viven en la zona
-/// de tests y se inyectan donde el injection pondría la implementación real.
-/// Guardan los datos en memoria, así que prueban la interfaz sin tocar la base
-/// de datos.
+/// **Doubles of the services** (§8.3): they implement the contract, live in the
+/// tests zone and are injected where the injection would put the real
+/// implementation. They keep the data in memory, so they test the interface
+/// without touching the database.
 ///
-/// Para que la interfaz vea los mismos fallos que con los reales, **consultan
-/// las mismas policies** y responden con las mismas claves.
+/// So that the interface sees the same failures as with the real ones, **they
+/// consult the same policies** and answer with the same keys.
 class ProjectsServiceDouble implements ProjectsServiceRule {
-  /// Constructor, con los proyectos con que empieza.
+  /// Constructor, with the projects it starts with.
   ProjectsServiceDouble([List<ProjectsDataRule> projects = const []])
     : _projects = [...projects];
 
@@ -73,12 +73,13 @@ class ProjectsServiceDouble implements ProjectsServiceRule {
   }
 }
 
-/// Doble del service de las copias: no guarda nada, y falla si se le pide.
+/// Double of the service of the backups: it keeps nothing, and fails if asked
+/// to.
 class BackupsServiceDouble implements BackupsServiceRule {
   /// Constructor.
   BackupsServiceDouble({this.fails = false});
 
-  /// Si no se puede guardar ninguna.
+  /// Whether none can be kept.
   final bool fails;
 
   @override
@@ -93,9 +94,9 @@ class BackupsServiceDouble implements BackupsServiceRule {
   Future<ResponseRule<int>> prune() async => const SuccessResponseRule(data: 0);
 }
 
-/// Doble del service de tareas, con su operación continua.
+/// Double of the service of tasks, with its continuous operation.
 class TasksServiceDouble implements TasksServiceRule {
-  /// Constructor, con las tareas con que empieza.
+  /// Constructor, with the tasks it starts with.
   TasksServiceDouble([List<TasksDataRule> tasks = const []])
     : _tasks = [...tasks];
 

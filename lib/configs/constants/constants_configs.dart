@@ -1,8 +1,8 @@
-/// Barrel de la Estructura `constants/`.
+/// Barrel of the structure `constants/`.
 ///
-/// Sus Dominios (`app`, `assets`) tienen un único archivo real cada uno, que
-/// actúa como su barrel compuesto: no se crean barrels de Dominio aparte, por
-/// eso esta Estructura los exporta directamente.
+/// Each of its domains (`app`, `assets`) has a single real file, which acts as
+/// its composite barrel: no separate domain barrels are created, so this
+/// structure exports them directly.
 library;
 
 export 'app/app_constant_config.dart';

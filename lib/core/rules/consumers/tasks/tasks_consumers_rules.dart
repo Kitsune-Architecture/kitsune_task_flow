@@ -1,4 +1,4 @@
-/// Barrel del dominio `tasks/`: su consumer uno a uno y su coordinador.
+/// Barrel of the domain `tasks/`: its one-to-one consumer and its coordinator.
 library;
 
 export 'container/finishing_tasks_consumer_rule.dart';

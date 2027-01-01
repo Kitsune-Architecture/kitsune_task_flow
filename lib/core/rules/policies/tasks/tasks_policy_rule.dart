@@ -1,16 +1,16 @@
 import 'package:kitsune_task_flow/core/rules/data/data_rules.dart';
 
-/// Las reglas de negocio puras del dominio de tareas (R41).
+/// The pure business rules of the domain of tasks (R41).
 ///
-/// Solo la consulta el service use (R42).
+/// Only the service use consults it (R42).
 abstract final class TasksPolicyRule {
-  /// Largo máximo del título de una tarea.
+  /// Maximum length of the title of a task.
   static const int titleMaxLength = 200;
 
-  /// El título tal como se guarda: sin espacios alrededor.
+  /// The title as it is kept: no spaces around it.
   static String normalizedTitle(String title) => title.trim();
 
-  /// Por qué un título ya normalizado no se puede usar, o `null` si se puede.
+  /// Why an already normalized title cannot be used, or `null` if it can.
   static KeyTasksDataRule? titleProblem(String title) {
     if (title.isEmpty) {
       return KeyTasksDataRule.titleEmpty;

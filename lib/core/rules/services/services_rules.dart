@@ -1,4 +1,4 @@
-/// Barrel de la Estructura `services/`.
+/// Barrel of the structure `services/`.
 library;
 
 export 'backups/backups_service_rule.dart';

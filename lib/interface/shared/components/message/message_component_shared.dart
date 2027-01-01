@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Un ícono y un mensaje, centrados: el estado vacío o fallido de una lista.
+/// An icon and a message, centred: the empty or failed state of a list.
 ///
-/// **Es independiente**: recibe todo por parámetros, no lee nada y no importa el
-/// núcleo. Lo que enseña se lo da quien lo usa, ya escrito.
+/// **It is independent**: it receives everything through parameters, reads
+/// nothing and does not import the core. What it shows is given by whoever uses
+/// it, already written.
 class MessageComponentShared extends StatelessWidget {
   /// Constructor.
   const MessageComponentShared({
@@ -13,13 +14,13 @@ class MessageComponentShared extends StatelessWidget {
     super.key,
   });
 
-  /// Ícono.
+  /// Icon.
   final IconData icon;
 
-  /// Mensaje, ya escrito.
+  /// Message, already written.
   final String message;
 
-  /// Un botón opcional debajo del mensaje (por ejemplo, «Reintentar»).
+  /// An optional button under the message (for example, "Retry").
   final Widget? action;
 
   @override

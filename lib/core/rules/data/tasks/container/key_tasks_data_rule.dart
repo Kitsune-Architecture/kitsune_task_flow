@@ -1,16 +1,17 @@
 import 'package:kitsune_task_flow/core/rules/responses/responses_rules.dart';
 
-/// **Por qué falló una operación del dominio de tareas** (§5.3).
+/// **Why an operation of the domain of tasks failed** (§5.3).
 ///
-/// Es la clave de un fallo cuando lo único que cambia es la frase. **No es una
-/// frase**: lo que se le dice a la persona lo decide la interfaz.
+/// It is the key of a failure when the only thing that changes is the sentence.
+/// **It is not a sentence**: what the person is told is decided by the
+/// interface.
 enum KeyTasksDataRule implements KeyFailuresResponseRule {
-  /// No existe una tarea con ese id.
+  /// There is no task with that id.
   notFound,
 
-  /// El título está vacío después de quitarle los espacios.
+  /// The title is empty once its spaces are removed.
   titleEmpty,
 
-  /// El título supera el largo máximo.
+  /// The title exceeds the maximum length.
   titleTooLong,
 }

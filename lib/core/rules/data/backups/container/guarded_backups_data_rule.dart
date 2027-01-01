@@ -1,12 +1,12 @@
-/// **Comprobante** (R48): el proyecto [projectId] tiene su copia hecha. Solo lo
-/// construye el dominio de las copias.
+/// **Proof** (R48): the project [projectId] has its backup made. Only the
+/// domain of the backups builds it.
 class GuardedBackupsDataRule {
   const GuardedBackupsDataRule._({required this.projectId});
 
-  /// Lo emite el service de las copias.
+  /// The service of the backups issues it.
   factory GuardedBackupsDataRule.fromParts({required int projectId}) =>
       GuardedBackupsDataRule._(projectId: projectId);
 
-  /// Proyecto copiado.
+  /// Project backed up.
   final int projectId;
 }

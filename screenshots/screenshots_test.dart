@@ -1,13 +1,13 @@
-// Las capturas del tutorial de Flutter de Kitsune.
+// The screenshots of Kitsune's Flutter tutorial.
 //
-// Se generan con un comando, para que no se queden viejas:
+// They are generated with a command, so that they do not go stale:
 //
 //   flutter test screenshots
 //
-// Montan la app con los dobles de los services (sin base de datos), con las
-// fuentes reales de Material, y guardan cada pantalla en `screenshots/images/`,
-// junto a un `manifest.json` que dice de qué versión del ejemplo salen.
-// No están en `test/` para que `flutter test` no las rehaga en cada pasada.
+// They mount the app with the doubles of the services (no database), with the
+// real Material fonts, and save each screen in `screenshots/images/`, next to a
+// `manifest.json` that says which version of the example they come from. They
+// are not in `test/` so that `flutter test` does not redo them on every run.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -39,7 +39,7 @@ void main() {
     String field(String pattern) =>
         RegExp(pattern, multiLine: true).firstMatch(pubspec)!.group(1)!;
 
-    // La versión de la Base que sigue el ejemplo está en su kitsune.json.
+    // The version of the Base the example follows is in its kitsune.json.
     final kitsune =
         jsonDecode(File('kitsune.json').readAsStringSync())
             as Map<String, Object?>;
@@ -51,17 +51,17 @@ void main() {
 
   testWidgets('projects_wide', (tester) async {
     await _open(tester, _wide);
-    await _take(tester, 'projects_wide', 'La lista de proyectos, en ancho');
+    await _take(tester, 'projects_wide', 'The list of projects, when wide');
   });
 
   testWidgets('projects_narrow', (tester) async {
     await _open(tester, _narrow);
-    await _take(tester, 'projects_narrow', 'La lista de proyectos, en angosto');
+    await _take(tester, 'projects_narrow', 'The list of projects, when narrow');
   });
 
   testWidgets('projects_empty', (tester) async {
     await _open(tester, _narrow, projects: const []);
-    await _take(tester, 'projects_empty', 'Sin proyectos: un componente');
+    await _take(tester, 'projects_empty', 'No projects: a component');
   });
 
   testWidgets('new_project', (tester) async {
@@ -73,7 +73,7 @@ void main() {
     await _take(
       tester,
       'new_project',
-      'El diálogo de shared/ que pide el nombre',
+      'The dialog of shared/ that asks for the name',
     );
   });
 
@@ -87,7 +87,7 @@ void main() {
     await _take(
       tester,
       'name_taken',
-      'El fallo con clave, dicho por la interfaz',
+      'The failure with a key, told by the interface',
     );
   });
 
@@ -95,11 +95,7 @@ void main() {
     await _open(tester, _wide);
     await tester.tap(find.text('Lanzamiento de la app'));
     await tester.pumpAndSettle();
-    await _take(
-      tester,
-      'project_detail',
-      'El detalle: dos vistas, dos lógicas',
-    );
+    await _take(tester, 'project_detail', 'The detail: two views, two logics');
   });
 
   testWidgets('about', (tester) async {
@@ -113,11 +109,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await _take(tester, 'about', 'La página «Acerca de»');
+    await _take(tester, 'about', 'The "About" page');
   });
 }
 
-/// Monta la app en una pantalla de [size] lógicos, con los dobles.
+/// Mounts the app on a screen of logical [size], with the doubles.
 Future<void> _open(
   WidgetTester tester,
   Size size, {
@@ -128,11 +124,11 @@ Future<void> _open(
     ..devicePixelRatio = _ratio;
   addTearDown(tester.view.reset);
 
-  // En las pruebas, Flutter pinta las sombras como un contorno sólido; en una
-  // captura se quieren como en la app.
+  // In tests, Flutter paints shadows as a solid outline; in a screenshot they
+  // are wanted as in the app.
   debugDisableShadows = false;
 
-  // El router es global: cada captura empieza en la lista.
+  // The router is global: each screenshot starts at the list.
   appRouter.go(ProjectsPageHome.path);
 
   final service = ProjectsServiceDouble(projects ?? _projects);
@@ -167,7 +163,7 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
-/// Guarda lo que se ve como `<name>.png` y lo apunta en el manifiesto.
+/// Saves what is seen as `<name>.png` and records it in the manifest.
 Future<void> _take(WidgetTester tester, String name, String caption) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(_shot),
@@ -180,12 +176,12 @@ Future<void> _take(WidgetTester tester, String name, String caption) async {
       ..writeAsBytesSync(bytes!.buffer.asUint8List());
   });
   _taken.add({'file': '$name.png', 'caption': caption});
-  // Flutter exige que la prueba la devuelva como estaba.
+  // Flutter requires the test to leave it as it was.
   debugDisableShadows = true;
 }
 
-/// Las fuentes reales de Material, del propio SDK de Flutter: sin ellas, la
-/// prueba pinta cada letra como un bloque.
+/// The real Material fonts, from the Flutter SDK itself: without them, the test
+/// paints each letter as a block.
 Future<void> _loadFonts() async {
   final root =
       Platform.environment['FLUTTER_ROOT'] ??

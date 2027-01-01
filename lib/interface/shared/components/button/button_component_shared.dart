@@ -7,11 +7,12 @@ part 'container/settings_button_shared.dart';
 part 'container/theme_button_shared.dart';
 
 // #region component
-/// Un botón con su texto, que se anima al pulsarlo.
+/// A button with its text, which animates when pressed.
 ///
-/// **Es la cabeza de su carpeta**: lo que agrupa opciones (el tema, los ajustes
-/// y la animación) está en `container/`, como parte de este archivo. Quien lo
-/// usa importa solo este, y pasa solo lo que quiere cambiar.
+/// **It is the head of its folder**: what groups options (the theme, the
+/// settings and the animation) is in `container/`, as part of this file.
+/// Whoever uses it imports only this one, and passes only what they want to
+/// change.
 class ButtonComponentShared extends StatefulWidget {
   /// Constructor.
   const ButtonComponentShared({
@@ -23,19 +24,20 @@ class ButtonComponentShared extends StatefulWidget {
     super.key,
   });
 
-  /// Lo que dice, ya escrito.
+  /// What it says, already written.
   final String label;
 
-  /// Lo que pasa al pulsarlo. Si tarda, devuelve su `Future`.
+  /// What happens when it is pressed. If it takes time, it returns its
+  /// `Future`.
   final FutureOr<void> Function() onPressed;
 
-  /// Sus colores.
+  /// Its colours.
   final ThemeButtonShared theme;
 
-  /// Cómo se comporta.
+  /// How it behaves.
   final SettingsButtonShared settings;
 
-  /// Cómo se mueve al pulsarlo.
+  /// How it moves when pressed.
   final AnimationButtonShared animation;
 
   @override
@@ -46,7 +48,7 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared>
     with SingleTickerProviderStateMixin {
   final WidgetStatesController _states = WidgetStatesController();
 
-  /// Cuánto está pulsado: 0, suelto; 1, hasta el fondo.
+  /// How pressed it is: 0, released; 1, all the way down.
   late final AnimationController _press = AnimationController(
     vsync: this,
     duration: widget.settings.duration,
@@ -74,8 +76,8 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared>
     super.dispose();
   }
 
-  /// Sigue al dedo. Un toque rápido también se ve: la ida se termina antes de
-  /// empezar la vuelta.
+  /// It follows the finger. A quick tap is seen too: the way in finishes before
+  /// the way back starts.
   void _follow() {
     final pressed = _states.value.contains(WidgetState.pressed);
     if (pressed == _pressed) {
@@ -112,8 +114,8 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared>
 
   @override
   Widget build(BuildContext context) {
-    // Quien pide menos movimiento en su dispositivo no lo ve, elija lo que
-    // elija quien usa el botón.
+    // Whoever asks for less motion on their device does not see it, whatever
+    // the user of the button chooses.
     final animation = MediaQuery.disableAnimationsOf(context)
         ? const AnimationButtonShared.none()
         : widget.animation;
@@ -129,7 +131,7 @@ class _ButtonComponentSharedState extends State<ButtonComponentShared>
     );
   }
 
-  /// Lo que enseña mientras espera, con su texto para quien no lo ve.
+  /// What it shows while it waits, with its text for whoever does not see it.
   Widget _progress() => SizedBox.square(
     dimension: 18,
     child: CircularProgressIndicator(

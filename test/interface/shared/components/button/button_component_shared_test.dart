@@ -22,7 +22,9 @@ void main() {
   final button = find.byType(FilledButton);
   double width(WidgetTester tester) => tester.getRect(button).width;
 
-  testWidgets('se encoge al pulsarlo y vuelve al soltarlo', (tester) async {
+  testWidgets('shrinks when pressed and comes back when released', (
+    tester,
+  ) async {
     await show(tester, ButtonComponentShared(label: 'Ir', onPressed: () {}));
     final resting = width(tester);
 
@@ -35,7 +37,7 @@ void main() {
     expect(width(tester), resting);
   });
 
-  testWidgets('la animación la elige quien lo usa', (tester) async {
+  testWidgets('whoever uses it chooses the animation', (tester) async {
     await show(
       tester,
       ButtonComponentShared(
@@ -54,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('no se mueve si la persona pide menos movimiento', (
+  testWidgets('does not move if the person asks for less motion', (
     tester,
   ) async {
     await show(
@@ -72,7 +74,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('si espera, no se puede volver a pulsar hasta que termina', (
+  testWidgets('if it waits, it cannot be pressed again until it finishes', (
     tester,
   ) async {
     final work = Completer<void>();

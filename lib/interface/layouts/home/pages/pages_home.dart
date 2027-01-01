@@ -1,5 +1,5 @@
-/// Barrel del `pages/` del layout `home`: sus páginas, que solo existen dentro
-/// de él.
+/// Barrel of the `pages/` of the `home` layout: its pages, which only exist
+/// inside it.
 library;
 
 export 'about/about_page_home.dart';

@@ -1,15 +1,15 @@
-/// Constantes globales de la aplicación.
+/// Global constants of the application.
 ///
-/// Dominio `app` dentro de la Estructura `constants/` de la capa `configs/`.
-/// Es el único archivo real del Dominio, así que actúa como su **barrel
-/// compuesto**: contiene el elemento principal y es el punto de acceso público
-/// del Dominio. No se crea un barrel de Dominio aparte ni un `container/`.
+/// Domain `app` of the structure `constants/`, in the `configs/` layer. It is
+/// the only real file of the domain, so it acts as its **composite barrel**: it
+/// holds the main element and is the public access point of the domain. Neither
+/// a separate domain barrel nor a `container/` is created.
 class AppConstantConfig {
   const AppConstantConfig._();
 
-  /// Nombre visible de la aplicación.
+  /// Visible name of the application.
   static const String applicationName = 'Kitsune Task Flow';
 
-  /// Versión de la aplicación.
+  /// Version of the application.
   static const String applicationVersion = '3.0.0';
 }

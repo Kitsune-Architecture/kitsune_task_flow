@@ -1,4 +1,4 @@
-/// Barrel de `uses/`.
+/// Barrel of `uses/`.
 library;
 
 export 'services/services_uses.dart';

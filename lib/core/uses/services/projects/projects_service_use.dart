@@ -3,11 +3,12 @@ import 'package:kitsune_task_flow/core/rules/rules_core.dart';
 import 'package:kitsune_task_flow/core/uses/adapters/adapters_uses.dart';
 import 'package:kitsune_task_flow/core/uses/origins/origins_uses.dart';
 
-/// Implementación concreta de `ProjectsServiceRule`.
+/// Concrete implementation of `ProjectsServiceRule`.
 ///
-/// Orquesta infra, origin y adapter, consulta su policy y es la frontera de
-/// error (§5.3): captura las excepciones, las registra y las traduce a fallos
-/// tipados. Nunca deja escapar una excepción hacia `interface/`.
+/// It orchestrates infra, origin and adapter, consults its policy and is the
+/// error boundary (§5.3): it catches the exceptions, logs them and translates
+/// them into typed failures. It never lets an exception escape towards
+/// `interface/`.
 class ProjectsServiceUse implements ProjectsServiceRule {
   final AppDatabaseInfra _database = AppDatabaseInfra.instance;
   final LogConsoleInfra _log = LogConsoleInfra.instance;
@@ -37,7 +38,8 @@ class ProjectsServiceUse implements ProjectsServiceRule {
   @override
   Future<ResponseRule<ProjectsDataRule>> create(String name) =>
       _boundary(() async {
-        // La regla la decide la policy; el service decide qué respuesta sale.
+        // The policy decides the rule; the service decides which response comes
+        // out.
         final normalized = ProjectsPolicyRule.normalizedName(name);
         final invalid = switch (ProjectsPolicyRule.nameProblem(normalized)) {
           null => null,
@@ -64,12 +66,12 @@ class ProjectsServiceUse implements ProjectsServiceRule {
   // #endregion create
 
   // #region delete
-  /// Elimina el proyecto **y sus tareas** en una sola transacción.
+  /// Deletes the project **and its tasks** in a single transaction.
   ///
-  /// Es el caso atómico entre dominios (§5.9): si se borrara el proyecto y no
-  /// sus tareas, quedarían tareas de nadie. Lo resuelve este service, que posee
-  /// la operación, con la transacción de `infra/`, y está declarado en la lista
-  /// `atomic` de `kitsune.json`.
+  /// It is the atomic case between domains (§5.9): if the project were deleted
+  /// and not its tasks, there would be tasks of nobody. This service, which
+  /// owns the operation, solves it with the transaction of `infra/`, and it is
+  /// declared in the `atomic` list of `kitsune.json`.
   @override
   Future<ResponseRule<Unit>> delete(int id, GuardedBackupsDataRule backup) =>
       _boundary(() async {
@@ -93,8 +95,8 @@ class ProjectsServiceUse implements ProjectsServiceRule {
   // #endregion delete
 
   // #region boundary
-  /// La frontera de error, en un solo sitio (§5.3): lo capturado se registra y
-  /// **no viaja** en el fallo.
+  /// The error boundary, in a single place (§5.3): what is caught is logged and
+  /// **does not travel** in the failure.
   Future<ResponseRule<T>> _boundary<T>(
     Future<ResponseRule<T>> Function() operation,
   ) async {

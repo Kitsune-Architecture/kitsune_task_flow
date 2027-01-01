@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:kitsune_task_flow/interface/shared/components/components_shared.dart';
 
-/// Pide un texto: el nombre de un proyecto nuevo, el título de una tarea.
+/// Asks for a text: the name of a new project, the title of a task.
 ///
-/// Es un diálogo de `shared/` porque lo abren dos pantallas. Devuelve el texto
-/// escrito, o `null` si se cancela; **qué se hace con él lo decide quien lo
-/// abre**.
+/// It is a dialog of `shared/` because two screens open it. It returns the text
+/// written, or `null` if it is cancelled; **what is done with it is decided by
+/// whoever opens it**.
 class TextDialogShared extends StatefulWidget {
   /// Constructor.
   const TextDialogShared({
@@ -15,16 +15,16 @@ class TextDialogShared extends StatefulWidget {
     super.key,
   });
 
-  /// Título del diálogo.
+  /// Title of the dialog.
   final String title;
 
-  /// Etiqueta del campo.
+  /// Label of the field.
   final String label;
 
-  /// Texto del botón que confirma.
+  /// Text of the button that confirms.
   final String confirm;
 
-  /// Abre el diálogo y espera el texto.
+  /// Opens the dialog and waits for the text.
   static Future<String?> open(
     BuildContext context, {
     required String title,
@@ -49,7 +49,7 @@ class _TextDialogSharedState extends State<TextDialogShared> {
     super.dispose();
   }
 
-  /// `Navigator` solo para cerrar el diálogo que uno abrió.
+  /// `Navigator` only to close the dialog one opened oneself.
   void _close([String? text]) => Navigator.of(context).pop(text);
 
   @override

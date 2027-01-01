@@ -4,10 +4,11 @@ import 'package:kitsune_task_flow/interface/layouts/layouts_interface.dart';
 
 part 'home_router_app.g.dart';
 
-/// Rutas del layout `home`: el shell y sus páginas hijas.
+/// Routes of the `home` layout: the shell and its child pages.
 List<RouteBase> get homeRouter => $appRoutes;
 
-/// Shell del layout `home`: envuelve sus páginas con la navegación del layout.
+/// Shell of the `home` layout: wraps its pages with the navigation of the
+/// layout.
 @TypedShellRoute<HomeShellRouteData>(
   routes: <TypedGoRoute<GoRouteData>>[
     TypedGoRoute<ProjectsRoute>(
@@ -29,7 +30,7 @@ class HomeShellRouteData extends ShellRouteData {
       HomeLayout(child: navigator);
 }
 
-/// Pestaña de proyectos.
+/// Projects tab.
 class ProjectsRoute extends GoRouteData with $ProjectsRoute {
   /// Constructor.
   const ProjectsRoute();
@@ -39,7 +40,7 @@ class ProjectsRoute extends GoRouteData with $ProjectsRoute {
       const ProjectsPageHome();
 }
 
-/// Pestaña "Acerca de".
+/// "About" tab.
 class AboutRoute extends GoRouteData with $AboutRoute {
   /// Constructor.
   const AboutRoute();

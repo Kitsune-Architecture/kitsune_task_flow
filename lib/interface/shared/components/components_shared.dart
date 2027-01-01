@@ -1,4 +1,4 @@
-/// Barrel de la Estructura `components/`.
+/// Barrel of the structure `components/`.
 library;
 
 export 'button/button_component_shared.dart';

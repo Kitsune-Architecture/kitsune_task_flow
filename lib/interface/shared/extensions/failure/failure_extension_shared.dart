@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:kitsune_task_flow/core/core.dart';
 import 'package:kitsune_task_flow/interface/shared/helpers/helpers_shared.dart';
 
-/// Avisa de un fallo con un `SnackBar`, con la frase del ayudante de los fallos.
+/// Reports a failure with a `SnackBar`, with the sentence of the helper of the
+/// failures.
 extension FailureExtensionShared on BuildContext {
-  /// Enseña la frase de [failure], si hay fallo y la pantalla sigue montada.
+  /// Shows the sentence of [failure], if there is a failure and the screen is
+  /// still mounted.
   void showFailure(FailuresResponseRule? failure) {
     if (failure == null || !mounted) {
       return;

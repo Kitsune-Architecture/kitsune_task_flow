@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:kitsune_task_flow/configs/configs.dart';
 
-/// Página «Acerca de» del layout `home`.
+/// "About" page of the `home` layout.
 class AboutPageHome extends StatelessWidget {
   /// Constructor.
   const AboutPageHome({super.key});
 
-  /// Ruta.
+  /// Route.
   static const String path = '/about';
 
-  /// Nombre de la ruta.
+  /// Name of the route.
   static const String name = 'about';
 
   @override

@@ -3,17 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'exceptions_architecture.dart';
 import 'scan_architecture.dart';
 
-/// **Quién lee un injection** (caso F11 de Kitsune para pantallas): una prueba
-/// de las que recomienda la forma. Lo que importa cada capa lo comprueba la
-/// herramienta de la Base (`kitsune_architecture_test.dart`).
+/// **Who reads an injection** (case F11 of Kitsune for screens): one of the
+/// tests the form recommends. What each layer imports is checked by the tool of
+/// the Base (`kitsune_architecture_test.dart`).
 void main() {
   final files = ScanArchitecture.files();
 
-  test('Injections · solo una lógica lee un injection', () {
+  test('Injections · only a logic reads an injection', () {
     expectRuleArchitecture('Injections', injectionsOutside(files));
   });
 
-  test('Injections · la regla ve lo que tiene que ver', () {
+  test('Injections · the rule sees what it has to see', () {
     FileArchitecture file(String path, String source) =>
         FileArchitecture(path: path, source: source);
     const injection = 'lib/interface/shared/injections/tasks';
@@ -24,12 +24,12 @@ void main() {
           '$injection/tasks_injection_shared.dart',
           'final tasksInjectionProvider = Provider((ref) => 1);',
         ),
-        // Una lógica, viva lo que viva, lo lee.
+        // A logic, however long it lives, reads it.
         file(
           'lib/interface/pages/detail/logic/tasks/tasks_logic_detail.dart',
           'final x = ref.read(tasksInjectionProvider);',
         ),
-        // El estado de un widget no es una lógica, aunque sea «local».
+        // The state of a widget is not a logic, even if it is "local".
         file(
           'lib/interface/pages/detail/views/tasks/tasks_view_detail.dart',
           'class _TasksViewDetailState extends ConsumerState<TasksViewDetail> {\n'
@@ -44,12 +44,12 @@ void main() {
   });
 }
 
-/// **Solo una lógica lee un injection** (caso F11 de Kitsune para pantallas):
-/// un elemento de `logic/`, viva lo que viva —global, de una pantalla o local a
-/// un widget, con `autoDispose` o `family`—. Una vista, una página, un layout,
-/// un componente o un ayudante no lo leen, **tampoco el estado de un widget ni
-/// sus hooks**: lo que necesitan del núcleo lo leen de una lógica. Así hay una
-/// sola puerta a `core/` en la interfaz.
+/// **Only a logic reads an injection** (case F11 of Kitsune for screens): an
+/// element of `logic/`, however long it lives (global, of a screen or local to
+/// a widget, with `autoDispose` or `family`). A view, a page, a layout, a
+/// component or a helper do not read it, **nor does the state of a widget or
+/// its hooks**: what they need from the core they read from a logic. This way
+/// there is a single door to `core/` in the interface.
 Set<String> injectionsOutside(List<FileArchitecture> files) {
   const injections = 'lib/interface/shared/injections/';
 

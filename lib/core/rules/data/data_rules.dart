@@ -1,4 +1,4 @@
-/// Barrel de la Estructura `data/`.
+/// Barrel of the structure `data/`.
 library;
 
 export 'backups/backups_data_rules.dart';

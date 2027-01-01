@@ -1,10 +1,10 @@
-/// Barrel de la capa `core/`.
+/// Barrel of the `core/` layer.
 ///
-/// Expone las abstracciones (`rules/`) y las implementaciones (`uses/`) que
-/// `interface/` necesita: los consumers y data rules para consumir, las
-/// respuestas para resolver, y los service uses para que los injections los
-/// compongan. `infra/` NO se re-exporta: es interna a `core/` y solo
-/// la tocan los service uses.
+/// It exposes the abstractions (`rules/`) and the implementations (`uses/`)
+/// that `interface/` needs: the consumers and data rules to consume, the
+/// responses to resolve, and the service uses for the injections to compose
+/// them. `infra/` is NOT re-exported: it is internal to `core/` and only the
+/// service uses touch it.
 library;
 
 export 'rules/rules_core.dart';

@@ -8,18 +8,18 @@ part of 'project_detail_logic.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// La lógica propia de la página: el proyecto que enseña. Es un *family*:
-/// depende del `projectId` que recibe en `build`.
+/// The page's own logic: the project it shows. It is a *family*: it depends on
+/// the `projectId` it receives in `build`.
 
 @ProviderFor(ProjectDetailLogic)
 final projectDetailLogicProvider = ProjectDetailLogicFamily._();
 
-/// La lógica propia de la página: el proyecto que enseña. Es un *family*:
-/// depende del `projectId` que recibe en `build`.
+/// The page's own logic: the project it shows. It is a *family*: it depends on
+/// the `projectId` it receives in `build`.
 final class ProjectDetailLogicProvider
     extends $NotifierProvider<ProjectDetailLogic, StateProjectDetail> {
-  /// La lógica propia de la página: el proyecto que enseña. Es un *family*:
-  /// depende del `projectId` que recibe en `build`.
+  /// The page's own logic: the project it shows. It is a *family*: it depends on
+  /// the `projectId` it receives in `build`.
   ProjectDetailLogicProvider._({
     required ProjectDetailLogicFamily super.from,
     required int super.argument,
@@ -67,8 +67,8 @@ final class ProjectDetailLogicProvider
 String _$projectDetailLogicHash() =>
     r'7ea3547d2cae64f1730f8b62e7e1dd10aa2f1b7f';
 
-/// La lógica propia de la página: el proyecto que enseña. Es un *family*:
-/// depende del `projectId` que recibe en `build`.
+/// The page's own logic: the project it shows. It is a *family*: it depends on
+/// the `projectId` it receives in `build`.
 
 final class ProjectDetailLogicFamily extends $Family
     with
@@ -88,8 +88,8 @@ final class ProjectDetailLogicFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// La lógica propia de la página: el proyecto que enseña. Es un *family*:
-  /// depende del `projectId` que recibe en `build`.
+  /// The page's own logic: the project it shows. It is a *family*: it depends on
+  /// the `projectId` it receives in `build`.
 
   ProjectDetailLogicProvider call(int projectId) =>
       ProjectDetailLogicProvider._(argument: projectId, from: this);
@@ -98,8 +98,8 @@ final class ProjectDetailLogicFamily extends $Family
   String toString() => r'projectDetailLogicProvider';
 }
 
-/// La lógica propia de la página: el proyecto que enseña. Es un *family*:
-/// depende del `projectId` que recibe en `build`.
+/// The page's own logic: the project it shows. It is a *family*: it depends on
+/// the `projectId` it receives in `build`.
 
 abstract class _$ProjectDetailLogic extends $Notifier<StateProjectDetail> {
   late final _$args = ref.$arg as int;
