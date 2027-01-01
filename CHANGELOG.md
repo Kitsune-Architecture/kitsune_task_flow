@@ -7,7 +7,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [3.0.0] - 2026-12-25
+## [3.0.0] - 2027-01-01
 
 The example moves to **Kitsune Architecture 3.0** and stays on **Kitsune for screens 1.0**.
 
