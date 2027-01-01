@@ -38,7 +38,10 @@ The example moves to **Kitsune Architecture 3.0** and stays on **Kitsune for scr
 - **The test of the part of a service** (§5.2 of 2.1): in 3.0 a service that grows is
   divided into other services, each one with its contract.
 
-## [2.1.0] - 2026-12-08
+## 2.1.0 (not released)
+
+**This version was never released**: Kitsune Architecture 2.1 was developed after 2.0 and was not
+published, and 3.0 takes its place. 3.0.0 includes what is listed here.
 
 The example moves to **Kitsune Architecture 2.1** and to **Kitsune for screens 1.0**. The
 version of the example follows that of the specification it implements.
@@ -116,6 +119,5 @@ Kitsune Architecture v2 in a complete Flutter project.
 - Documentation of the repository: `README.md` and this `CHANGELOG.md`.
 
 [Unreleased]: https://github.com/Kitsune-Architecture/kitsune_task_flow/compare/v3.0.0...HEAD
-[3.0.0]: https://github.com/Kitsune-Architecture/kitsune_task_flow/compare/v2.1.0...v3.0.0
-[2.1.0]: https://github.com/Kitsune-Architecture/kitsune_task_flow/compare/v1.0.0...v2.1.0
+[3.0.0]: https://github.com/Kitsune-Architecture/kitsune_task_flow/compare/v1.0.0...v3.0.0
 [1.0.0]: https://github.com/Kitsune-Architecture/kitsune_task_flow/releases/tag/v1.0.0

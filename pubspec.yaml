@@ -52,10 +52,12 @@ dev_dependencies:
     sdk: flutter
 
   # Checks the Base of Kitsune (§8.4): a test of test/architecture/ runs it.
-  # Locally, by its folder; later, from the repository of the organization and,
-  # in the end, from pub.dev.
+  # It comes from its repository, at its tag: v3.0.x checks Kitsune 3.0.
   kitsune_check_dart:
-    path: ../../kitsune_check_dart/packages/kitsune_check_dart
+    git:
+      url: https://github.com/Kitsune-Architecture/kitsune_check_dart
+      path: packages/kitsune_check_dart
+      ref: v3.0.0
 
   flutter_lints: ^6.0.0
 
