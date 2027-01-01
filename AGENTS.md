@@ -38,6 +38,10 @@ works but bends a rule is a wrong change here.
   convenient, no "just this once".
 - **In the structure, Kitsune wins**, also over Flutter's or a package's own
   guides.
+- **An agent never signs off a commit.** `Signed-off-by` certifies the origin of
+  the work, and only a person can do it: never write it, nor run
+  `git commit -s`
+  ([how to contribute](https://github.com/Kitsune-Architecture/.github/blob/main/CONTRIBUTING.md#sign-off-the-commits)).
 - **The comments say why each file lives where it lives**, in English, the
   `language` of `kitsune.json` (§8.5). A new file comes with its comment.
 
